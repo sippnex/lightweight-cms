@@ -108,8 +108,12 @@ Step-by-step versions of these recipes: `docs/development.md`.
 - **`themes/` is outside the doc root:** theme assets are only reachable in `css/`, `js/`, `images/` and `fonts/` subfolders. `.php`, `.json`, `.md` and `.sql` files are blocked (`Theme::resolvePublicAsset`).
 - **Line endings:** the repo stores LF (`.gitattributes`). Indent PHP with 4 spaces and everything else with 2 (`.editorconfig`).
 
-## Git
+## Git and contributions
 
-- Small, focused commits with descriptive messages. Avoid "wip".
-- Do not commit secrets, `config/config.php` or uploads.
-- When you change behavior, update the matching doc in `docs/` (and this file if a rule or command changed) in the same commit.
+Follow `CONTRIBUTING.md`. The short version:
+
+- **Branches:** `<type>/<short-description>` (`feat/`, `fix/`, `docs/`, `refactor/`, `style/`, `chore/`, `security/`) off `main`. Never commit or push directly to `main`, and never force-push it.
+- **Commits:** Conventional Commits, `type(scope): imperative summary` in English, for example `fix(admin): verify CSRF token on logout`. One topic per commit. Add a `Co-Authored-By:` trailer. Mark breaking changes with `!` and a `BREAKING CHANGE:` footer.
+- **Docs in the same change:** update the matching file in `docs/` (see the table in `CONTRIBUTING.md`), add a `CHANGELOG.md` entry under `[Unreleased]`, and update this file if a rule or command changed.
+- **Never commit** secrets, `config/config.php`, uploads, real-content DB dumps or organization-specific content.
+- Commit, push or open PRs only when the user asks.

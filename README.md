@@ -94,7 +94,9 @@ Details: [docs/themes.md](docs/themes.md).
 - [docs/themes.md](docs/themes.md): building and switching themes
 - [docs/development.md](docs/development.md): local and Docker setup, verification, recipes for common changes
 - [docs/known-issues.md](docs/known-issues.md): known bugs, gaps and backlog
-- [AGENTS.md](AGENTS.md): working rules for AI coding agents and contributors
+- [AGENTS.md](AGENTS.md): working rules for AI coding agents
+- [CONTRIBUTING.md](CONTRIBUTING.md): branches, commit messages, pull requests, documentation rules
+- [CHANGELOG.md](CHANGELOG.md): notable changes per version
 
 ## License
 
