@@ -6,6 +6,6 @@ All project instructions live in `AGENTS.md` so that every coding agent reads th
 
 ## Claude Code specifics
 
-- After a PHP change, run `php bin/lint.php`. If PHP is not installed locally, run it through Docker: `docker run --rm -v "$PWD":/app -w /app php:8.3-cli php bin/lint.php`.
-- Do not run `bin/install.php` without asking: it wipes all tables.
+- After a PHP change, run `docker compose exec web php bin/lint.php` (start the stack with `docker compose up -d` first), or `php bin/lint.php` if PHP is installed locally.
+- Do not run `bin/install.php` or `docker compose down -v` without asking: both wipe the database.
 - Read `docs/known-issues.md` before fixing a bug. It may already be documented, together with the intended fix.

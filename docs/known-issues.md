@@ -8,7 +8,6 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
-| B1 | High | The Docker setup does not work out of the box. `config()` only loads `config/config.php` (no environment variables), so `config.php` must be created by hand with `db.host = db`. The seed also creates no admin user. | `app/helpers.php` `config()`, `docker-compose.yml` | Let `config.example.php` read `getenv('CMS_DB_HOST') ?: '127.0.0.1'` etc. and set those in `docker-compose.yml`, or add env overrides in `config()`. Document or automate admin creation (for example a `bin/create-user.php`). |
 | B2 | Medium | `/favicon.ico` is referenced but does not exist (404 on every page). | `app/Views/layouts/public.php` | Add `public/favicon.ico`, or make the favicon a `theme.json` key. |
 | B3 | Medium | With several `news` sections, all of them show the same posts, limited by the *last* section's `limit`. | `HomeController::index`, `home/index.php` | Load posts per section, or document that only one news section is supported. |
 | B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `app/Views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |

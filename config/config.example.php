@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Copy to config.php and adjust for your local MySQL / site.
- * bin/install.php writes config.php for you. config.php is git-ignored: never commit it.
+ * Default configuration (layer 1). Do not put secrets here.
+ * Override it in config/config.php (layer 2, git-ignored, written by bin/install.php)
+ * and/or with CMS_* environment variables (layer 3, used by Docker).
  * Keys are documented in README.md ("Configuration").
  */
 return [

@@ -19,3 +19,6 @@
 # System files
 .DS_Store
 Thumbs.db
+
+# Local Docker Compose overrides (ports etc.)
+.env

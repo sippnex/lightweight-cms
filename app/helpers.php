@@ -11,11 +11,7 @@ function config(?string $key = null, mixed $default = null): mixed
 {
     static $config = null;
     if ($config === null) {
-        $path = dirname(__DIR__) . '/config/config.php';
-        if (!is_file($path)) {
-            throw new RuntimeException('Missing config/config.php – copy config.example.php first.');
-        }
-        $config = require $path;
+        $config = load_config(dirname(__DIR__) . '/config');
     }
     if ($key === null) {
         return $config;
@@ -29,6 +25,70 @@ function config(?string $key = null, mixed $default = null): mixed
         $value = $value[$part];
     }
     return $value;
+}
+
+/**
+ * Environment variables that override config keys (used by Docker, handy for CI and hosting).
+ */
+const CONFIG_ENV_MAP = [
+    'CMS_DB_HOST' => 'db.host',
+    'CMS_DB_PORT' => 'db.port',
+    'CMS_DB_NAME' => 'db.name',
+    'CMS_DB_USER' => 'db.user',
+    'CMS_DB_PASS' => 'db.pass',
+    'CMS_SITE_NAME' => 'site_name',
+    'CMS_THEME' => 'theme',
+    'CMS_DEBUG' => 'debug',
+];
+
+/**
+ * Build the configuration in three layers, later ones win:
+ *   1. config/config.example.php  (committed defaults)
+ *   2. config/config.php          (local file, git-ignored, written by bin/install.php)
+ *   3. CMS_* environment variables (see CONFIG_ENV_MAP)
+ * Fails if neither config.php nor any CMS_* variable is present, so a forgotten setup is noticed.
+ */
+function load_config(string $dir): array
+{
+    $config = require $dir . '/config.example.php';
+
+    $localPath = $dir . '/config.php';
+    $hasLocal = is_file($localPath);
+    if ($hasLocal) {
+        $config = array_replace_recursive($config, require $localPath);
+    }
+
+    $hasEnv = false;
+    foreach (CONFIG_ENV_MAP as $var => $path) {
+        $value = getenv($var);
+        if ($value === false) {
+            continue;
+        }
+        $hasEnv = true;
+        $value = match ($path) {
+            'db.port' => (int) $value,
+            'debug' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            default => $value,
+        };
+        $target = &$config;
+        foreach (explode('.', $path) as $part) {
+            if (!is_array($target)) {
+                $target = [];
+            }
+            $target = &$target[$part];
+        }
+        $target = $value;
+        unset($target);
+    }
+
+    if (!$hasLocal && !$hasEnv) {
+        throw new RuntimeException(
+            'Missing configuration: run "php bin/install.php", copy config/config.example.php to config/config.php, '
+            . 'or set CMS_* environment variables (see README).'
+        );
+    }
+
+    return $config;
 }
 
 function redirect(string $path): never

@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Contribution guidelines (`CONTRIBUTING.md`), a pull request template and this changelog.
+- Configuration via `CMS_*` environment variables, layered over `config/config.example.php` and an optional `config/config.php`.
+- Docker: development admin (`admin@example.local` / `admin`) on a fresh database, an Adminer database UI on port 8081, configurable host ports via `.env`, and PHP development settings (`docker/php/cms.ini`).
+- README quick start for Docker, with everyday commands.
+
+### Fixed
+- `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
+- Uploads up to the configured 5 MB now work in Docker. PHP's 2 MB default used to reject them.
+- The web container now waits until the database has finished importing the demo content.
+
+### Security
+- Docker ports now listen on `127.0.0.1` only.
 
 ## [0.1.0] - 2026-12-11
 

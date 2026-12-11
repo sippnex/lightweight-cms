@@ -34,7 +34,8 @@ public/
 themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
 sql/                     # schema.sql, seed.sql, migrate_*.sql
 bin/                     # install.php, migrate-media.php, lint.php
-config/                  # config.example.php (committed), config.php (ignored)
+config/                  # config.example.php (committed defaults), config.php (local, ignored)
+docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sql (dev admin)
 ```
 
 ## Request lifecycle
@@ -42,7 +43,7 @@ config/                  # config.example.php (committed), config.php (ignored)
 1. **Web server.**
    - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme assets (`/themes/{slug}/{css|js|images|fonts}/…`) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
    - Apache uses `public/.htaccess`, which rewrites `/themes/*` to `theme-asset.php` and every non-existent path to `index.php`.
-2. **Bootstrap.** `public/index.php` requires `app/bootstrap.php`. That loads the helpers and core classes, registers the class map autoloader, starts the session and sets error display from `config('debug')`.
+2. **Bootstrap.** `public/index.php` requires `app/bootstrap.php`. That loads the helpers and core classes, registers the class map autoloader, starts the session and sets error display from `config('debug')`. On first use, `config()` builds the configuration with `load_config()`: the defaults in `config/config.example.php`, then the optional `config/config.php`, then any `CMS_*` environment variables.
 3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. All `/admin*` paths go to the admin block, which ends with `exit`. The first matching arm wins.
 4. **Controller.**
    - Admin controllers call `Auth::requireLogin()`, and on POST also `verify_csrf()`.

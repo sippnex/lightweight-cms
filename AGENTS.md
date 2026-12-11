@@ -33,21 +33,22 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 ## Commands
 
 ```bash
-# Install: creates DB, schema, seed data, config/config.php, admin user
-php bin/install.php                       # interactive
-php bin/install.php --yes --pass=secret   # non-interactive (see docs/development.md for all flags)
+# Run with Docker (recommended): site, demo content and admin login out of the box
+docker compose up -d
+#   site:    http://localhost:8080/
+#   admin:   http://localhost:8080/admin/login   (admin@example.local / admin)
+#   adminer: http://localhost:8081/              (server db, user cms, password cmssecret)
+docker compose exec web php bin/lint.php   # verify: syntax-check every PHP file (after every PHP change)
+docker compose logs -f web                 # PHP/Apache errors
+docker compose down -v && docker compose up -d   # reset DB to fresh demo content (destroys DB data, ask first)
 
-# Run locally
+# Without Docker (local PHP + MySQL)
+php bin/install.php                       # interactive: creates DB, schema, seed, config/config.php, admin
 php -S localhost:8080 -t public public/router.php
-#   site:  http://localhost:8080/
-#   admin: http://localhost:8080/admin/login
-
-# Verify: syntax-check every PHP file (run this after every PHP change)
 php bin/lint.php
-
-# No local PHP? Use Docker
-docker run --rm -v "$PWD":/app -w /app php:8.3-cli php bin/lint.php
 ```
+
+Configuration layers: `config/config.example.php` (defaults), then `config/config.php` (local, git-ignored), then `CMS_*` environment variables (Docker). Later layers win. See `load_config()` in `app/helpers.php` and the README.
 
 **WARNING:** `bin/install.php` **truncates every table** (`users`, `pages`, `posts`, `nav_items`, `home_sections`, `media`) before it re-seeds. Never run it against a database with real content. Ask the user first.
 
@@ -63,7 +64,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - Navigation content lives in the DB (`nav_items`) and is rendered by the layout. Do not hard-code menu links.
 - Homepage structure lives in the DB (`home_sections`).
 - Site branding (`site_name`, `footer_text`, `logo`, `meta_description`) is config, not theme.
-- **Never commit `config/config.php`** (it contains secrets). Change `config/config.example.php` instead and keep both in sync with `bin/install.php`.
+- **Never commit `config/config.php`** (it contains secrets). New config keys go into `config/config.example.php` (the defaults layer). Keep `bin/install.php` and the README config table in sync. Add a `CMS_*` variable in `CONFIG_ENV_MAP` only if Docker or hosting needs it.
 - Never commit files under `public/uploads/` (except `.gitkeep`).
 
 ## Security checklist (for every change)
@@ -100,7 +101,7 @@ Step-by-step versions of these recipes: `docs/development.md`.
 
 - **Autoload map:** a new class that is missing from the `spl_autoload_register` map in `app/bootstrap.php` fails with "Class not found".
 - **Two schema sources:** `sql/schema.sql` is for fresh installs. Existing databases need an idempotent `sql/migrate_*.sql` file (see `sql/migrate_media.sql` and `bin/migrate-media.php`). Keep them consistent.
-- **Docker init** runs only `schema.sql` and `seed.sql`, and only on the first start of the `db_data` volume.
+- **Docker DB init** (`schema.sql`, `seed.sql`, `docker/mysql/03-dev-admin.sql`) runs only on the first start of an empty `db_data` volume. Reset with `docker compose down -v`.
 - **Route order matters** in the `match (true)` blocks: the first matching arm wins.
 - **`redirect()` and the JSON helper call `exit`.** Code after them never runs.
 - **`flash()` reads once:** reading a flash value removes it.

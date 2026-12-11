@@ -1,6 +1,6 @@
 # Development
 
-## Local setup (PHP + MySQL on the host)
+## Local setup without Docker (PHP + MySQL on the host)
 
 1. Install PHP 8.2+ (with `pdo_mysql`) and MySQL 8.
 2. Run `php bin/install.php` and answer the prompts. Or pass the values as flags:
@@ -23,27 +23,24 @@
 
 To skip the installer, copy `config/config.example.php` to `config/config.php`, then import `sql/schema.sql` and `sql/seed.sql` and insert a user yourself (see `docs/database.md`).
 
-## Docker
+## Docker (recommended)
 
-`docker-compose.yml` starts Apache + PHP 8.3 (`web`, port 8080) and MySQL 8.4 (`db`, port 3307 on the host). On the first start of the `db_data` volume, MySQL imports `schema.sql` and `seed.sql`.
+`docker compose up -d` gives you a working site with demo content and an admin login, with no further setup. The README has the quick start, the URLs, the credentials and the everyday commands.
 
-The app reads its settings **only from `config/config.php`**. Environment variables are not supported yet (see known-issues.md B1). Until that changes:
+How it fits together:
+- **`web`:** PHP 8.3 + Apache, built from the `Dockerfile`. The project directory is bind-mounted at `/var/www/html`, so code changes are live. `docker/php/cms.ini` holds the PHP settings (upload limit, error display). On start, the container makes `public/uploads/` writable for Apache.
+- **`db`:** MySQL 8.4 with the `db_data` volume. On the **first start of an empty volume** it runs `sql/schema.sql`, `sql/seed.sql` and `docker/mysql/03-dev-admin.sql` (admin `admin@example.local` / `admin`). The healthcheck uses TCP, so `web` only starts once that import is finished.
+- **`adminer`:** a database UI at http://localhost:8081.
+- **Configuration:** the `CMS_*` variables in `docker-compose.yml` configure the app (see "Configuration" in the README). A local `config/config.php`, if present, is loaded too, but the environment variables win.
+- **Ports:** they listen on `127.0.0.1` only. Override them with `CMS_HTTP_PORT`, `CMS_DB_PORT` and `CMS_ADMINER_PORT` in a git-ignored `.env` file.
 
-1. Create `config/config.php` from the example, with `'db' => ['host' => 'db', 'port' => 3306, 'name' => 'lightweight_cms', 'user' => 'cms', 'pass' => 'cmssecret', 'charset' => 'utf8mb4']`.
-2. Run `docker compose up --build`.
-3. Create an admin user, because the seed contains none:
-   ```bash
-   docker compose exec web php -r "echo password_hash('change-me', PASSWORD_DEFAULT), PHP_EOL;"
-   docker compose exec db mysql -ucms -pcmssecret lightweight_cms \
-     -e "INSERT INTO users (email, password_hash, name) VALUES ('admin@example.local', '<hash>', 'Administrator');"
-   ```
-4. To reset the database, run `docker compose down -v`. This deletes the `db_data` volume.
+To reset the database, run `docker compose down -v`, then `docker compose up -d`. Do this after you change the schema, seed or dev-admin SQL files, because they only run on an empty volume.
 
 ## Verification
 
 The project has no automated tests yet. Before you call a change done:
 
-1. **Lint:** run `php bin/lint.php`, which must print `Lint OK`. Without local PHP: `docker run --rm -v "$PWD":/app -w /app php:8.3-cli php bin/lint.php`.
+1. **Lint:** run `docker compose exec web php bin/lint.php` (or `php bin/lint.php` with local PHP), which must print `Lint OK`.
 2. **Smoke test** whatever you touched, with the dev server running:
    - [ ] `/` renders every active home section, with no PHP warnings (keep `debug` set to `true` locally)
    - [ ] `/aktuelles`, one `/beitrag/{slug}`, one `/seite/{slug}`, `/seite/termine` (calendar)
