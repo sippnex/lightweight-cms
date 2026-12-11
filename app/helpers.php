@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function config(?string $key = null, mixed $default = null): mixed
+{
+    static $config = null;
+    if ($config === null) {
+        $path = dirname(__DIR__) . '/config/config.php';
+        if (!is_file($path)) {
+            throw new RuntimeException('Missing config/config.php – copy config.example.php first.');
+        }
+        $config = require $path;
+    }
+    if ($key === null) {
+        return $config;
+    }
+    $parts = explode('.', $key);
+    $value = $config;
+    foreach ($parts as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . $path);
+    exit;
+}
+
+function is_post(): bool
+{
+    return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+}
+
+function request_path(): string
+{
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+    $path = rawurldecode($path);
+    if ($path !== '/' && str_ends_with($path, '/')) {
+        $path = rtrim($path, '/');
+    }
+    return $path === '' ? '/' : $path;
+}
+
+function slugify(string $text): string
+{
+    $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
+    $text = strtolower($text);
+    $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
+    return trim($text, '-') ?: 'seite';
+}
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['_csrf'])) {
+        $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['_csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf(): void
+{
+    $token = $_POST['_csrf'] ?? '';
+    if (!is_string($token) || $token === '' || empty($_SESSION['_csrf']) || !hash_equals($_SESSION['_csrf'], $token)) {
+        http_response_code(419);
+        exit('Ungültiges CSRF-Token. Bitte Formular erneut absenden.');
+    }
+}
+
+function flash(string $key, ?string $message = null): ?string
+{
+    if ($message !== null) {
+        $_SESSION['_flash'][$key] = $message;
+        return null;
+    }
+    $value = $_SESSION['_flash'][$key] ?? null;
+    unset($_SESSION['_flash'][$key]);
+    return is_string($value) ? $value : null;
+}
+
+function view(string $name, array $data = []): void
+{
+    extract($data, EXTR_SKIP);
+    $file = Theme::viewPath($name);
+    if ($file === null) {
+        throw new RuntimeException('View not found: ' . $name);
+    }
+    require $file;
+}
+
+function render(string $viewName, array $data = [], string $layout = 'layouts/public'): void
+{
+    ob_start();
+    view($viewName, $data);
+    $content = ob_get_clean() ?: '';
+    view($layout, array_merge($data, ['content' => $content]));
+}
+
+function site_name(): string
+{
+    return (string) config('site_name', config('app_name', 'Lightweight CMS'));
+}
+
+/**
+ * Allowlist sanitize for Quill HTML (pages, posts, home HTML sections).
+ */
+function clean_html(string $html): string
+{
+    $allowed = '<p><br><strong><b><em><i><u><s><h1><h2><h3><h4><ul><ol><li><a><img><blockquote><pre><code><span>';
+    $clean = strip_tags($html, $allowed);
+    $clean = preg_replace('/\son\w+\s*=\s*("|\').*?\1/iu', '', $clean) ?? $clean;
+    $clean = preg_replace_callback(
+        '/<a\s+[^>]*href\s*=\s*(["\'])(.*?)\1[^>]*>/i',
+        static function (array $m): string {
+            $url = trim(html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($url === '' || preg_match('/^\s*javascript:/i', $url)) {
+                return '<a>';
+            }
+            if (!preg_match('#^(https?://|mailto:|/|\./|\.\./|#)#i', $url)) {
+                return '<a>';
+            }
+            return '<a href="' . e($url) . '">';
+        },
+        $clean
+    ) ?? $clean;
+
+    $clean = preg_replace_callback(
+        '/<img\s+[^>]*>/i',
+        static function (array $m): string {
+            $tag = $m[0];
+            if (!preg_match('/\ssrc\s*=\s*(["\'])(.*?)\1/i', $tag, $src)) {
+                return '';
+            }
+            $url = trim(html_entity_decode($src[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($url === '' || preg_match('/^\s*javascript:/i', $url)) {
+                return '';
+            }
+            // Local uploads/images or absolute http(s) only.
+            if (!preg_match('#^(/uploads/|/images/|https?://)#i', $url)) {
+                return '';
+            }
+            $alt = '';
+            if (preg_match('/\salt\s*=\s*(["\'])(.*?)\1/i', $tag, $altMatch)) {
+                $alt = html_entity_decode($altMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+            return '<img src="' . e($url) . '" alt="' . e($alt) . '">';
+        },
+        $clean
+    ) ?? $clean;
+
+    return trim($clean);
+}
+
+function format_date_de(?string $datetime): string
+{
+    if (!$datetime) {
+        return '';
+    }
+    $ts = strtotime($datetime);
+    if ($ts === false) {
+        return '';
+    }
+    $months = [
+        1 => 'Januar', 2 => 'Februar', 3 => 'März', 4 => 'April',
+        5 => 'Mai', 6 => 'Juni', 7 => 'Juli', 8 => 'August',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Dezember',
+    ];
+    $day = (int) date('j', $ts);
+    $month = $months[(int) date('n', $ts)];
+    $year = date('Y', $ts);
+    return $day . '. ' . $month . ' ' . $year;
+}
+
+function nav_is_active(array $item, string $path): bool
+{
+    $href = $item['href'] ?? '';
+    if (!empty($item['exact_match'])) {
+        return $path === $href || ($href === '/' && ($path === '/' || $path === '/index.php'));
+    }
+    if ($path === $href) {
+        return true;
+    }
+    $prefix = $item['active_prefix'] ?? null;
+    if (is_string($prefix) && $prefix !== '' && str_starts_with($path, $prefix)) {
+        return true;
+    }
+    return false;
+}

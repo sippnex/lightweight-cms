@@ -1,0 +1,21 @@
+# CMS local config (contains secrets) and uploads
+/config/config.php
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Local agent / editor settings
+.claude/settings.local.json
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.history/
+*.sublime-workspace
+
+# Logs and temp files
+*.log
+/tmp/
+
+# System files
+.DS_Store
+Thumbs.db

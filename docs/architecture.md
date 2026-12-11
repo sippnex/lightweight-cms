@@ -1,0 +1,149 @@
+# Architecture
+
+## Design principles
+
+- **Maintainable by hand.** Plain PHP, no framework, no Composer, no npm, no build step. Someone with basic PHP/HTML knowledge should be able to follow any request from URL to SQL.
+- **Content in the database, look in the theme.** Pages, posts, navigation and homepage structure are rows in MySQL. Colors, fonts and layout are theme CSS and, optionally, theme view overrides.
+- **Secure by default.** Prepared statements, output escaping, CSRF tokens, sanitized rich text, sniffed uploads.
+- **Accessible.** Semantic HTML, landmarks, skip link, visible focus, WCAG AA basics.
+
+## Directory map
+
+```
+app/
+  bootstrap.php          # requires core files, autoload map, session, error display
+  helpers.php            # e(), config(), render(), view(), csrf_*, flash(), clean_html(), slugify(), …
+  Database.php           # lazy PDO singleton (exceptions, assoc fetch, native prepares)
+  Auth.php               # session login against the users table
+  Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
+  MediaUploader.php      # validates and stores uploaded images
+  Controllers/           # public controllers (HomeController, PageController, PostController)
+  Controllers/Admin/     # admin controllers (class names prefixed with "Admin")
+  Repositories/          # one class per table, all SQL lives here
+  Views/                 # PHP templates (layouts/, home/, pages/, posts/, admin/…)
+public/
+  index.php              # front controller + route table
+  router.php             # PHP built-in server router (static files, theme assets, else index.php)
+  .htaccess              # Apache equivalent of router.php
+  theme-asset.php        # Apache entry point for /themes/* assets
+  theme-mime.php         # MIME types + file sender for theme assets
+  css/admin.css          # admin UI styles (not themeable)
+  js/                    # main.js, calendar.js, events.js, admin-editor.js
+  images/                # demo images used by seed content and the default logo
+  uploads/               # media library files (git-ignored)
+themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
+sql/                     # schema.sql, seed.sql, migrate_*.sql
+bin/                     # install.php, migrate-media.php, lint.php
+config/                  # config.example.php (committed), config.php (ignored)
+```
+
+## Request lifecycle
+
+1. **Web server.**
+   - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme assets (`/themes/{slug}/{css|js|images|fonts}/…`) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
+   - Apache uses `public/.htaccess`, which rewrites `/themes/*` to `theme-asset.php` and every non-existent path to `index.php`.
+2. **Bootstrap.** `public/index.php` requires `app/bootstrap.php`. That loads the helpers and core classes, registers the class map autoloader, starts the session and sets error display from `config('debug')`.
+3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. All `/admin*` paths go to the admin block, which ends with `exit`. The first matching arm wins.
+4. **Controller.**
+   - Admin controllers call `Auth::requireLogin()`, and on POST also `verify_csrf()`.
+   - They read `$_GET`/`$_POST`, validate input in a private `validated()` method and call repositories.
+   - On success they set a `flash()` message and `redirect()` (Post/Redirect/Get). On a validation error they flash an error and redirect back to the form.
+5. **Rendering.** `render($view, $data, $layout)` resolves the view through `Theme::viewPath()` (theme override first, then `app/Views/`), captures its output into `$content`, then renders the layout with the same data plus `$content`.
+   - Public pages use `layouts/public`, which loads the nav items itself through `NavRepository`.
+   - Admin pages use `layouts/admin`, and the login page uses `layouts/admin-guest`.
+
+### Variables the public layout understands
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `$title` | site name | `<title>` |
+| `$metaDescription` | `''` | `<meta name="description">` (omitted when empty) |
+| `$bodyClass` | `'content'` | class of `<main>` |
+| `$scripts` | `['/js/main.js']` | scripts loaded with `defer` at the end of `<body>` |
+| `$content` | - | rendered view (set by `render()`) |
+
+The admin layout reads `$title`, `$success` and `$error` (flash messages).
+
+## Routes
+
+### Public
+
+| Method | Path | Handler | Notes |
+|--------|------|---------|-------|
+| GET | `/`, `/index.php` | `HomeController::index` | renders active `home_sections` |
+| GET | `/aktuelles` | `PostController::index` | all published posts |
+| GET | `/beitrag/{slug}` | `PostController::show` | published post, slug `[a-z0-9-]+` |
+| GET | `/seite/{slug}` | `PageController::show` | published page, slug `[a-z0-9-]+` |
+| * | anything else | 404 → `pages/not-found` | |
+
+Static files under `public/` (for example `/images/…`, `/uploads/…`, or plain HTML files you drop into `public/`) are served directly by the web server.
+
+### Admin (all except the login routes require login; all POSTs require CSRF)
+
+| Method | Path | Handler |
+|--------|------|---------|
+| GET/POST | `/admin/login` | `AdminAuthController::loginForm` / `login` |
+| POST | `/admin/logout` | `AdminAuthController::logout` |
+| GET | `/admin` | `AdminDashboardController::index` |
+| GET | `/admin/media` | `AdminMediaController::index` |
+| POST | `/admin/media/upload` | `upload` (HTML redirect, or JSON if `Accept: application/json` or `response=json`) |
+| POST | `/admin/media/{id}` | `update` (alt text) |
+| POST | `/admin/media/{id}/delete` | `destroy` (DB row + file) |
+
+`pages`, `posts`, `nav` and `home` (home sections) share the same CRUD pattern:
+
+| Method | Path | Action |
+|--------|------|--------|
+| GET | `/admin/{entity}` | `index` |
+| GET | `/admin/{entity}/create` | `create` (form) |
+| POST | `/admin/{entity}` | `store` |
+| GET | `/admin/{entity}/{id}/edit` | `edit` (form) |
+| POST | `/admin/{entity}/{id}` | `update` |
+| POST | `/admin/{entity}/{id}/delete` | `destroy` |
+
+`/admin/home/create?type=news` preselects the section type.
+
+## Layers and conventions
+
+- **Helpers** (`app/helpers.php`) are global functions. The most used:
+  - `e()`: escape for HTML
+  - `config('a.b', $default)`: dot-path config read
+  - `render()` / `view()`
+  - `redirect()`: sends a header and exits
+  - `is_post()`
+  - `csrf_field()` / `verify_csrf()`
+  - `flash($key, $msg)`: set a message. `flash($key)` reads it once.
+  - `slugify()`
+  - `clean_html()`
+  - `format_date_de()`
+  - `nav_is_active()`
+- **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
+- **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` but live in `Controllers/Admin/{Name}Controller.php`, which is why the explicit autoload map is needed.
+- **Views** receive `$data` keys as local variables (`extract`). They must escape everything except sanitized HTML fields.
+- **Static class state:** `Database`, `Theme` and the `config()` cache are request-scoped singletons.
+
+## Security model
+
+| Concern | Mechanism |
+|---------|-----------|
+| SQL injection | PDO prepared statements, `ATTR_EMULATE_PREPARES = false`. The only interpolation is the `(int)`-cast `LIMIT` in `PostRepository::published`. |
+| XSS (plain fields) | `e()` on output (`htmlspecialchars`, `ENT_QUOTES`) |
+| XSS (rich text) | `clean_html()` on input: tag allowlist, `on*` attributes stripped, `<a href>` limited to http(s)/mailto/relative/anchor, `<img src>` limited to `/uploads/`, `/images/` or http(s), and `alt` kept. All other attributes are dropped. |
+| CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 419 on mismatch. |
+| Authentication | `password_hash`/`password_verify`, `session_regenerate_id(true)` on login. A single user role: every user is an admin. |
+| Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB |
+| Theme assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |
+| Secrets | `config/config.php` is git-ignored |
+
+Known weaknesses are listed in [known-issues.md](known-issues.md).
+
+## Front-end JavaScript
+
+All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or bundling.
+
+| File | Used by | Purpose |
+|------|---------|---------|
+| `main.js` | all public pages | burger menu (`popover` API), keeps `aria-expanded` in sync |
+| `events.js` | home, calendar pages | `window.CMS_EVENTS = [{date: 'YYYY-MM-DD', title, location}]` |
+| `calendar.js` | home, calendar pages | renders into every `[data-calendar]` element. Options: `data-calendar-compact`, `data-upcoming-limit`, `data-more-href` ("Alle Termine" link in compact mode) |
+| `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. Cooperates with the home section type switcher (`#section-type`). |

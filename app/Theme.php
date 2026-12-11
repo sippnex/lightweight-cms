@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+final class Theme
+{
+    private static ?array $manifest = null;
+    private static ?string $slug = null;
+
+    public static function slug(): string
+    {
+        if (self::$slug === null) {
+            $configured = (string) config('theme', 'default');
+            $configured = preg_replace('/[^a-z0-9\-]/', '', strtolower($configured)) ?: 'default';
+            if (!is_dir(self::rootPath($configured))) {
+                $configured = 'default';
+            }
+            self::$slug = $configured;
+        }
+        return self::$slug;
+    }
+
+    public static function rootPath(?string $slug = null): string
+    {
+        return dirname(__DIR__) . '/themes/' . ($slug ?? self::slug());
+    }
+
+    public static function manifest(): array
+    {
+        if (self::$manifest !== null) {
+            return self::$manifest;
+        }
+
+        $path = self::rootPath() . '/theme.json';
+        $defaults = [
+            'name' => self::slug(),
+            'css' => ['css/styles.css'],
+            'fonts' => [],
+            'logo' => '/images/logo.svg',
+            'logo_alt' => 'Logo',
+        ];
+
+        if (!is_file($path)) {
+            self::$manifest = $defaults;
+            return self::$manifest;
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+        if (!is_array($decoded)) {
+            self::$manifest = $defaults;
+            return self::$manifest;
+        }
+
+        self::$manifest = array_merge($defaults, $decoded);
+        return self::$manifest;
+    }
+
+    public static function assetUrl(string $relativePath): string
+    {
+        $relativePath = ltrim(str_replace('\\', '/', $relativePath), '/');
+        return '/themes/' . self::slug() . '/' . $relativePath;
+    }
+
+    public static function cssUrls(): array
+    {
+        $urls = [];
+        foreach ((array) (self::manifest()['css'] ?? []) as $file) {
+            $urls[] = self::assetUrl((string) $file);
+        }
+        return $urls;
+    }
+
+    public static function fontUrls(): array
+    {
+        $fonts = [];
+        foreach ((array) (self::manifest()['fonts'] ?? []) as $url) {
+            $fonts[] = (string) $url;
+        }
+        return $fonts;
+    }
+
+    public static function logoUrl(): string
+    {
+        $fromConfig = config('logo');
+        if (is_string($fromConfig) && $fromConfig !== '') {
+            return $fromConfig;
+        }
+        return (string) (self::manifest()['logo'] ?? '/images/logo.svg');
+    }
+
+    public static function logoAlt(): string
+    {
+        return (string) (self::manifest()['logo_alt'] ?? config('site_name', 'Logo'));
+    }
+
+    public static function viewPath(string $name): ?string
+    {
+        $themeFile = self::rootPath() . '/views/' . $name . '.php';
+        if (is_file($themeFile)) {
+            return $themeFile;
+        }
+        $coreFile = dirname(__DIR__) . '/app/Views/' . $name . '.php';
+        return is_file($coreFile) ? $coreFile : null;
+    }
+
+    /**
+     * Resolve a request under /themes/{slug}/... to a file inside themes/.
+     * Blocks PHP/JSON and path traversal.
+     */
+    public static function resolvePublicAsset(string $requestPath): ?string
+    {
+        if (!preg_match('#^/themes/([a-z0-9\-]+)/(css|js|images|fonts)/(.+)$#', $requestPath, $m)) {
+            return null;
+        }
+
+        $slug = $m[1];
+        $folder = $m[2];
+        $rest = $m[3];
+        if (str_contains($rest, '..')) {
+            return null;
+        }
+
+        $file = self::rootPath($slug) . '/' . $folder . '/' . $rest;
+        if (!is_file($file)) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (in_array($ext, ['php', 'json', 'md', 'sql'], true)) {
+            return null;
+        }
+
+        return $file;
+    }
+}

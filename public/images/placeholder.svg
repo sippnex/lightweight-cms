@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Platzhalterbild">
+  <rect width="1200" height="800" fill="#e4ece7"/>
+  <rect x="420" y="250" width="360" height="300" rx="16" fill="none" stroke="#7a8694" stroke-width="12"/>
+  <circle cx="520" cy="350" r="34" fill="#7a8694"/>
+  <path d="M440 530 L560 420 L640 490 L700 440 L760 530 Z" fill="#7a8694"/>
+</svg>

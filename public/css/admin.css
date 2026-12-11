@@ -1,0 +1,327 @@
+:root {
+  --admin-bg: #f3f5f7;
+  --admin-surface: #ffffff;
+  --admin-text: #1b2430;
+  --admin-muted: #5b6775;
+  --admin-border: #d7dee7;
+  --admin-accent: #0f6b4c;
+  --admin-danger: #a12828;
+  --admin-focus: #1d6fd0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.admin-body {
+  margin: 0;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  color: var(--admin-text);
+  background: var(--admin-bg);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--admin-accent);
+}
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  background: #102418;
+  color: #f4f7f5;
+  padding: 1.5rem 1rem;
+}
+
+.admin-sidebar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  display: block;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.admin-nav a {
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.4rem;
+}
+
+.admin-nav a:hover,
+.admin-nav a.is-active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-main {
+  padding: 1.5rem;
+}
+
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.6rem;
+  padding: 1rem 1.25rem;
+}
+
+.admin-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-bottom: 1.25rem;
+}
+
+.admin-stat strong {
+  display: block;
+  font-size: 1.75rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.65rem 0.4rem;
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: top;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  background: var(--admin-accent);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.btn:hover {
+  filter: brightness(1.05);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--admin-text);
+  border-color: var(--admin-border);
+}
+
+.btn-danger {
+  background: var(--admin-danger);
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.4rem;
+  width: 100%;
+}
+
+.form-grid textarea {
+  min-height: 180px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.form-check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.form-check input {
+  width: auto;
+}
+
+.flash {
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.flash-success {
+  background: #e7f6ee;
+  color: #0f5132;
+}
+
+.flash-error {
+  background: #fde8e8;
+  color: #7f1d1d;
+}
+
+.admin-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.admin-login .admin-card {
+  width: min(420px, 100%);
+}
+
+.hint {
+  color: var(--admin-muted);
+  font-weight: 400;
+  font-size: 0.92rem;
+}
+
+.editor-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.editor-label {
+  font-weight: 600;
+}
+
+.quill-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.quill-host {
+  background: #fff;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.quill-host .ql-toolbar.ql-snow {
+  border: 0;
+  border-bottom: 1px solid var(--admin-border);
+  font-family: inherit;
+}
+
+.quill-host .ql-container.ql-snow {
+  border: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 220px;
+}
+
+.quill-host .ql-editor {
+  min-height: 220px;
+}
+
+.quill-host.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.quill-host .ql-editor img {
+  max-width: 100%;
+  height: auto;
+}
+
+.media-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.media-card {
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  gap: 0;
+}
+
+.media-card-preview {
+  display: block;
+  background: var(--admin-bg);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.media-card-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-card-body {
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.media-name {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-alt-form {
+  gap: 0.5rem;
+}
+
+@media (max-width: 800px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    padding-bottom: 0.75rem;
+  }
+
+  .admin-nav {
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+}

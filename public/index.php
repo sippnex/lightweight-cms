@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+$path = request_path();
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+// Admin routes
+if (str_starts_with($path, '/admin')) {
+    $admin = new AdminAuthController();
+    $dashboard = new AdminDashboardController();
+    $pages = new AdminPageController();
+    $posts = new AdminPostController();
+    $nav = new AdminNavController();
+    $home = new AdminHomeSectionController();
+    $media = new AdminMediaController();
+
+    match (true) {
+        $path === '/admin/login' && $method === 'GET' => $admin->loginForm(),
+        $path === '/admin/login' && $method === 'POST' => $admin->login(),
+        $path === '/admin/logout' && $method === 'POST' => $admin->logout(),
+        $path === '/admin' || $path === '/admin/' => $dashboard->index(),
+
+        $path === '/admin/media' && $method === 'GET' => $media->index(),
+        $path === '/admin/media/upload' && $method === 'POST' => $media->upload(),
+        preg_match('#^/admin/media/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $media->update((int) $m[1]),
+        preg_match('#^/admin/media/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $media->destroy((int) $m[1]),
+
+        $path === '/admin/pages' && $method === 'GET' => $pages->index(),
+        $path === '/admin/pages/create' && $method === 'GET' => $pages->create(),
+        $path === '/admin/pages' && $method === 'POST' => $pages->store(),
+        preg_match('#^/admin/pages/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $pages->edit((int) $m[1]),
+        preg_match('#^/admin/pages/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $pages->update((int) $m[1]),
+        preg_match('#^/admin/pages/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $pages->destroy((int) $m[1]),
+
+        $path === '/admin/posts' && $method === 'GET' => $posts->index(),
+        $path === '/admin/posts/create' && $method === 'GET' => $posts->create(),
+        $path === '/admin/posts' && $method === 'POST' => $posts->store(),
+        preg_match('#^/admin/posts/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $posts->edit((int) $m[1]),
+        preg_match('#^/admin/posts/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $posts->update((int) $m[1]),
+        preg_match('#^/admin/posts/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $posts->destroy((int) $m[1]),
+
+        $path === '/admin/nav' && $method === 'GET' => $nav->index(),
+        $path === '/admin/nav/create' && $method === 'GET' => $nav->create(),
+        $path === '/admin/nav' && $method === 'POST' => $nav->store(),
+        preg_match('#^/admin/nav/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $nav->edit((int) $m[1]),
+        preg_match('#^/admin/nav/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $nav->update((int) $m[1]),
+        preg_match('#^/admin/nav/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $nav->destroy((int) $m[1]),
+
+        $path === '/admin/home' && $method === 'GET' => $home->index(),
+        $path === '/admin/home/create' && $method === 'GET' => $home->create(),
+        $path === '/admin/home' && $method === 'POST' => $home->store(),
+        preg_match('#^/admin/home/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $home->edit((int) $m[1]),
+        preg_match('#^/admin/home/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $home->update((int) $m[1]),
+        preg_match('#^/admin/home/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $home->destroy((int) $m[1]),
+
+        default => (function () {
+            http_response_code(404);
+            echo 'Admin-Seite nicht gefunden.';
+        })(),
+    };
+    exit;
+}
+
+// Public routes
+match (true) {
+    $path === '/' || $path === '/index.php' => (new HomeController())->index(),
+    $path === '/aktuelles' => (new PostController())->index(),
+    preg_match('#^/beitrag/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PostController())->show($m[1]),
+    preg_match('#^/seite/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PageController())->show($m[1]),
+        default => (function () {
+            http_response_code(404);
+            render('pages/not-found', [
+                'title' => 'Seite nicht gefunden – ' . site_name(),
+                'metaDescription' => '',
+                'scripts' => ['/js/main.js'],
+            ]);
+        })(),
+};

@@ -1,0 +1,54 @@
+<?php
+$user = Auth::user();
+$path = request_path();
+?>
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><?= e(($title ?? 'Admin') . ' – Lightweight CMS') ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <a class="admin-brand" href="/admin">Lightweight CMS</a>
+        <nav class="admin-nav" aria-label="Admin">
+          <a class="<?= $path === '/admin' ? 'is-active' : '' ?>" href="/admin">Dashboard</a>
+          <a class="<?= str_starts_with($path, '/admin/home') ? 'is-active' : '' ?>" href="/admin/home">Startseite</a>
+          <a class="<?= str_starts_with($path, '/admin/pages') ? 'is-active' : '' ?>" href="/admin/pages">Seiten</a>
+          <a class="<?= str_starts_with($path, '/admin/posts') ? 'is-active' : '' ?>" href="/admin/posts">Beiträge</a>
+          <a class="<?= str_starts_with($path, '/admin/nav') ? 'is-active' : '' ?>" href="/admin/nav">Navigation</a>
+          <a class="<?= str_starts_with($path, '/admin/media') ? 'is-active' : '' ?>" href="/admin/media">Mediathek</a>
+          <a href="/" target="_blank" rel="noopener">Website öffnen</a>
+        </nav>
+      </aside>
+      <div class="admin-main">
+        <div class="admin-topbar">
+          <h1><?= e($title ?? 'Admin') ?></h1>
+          <div class="admin-actions">
+            <span><?= e($user['name'] ?? '') ?></span>
+            <form method="post" action="/admin/logout">
+              <?= csrf_field() ?>
+              <button class="btn btn-secondary" type="submit">Abmelden</button>
+            </form>
+          </div>
+        </div>
+        <?php if (!empty($success)): ?>
+          <div class="flash flash-success"><?= e($success) ?></div>
+        <?php endif; ?>
+        <?php if (!empty($error)): ?>
+          <div class="flash flash-error"><?= e($error) ?></div>
+        <?php endif; ?>
+        <?= $content ?>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="/js/admin-editor.js" defer></script>
+  </body>
+</html>
