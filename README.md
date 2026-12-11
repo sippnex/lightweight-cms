@@ -15,16 +15,69 @@ It ships with a neutral `default` theme and generic demo content that you replac
 - Event calendar (month view and upcoming list) fed from `public/js/events.js`
 - Plain PHP, one stylesheet for the admin UI, no npm, no Composer
 
-## Requirements
+## Quick start (Docker, recommended)
 
-- PHP 8.2+ with `pdo_mysql` (and `iconv`, `fileinfo`/`gd` for image checks; usually enabled by default)
-- MySQL 5.7+ / 8.x (JSON column support required)
-- For production: Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` to `public/theme-asset.php`
+All you need is [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2). You don't need local PHP or MySQL, and you don't need a config file.
+
+```bash
+git clone https://github.com/sippnex/lightweight-cms.git
+cd lightweight-cms
+docker compose up -d
+```
+
+The first start takes about a minute, because the image is built and the demo content is imported. Then open:
+
+| What | URL | Login |
+|------|-----|-------|
+| Website | http://localhost:8080/ | |
+| Admin | http://localhost:8080/admin/login | `admin@example.local` / `admin` |
+| Database UI (Adminer) | http://localhost:8081/ | server `db`, user `cms`, password `cmssecret`, database `lightweight_cms` |
+
+These credentials are for local development only. All ports listen on `127.0.0.1` only.
+
+Your working copy is mounted into the container, so **changes to PHP, views, CSS and JS show up on the next page reload**. Uploaded images land in `public/uploads/` (git-ignored).
+
+### Everyday commands
+
+| Task | Command |
+|------|---------|
+| Start (in the background) | `docker compose up -d` |
+| Stop (content is kept) | `docker compose stop` |
+| Show the PHP/Apache log | `docker compose logs -f web` |
+| Check PHP syntax | `docker compose exec web php bin/lint.php` |
+| Open a MySQL shell | `docker compose exec db mysql -ucms -pcmssecret lightweight_cms` |
+| **Reset** to fresh demo content (deletes all DB content) | `docker compose down -v` and then `docker compose up -d` |
+| Rebuild after a `Dockerfile` change | `docker compose up -d --build` |
+
+The database is created from `sql/schema.sql`, `sql/seed.sql` and `docker/mysql/03-dev-admin.sql` **only on the first start** of an empty database volume. After you change those files, reset to apply them.
+
+### Ports already in use?
+
+Set different host ports in a `.env` file next to `docker-compose.yml` (it's git-ignored):
+
+```dotenv
+CMS_HTTP_PORT=8090
+CMS_DB_PORT=3308
+CMS_ADMINER_PORT=8091
+```
+
+### What's in the Docker setup
+
+| File | Purpose |
+|------|---------|
+| `docker-compose.yml` | Services `web` (PHP 8.3 + Apache), `db` (MySQL 8.4) and `adminer`, plus the `CMS_*` config variables |
+| `Dockerfile` | PHP image with `pdo_mysql`, `mod_rewrite` and `public/` as the document root |
+| `docker/php/cms.ini` | PHP settings for development (upload limit 8 MB, show errors) |
+| `docker/mysql/03-dev-admin.sql` | Creates the development admin in a fresh database |
 
 ## Quick start (local PHP)
 
+Requirements:
+- PHP 8.2+ with `pdo_mysql` (and `iconv`, `fileinfo`/`gd` for image checks, usually enabled by default)
+- MySQL 5.7+ / 8.x (JSON column support required)
+
 ```bash
-php bin/install.php
+php bin/install.php                                  # asks for DB credentials, writes config/config.php
 php -S localhost:8080 -t public public/router.php
 ```
 
@@ -40,26 +93,38 @@ php bin/install.php --yes --host=127.0.0.1 --user=root --pass=secret --db=lightw
   --admin-email=me@example.org --admin-pass='long-password' --theme=default --site-name="My Site"
 ```
 
-Docker setup and the full development workflow: [docs/development.md](docs/development.md).
+The full development workflow (verification, recipes, deployment) is in [docs/development.md](docs/development.md).
 
 ## Configuration
 
-`config/config.php` is created by the installer, or copied by hand from `config/config.example.php`. **It contains secrets and is git-ignored.**
+The configuration is built in three layers, and later layers win:
 
-| Key | Purpose |
-|-----|---------|
-| `app_name` | Fallback when `site_name` is missing |
-| `site_name` | Shown in titles, header, footer |
-| `footer_text` | Text after `© {year}` in the footer |
-| `meta_description` | Meta description of the homepage |
-| `locale` | `<html lang>` of public pages |
-| `theme` | Active theme slug (folder in `themes/`, default `default`) |
-| `logo` | Optional logo URL that overrides the theme's logo |
-| `base_url` | Reserved, currently unused |
-| `debug` | `true` shows PHP errors. **Set it to `false` in production.** |
-| `db.*` | MySQL connection (`host`, `port`, `name`, `user`, `pass`, `charset`) |
-| `session_name` | Session cookie name |
-| `uploads.max_bytes` | Upload size limit (PHP's `upload_max_filesize` / `post_max_size` must also allow it) |
+1. `config/config.example.php`: the committed defaults
+2. `config/config.php`: your local file, written by the installer or copied from the example. **It contains secrets and is git-ignored.**
+3. `CMS_*` environment variables: Docker sets these, so no `config.php` is needed there
+
+The app stops with a clear error if neither `config.php` nor any `CMS_*` variable exists.
+
+| Key | Environment variable | Purpose |
+|-----|----------------------|---------|
+| `app_name` | | Fallback when `site_name` is missing |
+| `site_name` | `CMS_SITE_NAME` | Shown in titles, header, footer |
+| `footer_text` | | Text after `© {year}` in the footer |
+| `meta_description` | | Meta description of the homepage |
+| `locale` | | `<html lang>` of public pages |
+| `theme` | `CMS_THEME` | Active theme slug (folder in `themes/`, default `default`) |
+| `logo` | | Optional logo URL that overrides the theme's logo |
+| `base_url` | | Reserved, currently unused |
+| `debug` | `CMS_DEBUG` (`true`/`false`) | `true` shows PHP errors. **Set it to `false` in production.** |
+| `db.host`, `db.port`, `db.name`, `db.user`, `db.pass` | `CMS_DB_HOST`, `CMS_DB_PORT`, `CMS_DB_NAME`, `CMS_DB_USER`, `CMS_DB_PASS` | MySQL connection (`db.charset` defaults to `utf8mb4`) |
+| `session_name` | | Session cookie name |
+| `uploads.max_bytes` | | Upload size limit (PHP's `upload_max_filesize` / `post_max_size` must also allow it) |
+
+### Production requirements
+
+- PHP 8.2+ with `pdo_mysql`, and MySQL 5.7+ / 8.x
+- Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` to `public/theme-asset.php`
+- Deployment notes: [docs/development.md](docs/development.md#deployment-notes)
 
 ## Themes
 
@@ -82,9 +147,10 @@ Details: [docs/themes.md](docs/themes.md).
 | `public/` | Document root: front controller, router, admin CSS, JS, images, uploads |
 | `app/` | PHP application: helpers, core classes, controllers, repositories, views |
 | `themes/` | Swappable front-end themes (served through PHP) |
-| `config/` | `config.example.php` → `config.php` |
+| `config/` | `config.example.php` (defaults) → optional `config.php` (local, git-ignored) |
 | `sql/` | Schema, seed data, migrations |
 | `bin/` | CLI scripts: installer, migrations, linter |
+| `docker/` | PHP and MySQL files for the Docker development setup |
 | `docs/` | Developer documentation |
 
 ## Documentation

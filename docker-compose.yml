@@ -1,12 +1,24 @@
-# Local development stack. The app reads its settings from config/config.php only:
-# set db.host to "db" and use the credentials below (see docs/development.md).
+# Local development stack: `docker compose up -d`, then open http://localhost:8080
+# Ports bind to 127.0.0.1 only. Override them with CMS_HTTP_PORT / CMS_DB_PORT / CMS_ADMINER_PORT
+# (shell variables or a .env file next to this file). Details: README.md "Quick start (Docker)".
 services:
   web:
     build: .
     ports:
-      - "8080:80"
+      - "127.0.0.1:${CMS_HTTP_PORT:-8080}:80"
     volumes:
       - ./:/var/www/html
+      - ./docker/php/cms.ini:/usr/local/etc/php/conf.d/zz-cms.ini:ro
+    environment:
+      # Read by config() in app/helpers.php; no config/config.php needed.
+      CMS_DB_HOST: db
+      CMS_DB_PORT: "3306"
+      CMS_DB_NAME: lightweight_cms
+      CMS_DB_USER: cms
+      CMS_DB_PASS: cmssecret
+      CMS_DEBUG: "true"
+    # Make sure Apache (www-data) can write uploads into the bind-mounted folder.
+    command: sh -c "mkdir -p public/uploads && chmod -R a+rwX public/uploads && exec apache2-foreground"
     depends_on:
       db:
         condition: service_healthy
@@ -14,7 +26,7 @@ services:
   db:
     image: mysql:8.4
     ports:
-      - "3307:3306"
+      - "127.0.0.1:${CMS_DB_PORT:-3307}:3306"
     environment:
       MYSQL_DATABASE: lightweight_cms
       MYSQL_USER: cms
@@ -22,13 +34,25 @@ services:
       MYSQL_ROOT_PASSWORD: rootsecret
     volumes:
       - db_data:/var/lib/mysql
+      # Run once, on the first start of an empty db_data volume:
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./docker/mysql/03-dev-admin.sql:/docker-entrypoint-initdb.d/03-dev-admin.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootsecret"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootsecret"]
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # Database UI: http://localhost:8081 (server: db, user: cms, password: cmssecret)
+  adminer:
+    image: adminer:4
+    ports:
+      - "127.0.0.1:${CMS_ADMINER_PORT:-8081}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
 
 volumes:
   db_data:
