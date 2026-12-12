@@ -90,7 +90,7 @@ Docs are part of the change, not a follow-up. Update them in the same PR:
 | routes, request flow, security mechanisms | `docs/architecture.md` |
 | tables, columns, section settings | `docs/database.md`, plus a `sql/migrate-*.sql` |
 | theme structure, CSS hooks used by core views | `docs/themes.md` |
-| the plugin API (`plugin.php` keys, field types, helpers) | `docs/plugins.md` |
+| the plugin API (`plugin.php` keys, routes, field types, helpers) | `docs/plugins.md` |
 | setup, commands, recipes, deployment | `docs/development.md`, `README.md` |
 | config keys | `README.md` (config table), `config/config.example.php`, `bin/install.php` |
 | working rules for agents | `AGENTS.md` |

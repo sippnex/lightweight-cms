@@ -75,6 +75,30 @@ final class Plugins
         return array_column(self::definitions(), 'collections', 'slug');
     }
 
+    /** Public endpoints of one active plugin. */
+    public static function routes(string $slug): array
+    {
+        return array_column(self::definitions(), 'routes', 'slug')[$slug] ?? [];
+    }
+
+    /** Admin pages of all active plugins: plugin slug => page name => label, routes. */
+    public static function adminPages(): array
+    {
+        return array_column(self::definitions(), 'admin', 'slug');
+    }
+
+    /** Sidebar links of all active plugins: URL => label. */
+    public static function adminLinks(): array
+    {
+        $links = [];
+        foreach (self::definitions() as $plugin) {
+            foreach ($plugin['admin'] + $plugin['collections'] as $name => $item) {
+                $links['/admin/plugins/' . $plugin['slug'] . '/' . $name] = $item['label'];
+            }
+        }
+        return $links;
+    }
+
     public static function collection(string $slug, string $name): ?array
     {
         return self::collections()[$slug][$name] ?? null;
@@ -122,13 +146,19 @@ final class Plugins
             return config('debug') ? '<p>Widget "' . e($name) . '" failed: ' . e($error->getMessage()) . '</p>' : '';
         }
 
-        foreach ($widget['css'] as $file) {
-            self::$css['/plugins/' . $widget['plugin'] . '/' . $file] = true;
-        }
-        foreach ($widget['js'] as $file) {
-            self::$js['/plugins/' . $widget['plugin'] . '/' . $file] = true;
-        }
+        self::addAssets($widget['plugin'], $widget['css'], $widget['js']);
         return $html;
+    }
+
+    /** Files of a plugin that the layout has to load on the current page. */
+    public static function addAssets(string $slug, array $css, array $js): void
+    {
+        foreach ($css as $file) {
+            self::$css['/plugins/' . $slug . '/' . $file] = true;
+        }
+        foreach ($js as $file) {
+            self::$js['/plugins/' . $slug . '/' . $file] = true;
+        }
     }
 
     /**
@@ -158,13 +188,13 @@ final class Plugins
         }, $html) ?? $html;
     }
 
-    /** @return list<string> stylesheets of the widgets rendered so far */
+    /** @return list<string> plugin stylesheets needed on the current page */
     public static function cssUrls(): array
     {
         return array_keys(self::$css);
     }
 
-    /** @return list<string> scripts of the widgets rendered so far */
+    /** @return list<string> plugin scripts needed on the current page */
     public static function jsUrls(): array
     {
         return array_keys(self::$js);
@@ -197,6 +227,8 @@ final class Plugins
         $loaded = [];
         foreach (self::activeSlugs() as $slug) {
             try {
+                self::migrate($slug);
+                self::autoload($slug);
                 $definition = (static fn (string $file): mixed => require $file)(self::rootPath($slug) . '/plugin.php');
                 $loaded[] = self::checked($slug, $definition);
             } catch (Throwable $error) {
@@ -205,6 +237,49 @@ final class Plugins
             }
         }
         return self::$definitions = $loaded;
+    }
+
+    /**
+     * Run the SQL files in migrations/ that have not run yet, in the order of their names. This
+     * happens on the first request after a plugin was activated or updated.
+     */
+    private static function migrate(string $slug): void
+    {
+        $files = array_map('basename', glob(self::rootPath($slug) . '/migrations/*.sql') ?: []);
+        $repository = new PluginMigrationRepository();
+        if ($files === [] || array_diff($files, $repository->applied($slug)) === []) {
+            return;
+        }
+
+        $repository->lock();
+        try {
+            $repository->createTable();
+            // Read again: another request may have run them while this one waited for the lock.
+            foreach (array_diff($files, $repository->applied($slug)) as $file) {
+                try {
+                    $sql = (string) file_get_contents(self::rootPath($slug) . '/migrations/' . $file);
+                    foreach (Database::statements($sql) as $statement) {
+                        Database::pdo()->exec($statement);
+                    }
+                } catch (PDOException $error) {
+                    throw new RuntimeException("Migration {$file} failed: " . $error->getMessage(), 0, $error);
+                }
+                $repository->record($slug, $file);
+            }
+        } finally {
+            $repository->unlock();
+        }
+    }
+
+    /** Finds the plugin's classes by file name: class FooController lives in src/FooController.php. */
+    private static function autoload(string $slug): void
+    {
+        spl_autoload_register(static function (string $class) use ($slug): void {
+            $file = self::rootPath($slug) . '/src/' . $class . '.php';
+            if (preg_match('/^\w+$/', $class) === 1 && is_file($file)) {
+                require_once $file;
+            }
+        });
     }
 
     /** Check the array returned by plugin.php and fill in defaults. */
@@ -246,7 +321,27 @@ final class Plugins
             ];
         }
 
-        return ['slug' => $slug, 'widgets' => $widgets, 'collections' => $collections];
+        $admin = [];
+        foreach ($definition['admin'] ?? [] as $name => $page) {
+            if (preg_match(self::NAME, (string) $name) !== 1 || isset($collections[$name])) {
+                throw new RuntimeException("Admin page name \"{$name}\" may only contain a-z, 0-9 and _, and must not be the name of a collection.");
+            }
+            if (!isset($page['routes']['GET /'])) {
+                throw new RuntimeException("Admin page \"{$name}\" needs the route \"GET /\".");
+            }
+            $admin[$name] = [
+                'label' => (string) ($page['label'] ?? $name),
+                'routes' => PluginRouter::checked($page['routes'], true),
+            ];
+        }
+
+        return [
+            'slug' => $slug,
+            'widgets' => $widgets,
+            'collections' => $collections,
+            'routes' => PluginRouter::checked($definition['routes'] ?? [], false),
+            'admin' => $admin,
+        ];
     }
 
     private static function checkedFields(array $fields, array $types): array
