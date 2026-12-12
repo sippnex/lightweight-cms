@@ -145,6 +145,11 @@ button:focus-visible {
   background: #fff;
 }
 
+/* "display: flex" above would keep the closed popover visible. */
+#burger-menu-navigation:not(:popover-open) {
+  display: none;
+}
+
 .content {
   min-height: 60vh;
 }

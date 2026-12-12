@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
 - Uploads up to the configured 5 MB now work in Docker. PHP's 2 MB default used to reject them.
 - The web container now waits until the database has finished importing the demo content.
+- The mobile menu of the default theme is now closed until the menu button is pressed.
 
 ### Security
 - Docker ports now listen on `127.0.0.1` only.
