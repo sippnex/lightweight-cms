@@ -1,8 +1,8 @@
 <article class="content-inner content-inner--prose">
   <header class="content-header">
-    <p class="eyebrow"><a href="/aktuelles">Aktuelles</a></p>
+    <p class="eyebrow"><a href="/news"><?= e(t('site.news')) ?></a></p>
     <h1><?= e($post['title']) ?></h1>
-    <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date_de($post['published_at'])) ?></time>
+    <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date($post['published_at'])) ?></time>
   </header>
 
   <?php if (!empty($post['image_path'])): ?>

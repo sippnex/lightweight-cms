@@ -10,7 +10,7 @@ final class PageController
         if (!$page) {
             http_response_code(404);
             render('pages/not-found', [
-                'title' => 'Seite nicht gefunden – ' . site_name(),
+                'title' => t('site.page_not_found') . ' – ' . site_name(),
                 'metaDescription' => '',
                 'scripts' => ['/js/main.js'],
             ]);

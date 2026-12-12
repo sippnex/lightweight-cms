@@ -91,9 +91,9 @@ function load_config(string $dir): array
     return $config;
 }
 
-function redirect(string $path): never
+function redirect(string $path, int $status = 302): never
 {
-    header('Location: ' . $path);
+    header('Location: ' . $path, true, $status);
     exit;
 }
 
@@ -118,7 +118,7 @@ function slugify(string $text): string
     $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
     $text = strtolower($text);
     $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
-    return trim($text, '-') ?: 'seite';
+    return trim($text, '-') ?: 'page';
 }
 
 function csrf_token(): string
@@ -227,56 +227,39 @@ function clean_html(string $html): string
     return trim($clean);
 }
 
-function format_date_de(?string $datetime): string
-{
-    if (!$datetime) {
-        return '';
-    }
-    $ts = strtotime($datetime);
-    if ($ts === false) {
-        return '';
-    }
-    $months = [
-        1 => 'Januar', 2 => 'Februar', 3 => 'März', 4 => 'April',
-        5 => 'Mai', 6 => 'Juni', 7 => 'Juli', 8 => 'August',
-        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Dezember',
-    ];
-    $day = (int) date('j', $ts);
-    $month = $months[(int) date('n', $ts)];
-    $year = date('Y', $ts);
-    return $day . '. ' . $month . ' ' . $year;
-}
+/**
+ * Languages of the admin UI and the public site. Each one has a file app/lang/{code}.php.
+ */
+const LOCALES = ['de', 'en'];
 
 /**
- * Languages of the admin UI. Each one has a file app/lang/{code}.php.
+ * UI language of the current request. The public site uses the configured site locale, so that it
+ * matches the content. The admin uses the best match for the browser's Accept-Language header,
+ * else the site locale. Falls back to English.
  */
-const ADMIN_LOCALES = ['de', 'en'];
-
-/**
- * Admin UI language: the best match for the browser's Accept-Language header,
- * else the configured site locale, else German.
- */
-function admin_locale(): string
+function current_locale(): string
 {
     static $locale = null;
     if ($locale !== null) {
         return $locale;
     }
 
+    $isAdmin = str_starts_with(request_path(), '/admin');
+    $accepted = $isAdmin ? (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '') : '';
     $best = null;
     $bestQuality = 0.0;
-    foreach (explode(',', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) as $entry) {
+    foreach (explode(',', $accepted) as $entry) {
         $parts = explode(';', $entry);
         $code = primary_language($parts[0]);
         $quality = preg_match('/^\s*q\s*=\s*([\d.]+)/i', $parts[1] ?? '', $m) === 1 ? (float) $m[1] : 1.0;
-        if ($quality > $bestQuality && in_array($code, ADMIN_LOCALES, true)) {
+        if ($quality > $bestQuality && in_array($code, LOCALES, true)) {
             $best = $code;
             $bestQuality = $quality;
         }
     }
 
-    $fallback = primary_language((string) config('locale', 'de'));
-    return $locale = $best ?? (in_array($fallback, ADMIN_LOCALES, true) ? $fallback : 'de');
+    $fallback = primary_language((string) config('locale', 'en'));
+    return $locale = $best ?? (in_array($fallback, LOCALES, true) ? $fallback : 'en');
 }
 
 /** "de-AT" => "de" */
@@ -286,8 +269,8 @@ function primary_language(string $tag): string
 }
 
 /**
- * Translate an admin UI string. Keys live in app/lang/{locale}.php, and ":name" placeholders are
- * filled from $params. A key missing in the current language falls back to German, then to the key.
+ * Translate a UI string. Keys live in app/lang/{locale}.php, and ":name" placeholders are
+ * filled from $params. A key missing in the current language falls back to English, then to the key.
  * Returns plain text, so escape it with e() in views.
  */
 function t(string $key, array $params = []): string
@@ -295,8 +278,8 @@ function t(string $key, array $params = []): string
     static $strings = null;
     if ($strings === null) {
         $strings = array_replace(
-            require __DIR__ . '/lang/de.php',
-            require __DIR__ . '/lang/' . admin_locale() . '.php'
+            require __DIR__ . '/lang/en.php',
+            require __DIR__ . '/lang/' . current_locale() . '.php'
         );
     }
 
@@ -307,8 +290,8 @@ function t(string $key, array $params = []): string
     return strtr($strings[$key] ?? $key, $replace);
 }
 
-/** Like format_date_de(), but in the language of the admin UI. */
-function format_date_admin(?string $datetime): string
+/** Date in the current UI language, for example "December 1, 2026". */
+function format_date(?string $datetime): string
 {
     $ts = $datetime ? strtotime($datetime) : false;
     if ($ts === false) {
@@ -320,6 +303,30 @@ function format_date_admin(?string $datetime): string
         'month' => $months[(int) date('n', $ts) - 1],
         'year' => date('Y', $ts),
     ]);
+}
+
+/** Kept for theme view overrides written before format_date() existed. */
+function format_date_de(?string $datetime): string
+{
+    return format_date($datetime);
+}
+
+/** Translated texts for public/js/calendar.js, as JSON for the data-calendar-texts attribute. */
+function calendar_texts(): string
+{
+    return json_encode([
+        'event' => t('calendar.event'),
+        'dayOne' => t('calendar.day_one'),
+        'dayMany' => t('calendar.day_many'),
+        'prevMonth' => t('calendar.prev_month'),
+        'nextMonth' => t('calendar.next_month'),
+        'noneOnDay' => t('calendar.none_on_day'),
+        'upcoming' => t('calendar.upcoming'),
+        'inMonth' => t('calendar.in_month'),
+        'noneUpcoming' => t('calendar.none_upcoming'),
+        'noneInMonth' => t('calendar.none_in_month'),
+        'viewAll' => t('calendar.view_all'),
+    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 
 function nav_is_active(array $item, string $path): bool

@@ -11,10 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Docker: development admin (`admin@example.local` / `admin`) on a fresh database, an Adminer database UI on port 8081, configurable host ports via `.env`, and PHP development settings (`docker/php/cms.ini`).
 - README quick start for Docker, with everyday commands.
 - Admin UI in German and English, chosen from the browser language. Translations live in `app/lang/`.
+- The public site, including dates and the calendar, is available in German and English. The `locale` config key sets the language for all visitors.
 
 ### Changed
+- **Breaking:** public routes are now English: `/news`, `/post/{slug}` and `/page/{slug}`. The old paths redirect permanently. Run `sql/migrate_english_routes.sql` on existing installs to update stored links.
+- The default `locale` is now `en`. Set it to `de` for a German site.
 - Admin lists show readable labels for status, navigation location and section type instead of the raw database values.
-- Demo content for fresh installs is now in English, including page slugs (for example `/seite/about-us`), sample events and the default footer text.
+- Demo content for fresh installs is now in English, including page slugs (for example `/page/about-us`), sample events and the default footer text.
 
 ### Fixed
 - Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.

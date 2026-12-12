@@ -43,11 +43,11 @@ The project has no automated tests yet. Before you call a change done:
 1. **Lint:** run `docker compose exec web php bin/lint.php` (or `php bin/lint.php` with local PHP), which must print `Lint OK`.
 2. **Smoke test** whatever you touched, with the dev server running:
    - [ ] `/` renders every active home section, with no PHP warnings (keep `debug` set to `true` locally)
-   - [ ] `/aktuelles`, one `/beitrag/{slug}`, one `/seite/{slug}`, `/seite/events` (calendar)
+   - [ ] `/news`, one `/post/{slug}`, one `/page/{slug}`, `/page/events` (calendar)
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
    - [ ] admin: log in, then create, edit and delete the entity you changed, check the flash messages, then log out
-   - [ ] admin UI text: check it with the browser language set to German and to English
+   - [ ] UI text: check the admin with the browser language set to German and to English, and the public site with `locale` set to `de` and to `en`
    - [ ] Quill editor loads, saves formatting and uploads an image
    - [ ] views and CSS still work with the `default` theme (and any custom theme you use)
 3. **Accessibility** for UI changes: labels, contrast, `alt` text, landmarks and heading order.
@@ -60,14 +60,14 @@ The project has no automated tests yet. Before you call a change done:
 - Views: plain PHP with the alternative syntax (`if: … endif;`). Escape with `e()`, cast IDs with `(int)`.
 - JS: vanilla ES2020+ in an IIFE, loaded with `defer`, no dependencies. Hook into the DOM through `data-*` attributes.
 - CSS: public styles go in the theme, admin styles in `public/css/admin.css`. 2-space indent.
-- Public UI strings are German. Admin UI strings go through `t()` and `app/lang/*.php`. Code, comments and docs are English.
+- UI strings (admin and public) go through `t()` and `app/lang/*.php`. Code, comments and docs are English.
 
 ## Recipes
 
 ### Add a public route
 
 1. Add an arm to the public `match` in `public/index.php`, for example:
-   `preg_match('#^/galerie/([a-z0-9\-]+)$#', $path, $m) === 1 => (new GalleryController())->show($m[1]),`
+   `preg_match('#^/gallery/([a-z0-9\-]+)$#', $path, $m) === 1 => (new GalleryController())->show($m[1]),`
    Place it before `default`.
 2. Create `app/Controllers/GalleryController.php` (`final class`) and add it to the autoload map in `app/bootstrap.php`.
 3. Call `render('gallery/show', ['title' => … . ' – ' . site_name(), 'metaDescription' => …, 'scripts' => ['/js/main.js']])`.
@@ -101,10 +101,10 @@ Model it on `nav` (the simplest one):
 2. Add it to the allowlist in `AdminPageController::validated()` and the `<select>` in `app/Views/admin/pages/form.php`.
 3. Branch on `$page['template']` in `app/Views/pages/show.php`, and add the scripts it needs in `PageController::show`.
 
-### Add an admin language
+### Add a UI language
 
 1. Copy `app/lang/en.php` to `app/lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
-2. Add the code to `ADMIN_LOCALES` in `app/helpers.php`.
+2. Add the code to `LOCALES` in `app/helpers.php`.
 
 ### Allow a new HTML tag or attribute in rich text
 

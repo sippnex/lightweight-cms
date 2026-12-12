@@ -34,9 +34,9 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 |---|------|------|
 | F1 | Calendar | Events live in `public/js/events.js` instead of the DB, so editors cannot change them in the admin. Move them to an `events` table with admin CRUD and emit JSON into the page. |
 | F2 | Media | Post featured images are a free-text path. Add a media picker. Deleting media does not check where it is used. |
-| F3 | Posts | No pagination on `/aktuelles`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
+| F3 | Posts | No pagination on `/news`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
 | F4 | Users | No user management or password change in the admin. |
-| F5 | i18n | The public site is German only: strings and headings such as "Aktuelles" in `posts/index.php` are hard-coded in core views. Consider extending `t()` and `app/lang/`, which the admin already uses. |
+| F5 | i18n | The public site has one language, set by `locale`. Multilingual sites would need translated rows for pages, posts, navigation and home sections, plus a language switch. |
 | F6 | Forms | No contact or form feature. A form needs a backend (mail, or storage in the DB) plus spam protection.
 | F7 | Config | `base_url` exists but is unused. Either implement it (subfolder installs) or remove it. |
 | F8 | Quality | No automated tests or CI. Candidates: unit tests for `clean_html()`, `slugify()`, `nav_is_active()`, `splitSqlStatements()`, plus a GitHub Actions job running `php bin/lint.php`. |

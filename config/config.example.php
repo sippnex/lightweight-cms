@@ -13,7 +13,7 @@ return [
     'site_name' => 'Demo Site',
     'footer_text' => 'Demo Site. All rights reserved.',
     'meta_description' => 'Demo Site', // homepage <meta name="description">
-    'locale' => 'de', // <html lang> on public pages, fallback language of the admin UI
+    'locale' => 'en', // language of the public site (en or de), fallback language of the admin
     'theme' => 'default', // folder in themes/
     'logo' => null, // optional logo URL override, otherwise theme.json "logo"
     'base_url' => '', // reserved, currently unused

@@ -73,7 +73,7 @@ try {
         'app_name' => 'Lightweight CMS',
         'site_name' => $siteName,
         'footer_text' => rtrim($siteName, '.') . '. All rights reserved.',
-        'locale' => 'de',
+        'locale' => 'en',
         'theme' => $theme,
         'logo' => null,
         'meta_description' => $siteName,

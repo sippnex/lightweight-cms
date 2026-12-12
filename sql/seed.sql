@@ -92,13 +92,13 @@ ON DUPLICATE KEY UPDATE title = VALUES(title);
 
 INSERT INTO nav_items (label, href, location, sort_order, is_active, exact_match, active_prefix) VALUES
 ('Home', '/', 'main', 10, 1, 1, NULL),
-('News', '/aktuelles', 'main', 20, 1, 0, '/beitrag'),
-('About us', '/seite/about-us', 'main', 30, 1, 0, NULL),
-('Events', '/seite/events', 'main', 40, 1, 0, NULL),
-('Contact', '/seite/contact', 'main', 50, 1, 0, NULL),
-('Contact', '/seite/contact', 'footer', 10, 1, 0, NULL),
-('Legal notice', '/seite/legal-notice', 'footer', 20, 1, 0, NULL),
-('Privacy', '/seite/privacy', 'footer', 30, 1, 0, NULL);
+('News', '/news', 'main', 20, 1, 0, '/post'),
+('About us', '/page/about-us', 'main', 30, 1, 0, NULL),
+('Events', '/page/events', 'main', 40, 1, 0, NULL),
+('Contact', '/page/contact', 'main', 50, 1, 0, NULL),
+('Contact', '/page/contact', 'footer', 10, 1, 0, NULL),
+('Legal notice', '/page/legal-notice', 'footer', 20, 1, 0, NULL),
+('Privacy', '/page/privacy', 'footer', 30, 1, 0, NULL);
 
 INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VALUES
 (
@@ -110,9 +110,9 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
     'lead', 'This is a sample homepage. Customize the texts, images and sections in the admin area.',
     'image', '/images/banner-home.svg',
     'primary_label', 'News',
-    'primary_href', '/aktuelles',
+    'primary_href', '/news',
     'secondary_label', 'About us',
-    'secondary_href', '/seite/about-us'
+    'secondary_href', '/page/about-us'
   ),
   10,
   1
@@ -124,7 +124,7 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
     'subtitle', 'The latest posts',
     'limit', 3,
     'more_label', 'View all posts',
-    'more_href', '/aktuelles'
+    'more_href', '/news'
   ),
   20,
   1
@@ -135,7 +135,7 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
   JSON_OBJECT(
     'subtitle', 'Upcoming events',
     'upcoming_limit', 4,
-    'more_href', '/seite/events'
+    'more_href', '/page/events'
   ),
   30,
   1
@@ -146,9 +146,9 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
   JSON_OBJECT(
     'subtitle', 'More about us',
     'items', JSON_ARRAY(
-      JSON_OBJECT('title', 'About us', 'text', 'Who we are and what we do.', 'href', '/seite/about-us'),
-      JSON_OBJECT('title', 'Events', 'text', 'All upcoming events in the calendar.', 'href', '/seite/events'),
-      JSON_OBJECT('title', 'Contact', 'text', 'How to reach us.', 'href', '/seite/contact')
+      JSON_OBJECT('title', 'About us', 'text', 'Who we are and what we do.', 'href', '/page/about-us'),
+      JSON_OBJECT('title', 'Events', 'text', 'All upcoming events in the calendar.', 'href', '/page/events'),
+      JSON_OBJECT('title', 'Contact', 'text', 'How to reach us.', 'href', '/page/contact')
     )
   ),
   40,

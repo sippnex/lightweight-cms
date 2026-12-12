@@ -60,7 +60,7 @@ app/Views/layouts/public.php   →  themes/my-theme/views/layouts/public.php
 
 Overrides apply to admin views too, but don't use that: keep the admin consistent across themes.
 
-When you override a view, keep the escaping (`e()`), landmarks, skip link and `aria-*` attributes intact. The override no longer receives core updates, so override as little as possible.
+When you override a view, keep the escaping (`e()`), landmarks, skip link and `aria-*` attributes intact. Use `t()` for UI texts and `format_date()` for dates. The override no longer receives core updates, so override as little as possible.
 
 ## CSS hooks used by core views
 

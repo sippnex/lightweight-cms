@@ -67,13 +67,19 @@ if (str_starts_with($path, '/admin')) {
 // Public routes
 match (true) {
     $path === '/' || $path === '/index.php' => (new HomeController())->index(),
-    $path === '/aktuelles' => (new PostController())->index(),
-    preg_match('#^/beitrag/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PostController())->show($m[1]),
-    preg_match('#^/seite/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PageController())->show($m[1]),
+    $path === '/news' => (new PostController())->index(),
+    preg_match('#^/post/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PostController())->show($m[1]),
+    preg_match('#^/page/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PageController())->show($m[1]),
+
+    // German paths used before the routes were renamed: keep old links working.
+    $path === '/aktuelles' => redirect('/news', 301),
+    preg_match('#^/beitrag/([a-z0-9\-]+)$#', $path, $m) === 1 => redirect('/post/' . $m[1], 301),
+    preg_match('#^/seite/([a-z0-9\-]+)$#', $path, $m) === 1 => redirect('/page/' . $m[1], 301),
+
         default => (function () {
             http_response_code(404);
             render('pages/not-found', [
-                'title' => 'Seite nicht gefunden – ' . site_name(),
+                'title' => t('site.page_not_found') . ' – ' . site_name(),
                 'metaDescription' => '',
                 'scripts' => ['/js/main.js'],
             ]);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// English strings of the admin UI, read by t() in app/helpers.php.
+// English strings of the admin UI and the public site, read by t() in app/helpers.php.
 // Keep the keys in sync with the other files in this folder.
 
 return [
@@ -96,7 +96,7 @@ return [
     'nav.new' => 'New item',
     'nav.create' => 'Create navigation item',
     'nav.edit' => 'Edit navigation item',
-    'nav.href_hint' => 'Examples: /, /aktuelles, /seite/infos, /beitrag/my-slug',
+    'nav.href_hint' => 'Examples: /, /news, /page/info, /post/my-slug',
     'nav.location_main' => 'Main navigation',
     'nav.location_footer' => 'Footer',
     'nav.active_prefix' => 'Active prefix (optional)',
@@ -172,4 +172,37 @@ return [
 
     // Rich text editor
     'editor.placeholder' => 'Enter content…',
+
+    // Public site
+    'site.skip_link' => 'Skip to content',
+    'site.home' => 'Home',
+    'site.home_link' => 'Go to homepage',
+    'site.nav_main' => 'Main navigation',
+    'site.nav_mobile' => 'Mobile navigation',
+    'site.nav_footer' => 'Footer',
+    'site.menu_open' => 'Open menu',
+    'site.menu_close' => 'Close menu',
+    'site.news' => 'News',
+    'site.news_intro' => 'All news at a glance',
+    'site.news_meta' => 'Latest news.',
+    'site.read_more' => 'Read more',
+    'site.events' => 'Events',
+    'site.discover' => 'Discover',
+    'site.page' => 'Page',
+    'site.page_not_found' => 'Page not found',
+    'site.post_not_found' => 'Post not found',
+    'site.not_found_text' => 'The requested page does not exist or is not published.',
+
+    // Calendar (public/js/calendar.js, see calendar_texts())
+    'calendar.event' => 'Event',
+    'calendar.day_one' => ':date, :count event',
+    'calendar.day_many' => ':date, :count events',
+    'calendar.prev_month' => 'Previous month',
+    'calendar.next_month' => 'Next month',
+    'calendar.none_on_day' => 'No events are planned on this day.',
+    'calendar.upcoming' => 'Upcoming events',
+    'calendar.in_month' => 'Events in :month',
+    'calendar.none_upcoming' => 'There are currently no upcoming events.',
+    'calendar.none_in_month' => 'No events are planned this month.',
+    'calendar.view_all' => 'View all events',
 ];
