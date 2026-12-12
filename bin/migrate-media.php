@@ -7,8 +7,8 @@ declare(strict_types=1);
  *   php bin/migrate-media.php
  */
 
-require dirname(__DIR__) . '/app/helpers.php';
-require dirname(__DIR__) . '/app/Database.php';
+require dirname(__DIR__) . '/core/helpers.php';
+require dirname(__DIR__) . '/core/Database.php';
 
 $sql = file_get_contents(dirname(__DIR__) . '/sql/migrate-media.sql');
 if ($sql === false) {

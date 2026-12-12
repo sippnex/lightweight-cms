@@ -6,7 +6,6 @@ final class AdminDashboardController
 {
     public function index(): void
     {
-        Auth::requireLogin();
         $pages = (new PageRepository())->all();
         $posts = (new PostRepository())->all();
         $nav = (new NavRepository())->all();
@@ -23,6 +22,6 @@ final class AdminDashboardController
                 'media' => $mediaCount,
             ],
             'success' => flash('success'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 }

@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/core/bootstrap.php';
 
 $path = request_path();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 // Admin routes
-if (str_starts_with($path, '/admin')) {
+if (is_admin_path($path)) {
+    // The login check for the whole admin area. Only the login page is open.
+    if ($path !== '/admin/login') {
+        Auth::requireLogin();
+    }
+
     $admin = new AdminAuthController();
     $dashboard = new AdminDashboardController();
     $pages = new AdminPageController();

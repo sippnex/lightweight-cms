@@ -1,6 +1,6 @@
 (() => {
   // Dates follow the page language. Texts come translated from the data-calendar-texts attribute
-  // (calendar_texts() in app/helpers.php). These defaults apply if a theme view omits it.
+  // (calendar_texts() in core/helpers.php). These defaults apply if a theme view omits it.
   const LANG = document.documentElement.lang || "en";
   const DEFAULT_TEXTS = {
     event: "Event",

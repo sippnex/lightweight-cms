@@ -13,27 +13,24 @@ final class AdminPageController
 
     public function index(): void
     {
-        Auth::requireLogin();
         render('admin/pages/index', [
             'title' => t('pages.title'),
             'pages' => $this->pages->all(),
             'success' => flash('success'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function create(): void
     {
-        Auth::requireLogin();
         render('admin/pages/form', [
             'title' => t('pages.create'),
             'page' => null,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function store(): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $data = $this->validated();
         if ($data === null) {
@@ -46,7 +43,6 @@ final class AdminPageController
 
     public function edit(int $id): void
     {
-        Auth::requireLogin();
         $page = $this->pages->find($id);
         if (!$page) {
             flash('error', t('pages.not_found'));
@@ -56,12 +52,11 @@ final class AdminPageController
             'title' => t('pages.edit'),
             'page' => $page,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function update(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         if (!$this->pages->find($id)) {
             redirect('/admin/pages');
@@ -77,7 +72,6 @@ final class AdminPageController
 
     public function destroy(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $this->pages->delete($id);
         flash('success', t('pages.deleted'));

@@ -18,13 +18,14 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 
 ## Stack at a glance
 
-- PHP app under `app/` (no framework, no Composer). Classes are plain global classes and load through the **hand-maintained map** in `app/bootstrap.php`.
+- Plain PHP (no framework, no Composer), grouped by area: `site/` (public pages, no login), `admin/` (admin UI, login required) and `core/` (shared code). Only `public/` is reachable by browsers.
+- Classes are plain global classes. The autoloader in `core/bootstrap.php` finds them by file name in `core/`, `core/repositories/`, `site/controllers/` and `admin/controllers/`.
 - Front controller: `public/index.php`, which holds **all routes** in two `match (true)` blocks (admin and public).
 - Document root: `public/`. `public/router.php` is the router script for the PHP built-in server. `public/.htaccess` does the same job for Apache.
-- Data access: one repository class per table in `app/Repositories/`, using PDO prepared statements through `Database::pdo()`.
-- Views: plain PHP templates in `app/Views/`, rendered with `render($view, $data, $layout)` from `app/helpers.php`.
+- Data access: one repository class per table in `core/repositories/`, using PDO prepared statements through `Database::pdo()`.
+- Views: plain PHP templates in `site/views/` and `admin/views/`, rendered with `render($view, $data, $layout)` from `core/helpers.php`. View names starting with `admin/` come from `admin/views/`, all others from `site/views/`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
-- UI strings (admin and public): `app/Lang/de.php` and `app/Lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `app/helpers.php`).
+- UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
 - Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu), `calendar.js` + `events.js` (calendar).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
@@ -49,7 +50,7 @@ php -S localhost:8080 -t public public/router.php
 php bin/lint.php
 ```
 
-Configuration layers: `config/config.example.php` (defaults), then `config/config.php` (local, git-ignored), then `CMS_*` environment variables (Docker). Later layers win. See `load_config()` in `app/helpers.php` and the README.
+Configuration layers: `config/config.example.php` (defaults), then `config/config.php` (local, git-ignored), then `CMS_*` environment variables (Docker). Later layers win. See `load_config()` in `core/helpers.php` and the README.
 
 **WARNING:** `bin/install.php` **truncates every table** (`users`, `pages`, `posts`, `nav_items`, `home_sections`, `media`) before it re-seeds. Never run it against a database with real content. Ask the user first.
 
@@ -71,9 +72,9 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 ## Security checklist (for every change)
 
 - **Output escaping:** wrap every dynamic value in `e()` in views. The only values echoed raw are HTML fields that were stored through `clean_html()`: `pages.body_html`, `posts.body_html` and the `html` setting of `html` home sections.
-- **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `app/helpers.php` with care.
+- **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `core/helpers.php` with care.
 - **SQL:** use prepared statements only. Never interpolate request data into SQL.
-- **Admin actions:** every admin controller method starts with `Auth::requireLogin();`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
+- **Admin actions:** the login check for all `/admin` routes is in one place, at the top of the admin block in `public/index.php`. Never add an admin route outside that block, and never widen the exception for `/admin/login`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
 - **Routing:** state-changing routes must be POST only. Delete actions use `POST /admin/{entity}/{id}/delete`.
 - **Uploads:** go through `MediaUploader` (MIME sniffing via `getimagesize`, random file names, size limit).
 
@@ -81,7 +82,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 
 - Semantic HTML, a skip link, landmarks (`header`/`nav`/`main`/`footer` with `aria-label` on each `nav`) and visible focus styles.
 - Meet WCAG 2.1 AA basics: contrast, labels on every form control, `alt` on images (`alt=""` for decorative ones), `aria-current="page"` for the active nav item.
-- **UI text is translated**, in the admin and on the public site (German and English). Never hard-code it: add a key to **every** file in `app/Lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
+- **UI text is translated**, in the admin and on the public site (German and English). Never hard-code it: add a key to **every** file in `core/lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
 - **One language per public site:** it never follows the browser, because content from the database exists in one language only.
 - **Routes, slugs and paths are English.**
 - **Demo content is English:** `sql/seed.sql`, `public/js/events.js` and the default texts in `config/config.example.php` and `bin/install.php`.
@@ -91,27 +92,27 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 
 | Task | Files |
 |------|-------|
-| New public or admin route | `public/index.php` (route), controller, view. New class? Add it to the map in `app/bootstrap.php` |
-| New content type (table) | `sql/schema.sql`, a migration file `sql/migrate-*.sql`, repository, admin controller, admin views, admin sidebar in `app/Views/layouts/admin.php`, truncate list in `bin/install.php`, `docs/database.md` |
+| New public or admin route | `public/index.php` (route), controller, view. |
+| New content type (table) | `sql/schema.sql`, a migration file `sql/migrate-*.sql`, repository, admin controller, admin views, admin sidebar in `admin/views/layouts/admin.php`, truncate list in `bin/install.php`, `docs/database.md` |
 | New column | `sql/schema.sql`, migration file, the repository's INSERT/UPDATE, the controller's `validated()`, the form view |
-| New home section type | `home_sections.type` ENUM, migration, `AdminHomeSectionController::validated()` and its `$allowed` list, `app/Views/admin/home-sections/form.php`, `app/Views/home/index.php`, `docs/database.md` |
-| New page template | `pages.template` ENUM, migration, `AdminPageController` allowlist, `app/Views/admin/pages/form.php`, `app/Views/pages/show.php` (and scripts in `PageController`) |
-| UI text or a new UI language | `app/Lang/*.php` (new language: also `LOCALES` in `app/helpers.php`) |
+| New home section type | `home_sections.type` ENUM, migration, `AdminHomeSectionController::validated()` and its `$allowed` list, `admin/views/home-sections/form.php`, `site/views/home/index.php`, `docs/database.md` |
+| New page template | `pages.template` ENUM, migration, `AdminPageController` allowlist, `admin/views/pages/form.php`, `site/views/pages/show.php` (and scripts in `PageController`) |
+| UI text or a new UI language | `core/lang/*.php` (new language: also `LOCALES` in `core/helpers.php`) |
 | Styling the public site | `themes/{active}/css/*.css` |
-| Change a theme's markup only | `themes/{slug}/views/<same path as app/Views>.php` |
+| Change a theme's markup only | `themes/{slug}/views/<same path as site/views>.php` |
 | Calendar events | `public/js/events.js` (`window.CMS_EVENTS`) |
 
 Step-by-step versions of these recipes: `docs/development.md`.
 
 ## Gotchas
 
-- **Autoload map:** a new class that is missing from the `spl_autoload_register` map in `app/bootstrap.php` fails with "Class not found".
+- **Autoloading goes by file name:** class `FooRepository` must be in `core/repositories/FooRepository.php`, with exactly the same upper and lower case (Linux servers are case-sensitive). Otherwise it fails with "Class not found".
 - **Two schema sources:** `sql/schema.sql` is for fresh installs. Existing databases need an idempotent `sql/migrate-*.sql` file (see `sql/migrate-media.sql` and `bin/migrate-media.php`). Keep them consistent.
 - **Docker DB init** (`schema.sql`, `seed.sql`, `docker/mysql/03-dev-admin.sql`) runs only on the first start of an empty `db_data` volume. Reset with `docker compose down -v`.
 - **Route order matters** in the `match (true)` blocks: the first matching arm wins.
 - **`redirect()` and the JSON helper call `exit`.** Code after them never runs.
 - **`flash()` reads once:** reading a flash value removes it.
-- **Theme view override paths** must mirror `app/Views/` exactly, for example `themes/x/views/home/index.php`.
+- **Theme view override paths** must mirror `site/views/` exactly, for example `themes/x/views/home/index.php`.
 - **`themes/` is outside the doc root:** theme assets are only reachable in `css/`, `js/`, `images/` and `fonts/` subfolders. `.php`, `.json`, `.md` and `.sql` files are blocked (`Theme::resolvePublicAsset`).
 - **Line endings:** the repo stores LF (`.gitattributes`). Indent PHP with 4 spaces and everything else with 2 (`.editorconfig`).
 

@@ -113,6 +113,12 @@ function request_path(): string
     return $path === '' ? '/' : $path;
 }
 
+/** True for /admin and everything below it, but not for paths like /administration. */
+function is_admin_path(string $path): bool
+{
+    return $path === '/admin' || str_starts_with($path, '/admin/');
+}
+
 function slugify(string $text): string
 {
     $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
@@ -228,7 +234,7 @@ function clean_html(string $html): string
 }
 
 /**
- * Languages of the admin UI and the public site. Each one has a file app/Lang/{code}.php.
+ * Languages of the admin UI and the public site. Each one has a file core/lang/{code}.php.
  */
 const LOCALES = ['de', 'en'];
 
@@ -244,7 +250,7 @@ function current_locale(): string
         return $locale;
     }
 
-    $isAdmin = str_starts_with(request_path(), '/admin');
+    $isAdmin = is_admin_path(request_path());
     $accepted = $isAdmin ? (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '') : '';
     $best = null;
     $bestQuality = 0.0;
@@ -269,7 +275,7 @@ function primary_language(string $tag): string
 }
 
 /**
- * Translate a UI string. Keys live in app/Lang/{locale}.php, and ":name" placeholders are
+ * Translate a UI string. Keys live in core/lang/{locale}.php, and ":name" placeholders are
  * filled from $params. A key missing in the current language falls back to English, then to the key.
  * Returns plain text, so escape it with e() in views.
  */
@@ -278,8 +284,8 @@ function t(string $key, array $params = []): string
     static $strings = null;
     if ($strings === null) {
         $strings = array_replace(
-            require __DIR__ . '/Lang/en.php',
-            require __DIR__ . '/Lang/' . current_locale() . '.php'
+            require __DIR__ . '/lang/en.php',
+            require __DIR__ . '/lang/' . current_locale() . '.php'
         );
     }
 

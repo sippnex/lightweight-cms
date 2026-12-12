@@ -13,27 +13,24 @@ final class AdminHomeSectionController
 
     public function index(): void
     {
-        Auth::requireLogin();
         render('admin/home-sections/index', [
             'title' => t('home.title'),
             'sections' => $this->sections->all(),
             'success' => flash('success'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function create(): void
     {
-        Auth::requireLogin();
         render('admin/home-sections/form', [
             'title' => t('home.create'),
             'section' => null,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function store(): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $data = $this->validated();
         if ($data === null) {
@@ -46,7 +43,6 @@ final class AdminHomeSectionController
 
     public function edit(int $id): void
     {
-        Auth::requireLogin();
         $section = $this->sections->find($id);
         if (!$section) {
             redirect('/admin/home');
@@ -55,12 +51,11 @@ final class AdminHomeSectionController
             'title' => t('home.edit'),
             'section' => $section,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function update(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         if (!$this->sections->find($id)) {
             redirect('/admin/home');
@@ -76,7 +71,6 @@ final class AdminHomeSectionController
 
     public function destroy(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $this->sections->delete($id);
         flash('success', t('home.deleted'));

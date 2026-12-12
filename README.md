@@ -134,7 +134,7 @@ Themes live in `themes/{slug}/`:
 |------|---------|
 | `theme.json` | Name, CSS files, web fonts, default logo |
 | `css/` | Public stylesheets |
-| `views/` | Optional overrides of `app/Views/...` (same relative paths) |
+| `views/` | Optional overrides of `site/views/...` (same relative paths) |
 
 The bundled **`default`** theme is a neutral starter. Copy it to create your own.
 
@@ -144,8 +144,10 @@ Details: [docs/themes.md](docs/themes.md).
 
 | Path | Role |
 |------|------|
-| `public/` | Document root: front controller, router, admin CSS, JS, images, uploads |
-| `app/` | PHP application: helpers, core classes, controllers, repositories, views, translations |
+| `public/` | Document root, the only folder browsers can reach: front controller, router, admin CSS, JS, images, uploads |
+| `site/` | Public area (no login): controllers and views |
+| `admin/` | Admin area (login required): controllers and views |
+| `core/` | Shared code: database, repositories, login, themes, uploads, helpers, translations |
 | `themes/` | Swappable front-end themes (served through PHP) |
 | `config/` | `config.example.php` (defaults) → optional `config.php` (local, git-ignored) |
 | `sql/` | Schema, seed data, migrations |

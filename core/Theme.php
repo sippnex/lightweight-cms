@@ -93,13 +93,19 @@ final class Theme
         return (string) (self::manifest()['logo_alt'] ?? config('site_name', 'Logo'));
     }
 
+    /**
+     * Find a view file. The active theme wins, then "admin/..." comes from admin/views/
+     * and everything else from site/views/.
+     */
     public static function viewPath(string $name): ?string
     {
         $themeFile = self::rootPath() . '/views/' . $name . '.php';
         if (is_file($themeFile)) {
             return $themeFile;
         }
-        $coreFile = dirname(__DIR__) . '/app/Views/' . $name . '.php';
+        $coreFile = str_starts_with($name, 'admin/')
+            ? dirname(__DIR__) . '/admin/views/' . substr($name, strlen('admin/')) . '.php'
+            : dirname(__DIR__) . '/site/views/' . $name . '.php';
         return is_file($coreFile) ? $coreFile : null;
     }
 
