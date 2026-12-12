@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Logo">
   <rect width="128" height="128" rx="24" fill="#0f6b4c"/>
-  <path d="M28 84V44h20c12 0 20 7 20 18s-8 22-20 22H28zm16-12h4c5 0 8-3 8-8s-3-8-8-8h-4v16zm44 12V44h14v40H88zm-8-48h30v12H80V36z" fill="#fff"/>
+  <g fill="#fff">
+    <rect x="28" y="30" width="72" height="24" rx="6"/>
+    <rect x="28" y="62" width="32" height="36" rx="6"/>
+    <rect x="68" y="62" width="32" height="14" rx="6"/>
+    <rect x="68" y="84" width="32" height="14" rx="6"/>
+  </g>
 </svg>
