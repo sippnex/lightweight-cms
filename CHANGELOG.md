@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Consistent file names: `app/Lang/`, `app/Views/admin/home-sections/`, `sql/migrate-*.sql` and `app/Controllers/Admin/Admin*Controller.php`.
 - Admin lists show readable labels for status, navigation location and section type instead of the raw database values.
 - Demo content for fresh installs is now in English, including page slugs (for example `/page/about-us`), sample events and the default footer text.
+- Neutral default logo, showing page blocks instead of letters. The bundled images have English descriptions.
 
 ### Fixed
 - Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.
