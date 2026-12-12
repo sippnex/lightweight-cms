@@ -9,44 +9,44 @@ if (!empty($post['published_at'])) {
   <form class="form-grid" method="post" action="<?= $isEdit ? '/admin/posts/' . (int) $post['id'] : '/admin/posts' ?>">
     <?= csrf_field() ?>
     <label>
-      Titel
+      <?= e(t('field.title')) ?>
       <input type="text" name="title" required value="<?= e($post['title'] ?? '') ?>" />
     </label>
     <label>
-      Slug
-      <input type="text" name="slug" value="<?= e($post['slug'] ?? '') ?>" placeholder="wird aus Titel erzeugt" />
+      <?= e(t('field.slug')) ?>
+      <input type="text" name="slug" value="<?= e($post['slug'] ?? '') ?>" placeholder="<?= e(t('field.slug_placeholder')) ?>" />
     </label>
     <label>
-      Teaser
+      <?= e(t('posts.teaser')) ?>
       <textarea name="teaser" rows="3"><?= e($post['teaser'] ?? '') ?></textarea>
     </label>
     <label>
-      Bild-Pfad
+      <?= e(t('posts.image_path')) ?>
       <input type="text" name="image_path" value="<?= e($post['image_path'] ?? '') ?>" placeholder="/images/beispiel.svg" />
     </label>
     <label>
-      Bild-Alternativtext
+      <?= e(t('posts.image_alt')) ?>
       <input type="text" name="image_alt" value="<?= e($post['image_alt'] ?? '') ?>" />
     </label>
     <label>
-      Status
+      <?= e(t('field.status')) ?>
       <select name="status">
-        <option value="draft" <?= (($post['status'] ?? '') === 'draft') ? 'selected' : '' ?>>Entwurf</option>
-        <option value="published" <?= (($post['status'] ?? 'published') === 'published') ? 'selected' : '' ?>>Veröffentlicht</option>
+        <option value="draft" <?= (($post['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= e(t('status.draft')) ?></option>
+        <option value="published" <?= (($post['status'] ?? 'published') === 'published') ? 'selected' : '' ?>><?= e(t('status.published')) ?></option>
       </select>
     </label>
     <label>
-      Veröffentlichungsdatum
+      <?= e(t('posts.published_at')) ?>
       <input type="datetime-local" name="published_at" value="<?= e($publishedValue) ?>" />
     </label>
     <div class="editor-field">
-      <span class="editor-label">Inhalt</span>
+      <span class="editor-label"><?= e(t('field.content')) ?></span>
       <textarea name="body_html" data-quill rows="16"><?= e($post['body_html'] ?? '') ?></textarea>
-      <span class="hint">Überschriften, Listen und Links über die Toolbar.</span>
+      <span class="hint"><?= e(t('field.content_hint')) ?></span>
     </div>
     <div class="admin-actions">
-      <button class="btn" type="submit"><?= $isEdit ? 'Speichern' : 'Anlegen' ?></button>
-      <a class="btn btn-secondary" href="/admin/posts">Abbrechen</a>
+      <button class="btn" type="submit"><?= e($isEdit ? t('action.save') : t('action.create')) ?></button>
+      <a class="btn btn-secondary" href="/admin/posts"><?= e(t('action.cancel')) ?></a>
     </div>
   </form>
 </div>

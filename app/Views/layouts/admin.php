@@ -3,7 +3,7 @@ $user = Auth::user();
 $path = request_path();
 ?>
 <!doctype html>
-<html lang="de">
+<html lang="<?= e(admin_locale()) ?>">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,14 +18,14 @@ $path = request_path();
     <div class="admin-shell">
       <aside class="admin-sidebar">
         <a class="admin-brand" href="/admin">Lightweight CMS</a>
-        <nav class="admin-nav" aria-label="Admin">
-          <a class="<?= $path === '/admin' ? 'is-active' : '' ?>" href="/admin">Dashboard</a>
-          <a class="<?= str_starts_with($path, '/admin/home') ? 'is-active' : '' ?>" href="/admin/home">Startseite</a>
-          <a class="<?= str_starts_with($path, '/admin/pages') ? 'is-active' : '' ?>" href="/admin/pages">Seiten</a>
-          <a class="<?= str_starts_with($path, '/admin/posts') ? 'is-active' : '' ?>" href="/admin/posts">Beiträge</a>
-          <a class="<?= str_starts_with($path, '/admin/nav') ? 'is-active' : '' ?>" href="/admin/nav">Navigation</a>
-          <a class="<?= str_starts_with($path, '/admin/media') ? 'is-active' : '' ?>" href="/admin/media">Mediathek</a>
-          <a href="/" target="_blank" rel="noopener">Website öffnen</a>
+        <nav class="admin-nav" aria-label="<?= e(t('layout.nav_label')) ?>">
+          <a class="<?= $path === '/admin' ? 'is-active' : '' ?>" href="/admin"><?= e(t('dashboard.title')) ?></a>
+          <a class="<?= str_starts_with($path, '/admin/home') ? 'is-active' : '' ?>" href="/admin/home"><?= e(t('home.title')) ?></a>
+          <a class="<?= str_starts_with($path, '/admin/pages') ? 'is-active' : '' ?>" href="/admin/pages"><?= e(t('pages.title')) ?></a>
+          <a class="<?= str_starts_with($path, '/admin/posts') ? 'is-active' : '' ?>" href="/admin/posts"><?= e(t('posts.title')) ?></a>
+          <a class="<?= str_starts_with($path, '/admin/nav') ? 'is-active' : '' ?>" href="/admin/nav"><?= e(t('nav.title')) ?></a>
+          <a class="<?= str_starts_with($path, '/admin/media') ? 'is-active' : '' ?>" href="/admin/media"><?= e(t('media.title')) ?></a>
+          <a href="/" target="_blank" rel="noopener"><?= e(t('layout.view_site')) ?></a>
         </nav>
       </aside>
       <div class="admin-main">
@@ -35,7 +35,7 @@ $path = request_path();
             <span><?= e($user['name'] ?? '') ?></span>
             <form method="post" action="/admin/logout">
               <?= csrf_field() ?>
-              <button class="btn btn-secondary" type="submit">Abmelden</button>
+              <button class="btn btn-secondary" type="submit"><?= e(t('layout.logout')) ?></button>
             </form>
           </div>
         </div>
@@ -49,6 +49,11 @@ $path = request_path();
       </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-    <script src="/js/admin-editor.js" defer></script>
+    <script
+      src="/js/admin-editor.js"
+      data-placeholder="<?= e(t('editor.placeholder')) ?>"
+      data-upload-failed="<?= e(t('upload.failed')) ?>"
+      defer
+    ></script>
   </body>
 </html>

@@ -3,7 +3,7 @@
 Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, …) and human contributors working on **Lightweight CMS**.
 This file is the single source of truth for agent instructions; `CLAUDE.md` imports it.
 
-Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associations, small businesses, personal sites). It ships with a neutral `default` theme, swappable themes, a German admin UI and no build step.
+Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associations, small businesses, personal sites). It ships with a neutral `default` theme, swappable themes, an admin UI in German and English, and no build step.
 
 ## Read first
 
@@ -24,6 +24,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Data access: one repository class per table in `app/Repositories/`, using PDO prepared statements through `Database::pdo()`.
 - Views: plain PHP templates in `app/Views/`, rendered with `render($view, $data, $layout)` from `app/helpers.php`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
+- Admin UI strings: `app/lang/de.php` and `app/lang/en.php`, read with `t('key')`. The language follows the browser (`admin_locale()` in `app/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
 - Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu), `calendar.js` + `events.js` (calendar).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
@@ -80,7 +81,9 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 
 - Semantic HTML, a skip link, landmarks (`header`/`nav`/`main`/`footer` with `aria-label` on each `nav`) and visible focus styles.
 - Meet WCAG 2.1 AA basics: contrast, labels on every form control, `alt` on images (`alt=""` for decorative ones), `aria-current="page"` for the active nav item.
-- **UI text is German** (admin and public) and hard-coded in views and controllers. Write new user-facing strings in German, using the formal "Sie". Code, comments and docs are in English.
+- **Admin UI text is translated** (German and English). Never hard-code it: add a key to **every** file in `app/lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
+- **Public UI text is German** and hard-coded in views and controllers.
+- Write German strings with the formal "Sie". Code, comments and docs are in English.
 
 ## Common tasks: where to touch
 
@@ -91,6 +94,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 | New column | `sql/schema.sql`, migration file, the repository's INSERT/UPDATE, the controller's `validated()`, the form view |
 | New home section type | `home_sections.type` ENUM, migration, `AdminHomeSectionController::validated()` and its `$allowed` list, `app/Views/admin/home_sections/form.php`, `app/Views/home/index.php`, `docs/database.md` |
 | New page template | `pages.template` ENUM, migration, `AdminPageController` allowlist, `app/Views/admin/pages/form.php`, `app/Views/pages/show.php` (and scripts in `PageController`) |
+| Admin UI text or a new admin language | `app/lang/*.php` (new language: also `ADMIN_LOCALES` in `app/helpers.php`) |
 | Styling the public site | `themes/{active}/css/*.css` |
 | Change a theme's markup only | `themes/{slug}/views/<same path as app/Views>.php` |
 | Calendar events | `public/js/events.js` (`window.CMS_EVENTS`) |

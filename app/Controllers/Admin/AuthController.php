@@ -10,7 +10,7 @@ final class AdminAuthController
             redirect('/admin');
         }
         render('admin/auth/login', [
-            'title' => 'Admin-Login',
+            'title' => t('login.title'),
             'error' => flash('error'),
         ], 'layouts/admin-guest');
     }
@@ -21,7 +21,7 @@ final class AdminAuthController
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         if ($email === '' || $password === '' || !Auth::attempt($email, $password)) {
-            flash('error', 'E-Mail oder Passwort ist falsch.');
+            flash('error', t('login.failed'));
             redirect('/admin/login');
         }
         redirect('/admin');

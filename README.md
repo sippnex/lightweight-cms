@@ -2,7 +2,7 @@
 
 A small **PHP + MySQL** content management system for simple websites, such as associations, small businesses or personal homepages. Edit the homepage structure, pages, news and navigation in a browser, without WordPress, a framework or a build step.
 
-It ships with a neutral `default` theme and generic demo content that you replace in the admin. The admin UI is in German.
+It ships with a neutral `default` theme and generic demo content that you replace in the admin. The admin UI is available in German and English and follows the browser language.
 
 ## Features
 
@@ -111,7 +111,7 @@ The app stops with a clear error if neither `config.php` nor any `CMS_*` variabl
 | `site_name` | `CMS_SITE_NAME` | Shown in titles, header, footer |
 | `footer_text` | | Text after `© {year}` in the footer |
 | `meta_description` | | Meta description of the homepage |
-| `locale` | | `<html lang>` of public pages |
+| `locale` | | `<html lang>` of public pages, and the admin language when the browser asks for neither German nor English |
 | `theme` | `CMS_THEME` | Active theme slug (folder in `themes/`, default `default`) |
 | `logo` | | Optional logo URL that overrides the theme's logo |
 | `base_url` | | Reserved, currently unused |
@@ -145,7 +145,7 @@ Details: [docs/themes.md](docs/themes.md).
 | Path | Role |
 |------|------|
 | `public/` | Document root: front controller, router, admin CSS, JS, images, uploads |
-| `app/` | PHP application: helpers, core classes, controllers, repositories, views |
+| `app/` | PHP application: helpers, core classes, controllers, repositories, views, admin translations |
 | `themes/` | Swappable front-end themes (served through PHP) |
 | `config/` | `config.example.php` (defaults) → optional `config.php` (local, git-ignored) |
 | `sql/` | Schema, seed data, migrations |

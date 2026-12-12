@@ -47,6 +47,7 @@ The project has no automated tests yet. Before you call a change done:
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
    - [ ] admin: log in, then create, edit and delete the entity you changed, check the flash messages, then log out
+   - [ ] admin UI text: check it with the browser language set to German and to English
    - [ ] Quill editor loads, saves formatting and uploads an image
    - [ ] views and CSS still work with the `default` theme (and any custom theme you use)
 3. **Accessibility** for UI changes: labels, contrast, `alt` text, landmarks and heading order.
@@ -59,7 +60,7 @@ The project has no automated tests yet. Before you call a change done:
 - Views: plain PHP with the alternative syntax (`if: … endif;`). Escape with `e()`, cast IDs with `(int)`.
 - JS: vanilla ES2020+ in an IIFE, loaded with `defer`, no dependencies. Hook into the DOM through `data-*` attributes.
 - CSS: public styles go in the theme, admin styles in `public/css/admin.css`. 2-space indent.
-- UI strings are German. Code, comments and docs are English.
+- Public UI strings are German. Admin UI strings go through `t()` and `app/lang/*.php`. Code, comments and docs are English.
 
 ## Recipes
 
@@ -82,7 +83,7 @@ Model it on `nav` (the simplest one):
 3. **Controller:** create `app/Controllers/Admin/<Entity>Controller.php` with class `Admin<Entity>Controller`, implementing `index`, `create`, `store`, `edit`, `update`, `destroy` and `validated`.
 4. **Autoload:** add both classes to the map in `app/bootstrap.php`.
 5. **Routes:** copy the six `nav` arms in `public/index.php` and instantiate the controller at the top of the admin block.
-6. **Views:** create `app/Views/admin/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete.
+6. **Views:** create `app/Views/admin/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete. Add the UI strings to every file in `app/lang/`.
 7. **Navigation:** add a sidebar link in `app/Views/layouts/admin.php`, and optionally a counter in the dashboard.
 8. **Docs:** update `docs/database.md` and `docs/architecture.md`.
 
@@ -90,7 +91,7 @@ Model it on `nav` (the simplest one):
 
 1. Extend the `home_sections.type` ENUM in `schema.sql`, plus a migration (`ALTER TABLE home_sections MODIFY type ENUM(...) NOT NULL;`).
 2. In `AdminHomeSectionController::validated()`, add the type to `$allowed` and add a `match` arm that builds its settings array.
-3. In `app/Views/admin/home_sections/form.php`, add the type to the option list and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
+3. In `app/Views/admin/home_sections/form.php`, add the type to the option list, add its label as `home.type_<type>` to every file in `app/lang/`, and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
 4. In `app/Views/home/index.php`, decide which group it renders in (hero / split / rest) and add the markup. Escape everything, and give it a heading with `aria-labelledby`.
 5. Add theme CSS, and update `docs/database.md` (settings JSON).
 
@@ -99,6 +100,11 @@ Model it on `nav` (the simplest one):
 1. Extend the `pages.template` ENUM, plus a migration.
 2. Add it to the allowlist in `AdminPageController::validated()` and the `<select>` in `app/Views/admin/pages/form.php`.
 3. Branch on `$page['template']` in `app/Views/pages/show.php`, and add the scripts it needs in `PageController::show`.
+
+### Add an admin language
+
+1. Copy `app/lang/en.php` to `app/lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
+2. Add the code to `ADMIN_LOCALES` in `app/helpers.php`.
 
 ### Allow a new HTML tag or attribute in rich text
 

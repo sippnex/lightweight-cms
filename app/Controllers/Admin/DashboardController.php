@@ -14,7 +14,7 @@ final class AdminDashboardController
         $mediaCount = (new MediaRepository())->count();
 
         render('admin/dashboard/index', [
-            'title' => 'Dashboard',
+            'title' => t('dashboard.title'),
             'counts' => [
                 'pages' => count($pages),
                 'posts' => count($posts),

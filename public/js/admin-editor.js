@@ -4,6 +4,9 @@
     return;
   }
 
+  // Translated strings come from data attributes on the script tag (layouts/admin.php).
+  const text = document.currentScript.dataset;
+
   const csrfInput = document.querySelector('input[name="_csrf"]');
   const csrfToken = csrfInput instanceof HTMLInputElement ? csrfInput.value : "";
 
@@ -24,7 +27,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok || !data.url) {
-      throw new Error(data.error || "Upload fehlgeschlagen.");
+      throw new Error(data.error || text.uploadFailed);
     }
     return data;
   }
@@ -52,7 +55,7 @@
         }
         quill.setSelection(range.index + 1, 0, "user");
       } catch (err) {
-        alert(err instanceof Error ? err.message : "Upload fehlgeschlagen.");
+        alert(err instanceof Error ? err.message : text.uploadFailed);
       }
     });
   }
@@ -88,7 +91,7 @@
     const quill = new Quill(host, {
       theme: "snow",
       modules: { toolbar },
-      placeholder: textarea.getAttribute("placeholder") || "Inhalt eingeben…",
+      placeholder: textarea.getAttribute("placeholder") || text.placeholder,
     });
 
     const initial = textarea.value.trim();

@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Configuration via `CMS_*` environment variables, layered over `config/config.example.php` and an optional `config/config.php`.
 - Docker: development admin (`admin@example.local` / `admin`) on a fresh database, an Adminer database UI on port 8081, configurable host ports via `.env`, and PHP development settings (`docker/php/cms.ini`).
 - README quick start for Docker, with everyday commands.
+- Admin UI in German and English, chosen from the browser language. Translations live in `app/lang/`.
+
+### Changed
+- Admin lists show readable labels for status, navigation location and section type instead of the raw database values.
 
 ### Fixed
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.

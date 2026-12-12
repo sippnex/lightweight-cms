@@ -1,6 +1,6 @@
 <div class="admin-login">
   <div class="admin-card">
-    <h1>Admin-Login</h1>
+    <h1><?= e(t('login.title')) ?></h1>
     <p class="hint">Lightweight CMS</p>
     <?php if (!empty($error)): ?>
       <div class="flash flash-error"><?= e($error) ?></div>
@@ -8,14 +8,14 @@
     <form class="form-grid" method="post" action="/admin/login">
       <?= csrf_field() ?>
       <label>
-        E-Mail
+        <?= e(t('login.email')) ?>
         <input type="email" name="email" required autocomplete="username" />
       </label>
       <label>
-        Passwort
+        <?= e(t('login.password')) ?>
         <input type="password" name="password" required autocomplete="current-password" />
       </label>
-      <button class="btn" type="submit">Anmelden</button>
+      <button class="btn" type="submit"><?= e(t('login.submit')) ?></button>
     </form>
   </div>
 </div>

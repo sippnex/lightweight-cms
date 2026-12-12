@@ -15,7 +15,7 @@ final class AdminPostController
     {
         Auth::requireLogin();
         render('admin/posts/index', [
-            'title' => 'Beiträge',
+            'title' => t('posts.title'),
             'posts' => $this->posts->all(),
             'success' => flash('success'),
         ], 'layouts/admin');
@@ -25,7 +25,7 @@ final class AdminPostController
     {
         Auth::requireLogin();
         render('admin/posts/form', [
-            'title' => 'Beitrag anlegen',
+            'title' => t('posts.create'),
             'post' => null,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -40,7 +40,7 @@ final class AdminPostController
             redirect('/admin/posts/create');
         }
         $this->posts->create($data);
-        flash('success', 'Beitrag gespeichert.');
+        flash('success', t('posts.saved'));
         redirect('/admin/posts');
     }
 
@@ -52,7 +52,7 @@ final class AdminPostController
             redirect('/admin/posts');
         }
         render('admin/posts/form', [
-            'title' => 'Beitrag bearbeiten',
+            'title' => t('posts.edit'),
             'post' => $post,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -70,7 +70,7 @@ final class AdminPostController
             redirect('/admin/posts/' . $id . '/edit');
         }
         $this->posts->update($id, $data);
-        flash('success', 'Beitrag aktualisiert.');
+        flash('success', t('posts.updated'));
         redirect('/admin/posts');
     }
 
@@ -79,7 +79,7 @@ final class AdminPostController
         Auth::requireLogin();
         verify_csrf();
         $this->posts->delete($id);
-        flash('success', 'Beitrag gelöscht.');
+        flash('success', t('posts.deleted'));
         redirect('/admin/posts');
     }
 
@@ -106,11 +106,11 @@ final class AdminPostController
             $publishedAt = null;
         }
         if ($title === '') {
-            flash('error', 'Titel ist erforderlich.');
+            flash('error', t('error.title_required'));
             return null;
         }
         if ($this->posts->slugExists($slug, $exceptId)) {
-            flash('error', 'Slug ist bereits vergeben.');
+            flash('error', t('error.slug_taken'));
             return null;
         }
         return [

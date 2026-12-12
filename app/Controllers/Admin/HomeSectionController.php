@@ -15,7 +15,7 @@ final class AdminHomeSectionController
     {
         Auth::requireLogin();
         render('admin/home_sections/index', [
-            'title' => 'Startseite',
+            'title' => t('home.title'),
             'sections' => $this->sections->all(),
             'success' => flash('success'),
         ], 'layouts/admin');
@@ -25,7 +25,7 @@ final class AdminHomeSectionController
     {
         Auth::requireLogin();
         render('admin/home_sections/form', [
-            'title' => 'Abschnitt anlegen',
+            'title' => t('home.create'),
             'section' => null,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -40,7 +40,7 @@ final class AdminHomeSectionController
             redirect('/admin/home/create');
         }
         $this->sections->create($data);
-        flash('success', 'Abschnitt gespeichert.');
+        flash('success', t('home.saved'));
         redirect('/admin/home');
     }
 
@@ -52,7 +52,7 @@ final class AdminHomeSectionController
             redirect('/admin/home');
         }
         render('admin/home_sections/form', [
-            'title' => 'Abschnitt bearbeiten',
+            'title' => t('home.edit'),
             'section' => $section,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -70,7 +70,7 @@ final class AdminHomeSectionController
             redirect('/admin/home/' . $id . '/edit');
         }
         $this->sections->update($id, $data);
-        flash('success', 'Abschnitt aktualisiert.');
+        flash('success', t('home.updated'));
         redirect('/admin/home');
     }
 
@@ -79,7 +79,7 @@ final class AdminHomeSectionController
         Auth::requireLogin();
         verify_csrf();
         $this->sections->delete($id);
-        flash('success', 'Abschnitt gelöscht.');
+        flash('success', t('home.deleted'));
         redirect('/admin/home');
     }
 
@@ -88,7 +88,7 @@ final class AdminHomeSectionController
         $type = (string) ($_POST['type'] ?? '');
         $allowed = ['hero', 'news', 'calendar', 'discover', 'html'];
         if (!in_array($type, $allowed, true)) {
-            flash('error', 'Ungültiger Abschnittstyp.');
+            flash('error', t('home.invalid_type'));
             return null;
         }
 

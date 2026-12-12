@@ -20,6 +20,7 @@ app/
   Controllers/           # public controllers (HomeController, PageController, PostController)
   Controllers/Admin/     # admin controllers (class names prefixed with "Admin")
   Repositories/          # one class per table, all SQL lives here
+  lang/                  # admin UI strings, one file per language (de.php, en.php)
   Views/                 # PHP templates (layouts/, home/, pages/, posts/, admin/…)
 public/
   index.php              # front controller + route table
@@ -116,12 +117,18 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
   - `flash($key, $msg)`: set a message. `flash($key)` reads it once.
   - `slugify()`
   - `clean_html()`
-  - `format_date_de()`
+  - `t('key', $params)`: translated admin UI string. Returns plain text, so escape it in views.
+  - `admin_locale()`: admin UI language (see below)
+  - `format_date_de()` (public pages), `format_date_admin()` (admin language)
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
 - **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` but live in `Controllers/Admin/{Name}Controller.php`, which is why the explicit autoload map is needed.
 - **Views** receive `$data` keys as local variables (`extract`). They must escape everything except sanitized HTML fields.
 - **Static class state:** `Database`, `Theme` and the `config()` cache are request-scoped singletons.
+
+## Admin UI language
+
+`admin_locale()` picks the language with the highest `q` value in the browser's `Accept-Language` header that is listed in `ADMIN_LOCALES` (region subtags are ignored, so `de-AT` is `de`). Without a match it uses the `locale` config key, then German. `t()` reads the string from `app/lang/{locale}.php` and falls back to German, then to the key itself. There is no language switch and nothing is stored. The public site is not translated.
 
 ## Security model
 
