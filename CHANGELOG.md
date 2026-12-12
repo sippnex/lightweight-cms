@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Widgets can be placed on the homepage (beside the news or full width) and inside pages, posts and free content with **Insert widget** in the editor.
 - Calendar events are edited in the admin under **Events**.
 - Plugins can have their own public URLs, admin pages and database tables. Tables are created and updated automatically, without running SQL by hand.
-- Contact form plugin: a form widget for any page, with the messages listed in the admin. Activate it under **Plugins**.
+- Forms plugin: build your own forms in the admin, add them to any page and read the submissions. A form can repeat another form, for example to register one participant or a whole club with the same fields. Activate it under **Plugins**.
 
 ### Changed
 - **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).

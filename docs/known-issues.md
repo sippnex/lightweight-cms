@@ -36,7 +36,7 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 | F3 | Posts | No pagination on `/news`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
 | F4 | Users | No user management or password change in the admin. |
 | F5 | i18n | The public site has one language, set by `locale`. Multilingual sites would need translated rows for pages, posts, navigation and home sections, plus a language switch. |
-| F6 | Forms | The `contact-form` plugin stores messages but sends no email notification, and its only spam protection is a hidden field. There is no form builder for custom fields. |
+| F6 | Forms | The `forms` plugin stores submissions but sends no email notification and has no export (CSV). Its only spam protection is a hidden field. Adding entries to a repeated form needs JavaScript. |
 | F7 | Config | `base_url` exists but is unused. Either implement it (subfolder installs) or remove it. |
 | F8 | Quality | No automated tests or CI. Candidates: unit tests for `clean_html()`, `slugify()`, `nav_is_active()`, `Database::statements()`, plus a GitHub Actions job running `php bin/lint.php`. |
 | F9 | Migrations | Migrations are ad hoc (`bin/migrate-media.php`). Consider a tiny runner that applies `sql/migrate-*.sql` once and records them in a `migrations` table. |

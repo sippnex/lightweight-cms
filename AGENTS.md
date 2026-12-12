@@ -26,7 +26,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Data access: one repository class per table in `core/repositories/`, using PDO prepared statements through `Database::pdo()`.
 - Views: plain PHP templates in `site/views/` and `admin/views/`, rendered with `render($view, $data, $layout)` from `core/helpers.php`. View names starting with `admin/` come from `admin/views/`, all others from `site/views/`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
-- Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `src/`, `views/`, `migrations/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) collections (entries with generated admin screens), public endpoints, admin pages and their own tables. Examples: `plugins/calendar/`, `plugins/contact-form/`.
+- Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `src/`, `views/`, `migrations/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) collections (entries with generated admin screens), public endpoints, admin pages and their own tables. Examples: `plugins/calendar/`, `plugins/forms/`.
 - UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
 - Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu).
@@ -105,7 +105,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 | Styling the public site | `themes/{active}/css/*.css` |
 | Change a theme's markup only | `themes/{slug}/views/<same path as site/views>.php` |
 | New widget or list of entries | `plugins/{slug}/` only, see `docs/plugins.md` |
-| Feature with own URLs, admin pages or tables | `plugins/{slug}/` only, modeled on `plugins/contact-form/` |
+| Feature with own URLs, admin pages or tables | `plugins/{slug}/` only, modeled on `plugins/forms/` |
 | Calendar | `plugins/calendar/` (events are entries in the admin) |
 
 Step-by-step versions of these recipes: `docs/development.md`.

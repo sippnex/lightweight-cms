@@ -132,11 +132,11 @@ SQL files of plugins that have already run. The table is created by `PluginMigra
 
 | Column | Type | Notes |
 |--------|------|-------|
-| `plugin`, `migration` | VARCHAR, PK | for example `contact-form`, `001-create-messages.sql` |
+| `plugin`, `migration` | VARCHAR, PK | for example `forms`, `001-create-definitions.sql` |
 | `applied_at` | DATETIME | |
 
 ### Tables of plugins
-Plugins can create their own tables, see [plugins.md](plugins.md#database-tables). The bundled `contact-form` plugin creates `contact_form_messages`. `bin/install.php` does not empty these tables.
+Plugins can create their own tables, see [plugins.md](plugins.md#database-tables). The bundled `forms` plugin creates `forms_definitions` (the forms, with their fields as JSON) and `forms_submissions` (one row per submission; entries of a repeated form are rows of their own with a `parent_id`). `bin/install.php` does not empty these tables.
 
 ## Schema changes and migrations
 

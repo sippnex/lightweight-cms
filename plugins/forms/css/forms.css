@@ -1,0 +1,132 @@
+/* Forms widget. Uses the colors of the active theme, which can also override every rule. */
+
+.forms form {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 640px;
+}
+
+.forms [hidden] {
+  display: none;
+}
+
+.forms-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.forms label {
+  font-weight: 600;
+}
+
+.forms small,
+.forms-hint {
+  color: var(--color-muted, #5b6775);
+  font-weight: 400;
+}
+
+.forms-hint {
+  margin: 0;
+}
+
+.forms input,
+.forms select,
+.forms textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-subtle, #637080);
+  border-radius: 0.35rem;
+  background: #fff;
+  color: var(--color-ink, #1b2430);
+  font: inherit;
+  font-weight: 400;
+}
+
+.forms [aria-invalid="true"] {
+  border-color: #a12828;
+}
+
+.forms .forms-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.forms-check input {
+  width: auto;
+}
+
+.forms button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--color-brand, #0f6b4c);
+  border-radius: 0.35rem;
+  background: var(--color-brand, #0f6b4c);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.forms button:hover {
+  background: var(--color-brand-dark, #0a4d37);
+  color: #fff;
+}
+
+.forms .forms-secondary {
+  background: #fff;
+  color: var(--color-brand, #0f6b4c);
+}
+
+.forms fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-surface-strong, #e4ece7);
+  border-radius: 0.5rem;
+}
+
+.forms legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+
+.forms-entries {
+  display: grid;
+  gap: 1rem;
+}
+
+.forms-entry {
+  background: var(--color-surface, #f4f7f5);
+}
+
+/* Trap for bots, see FormsController. */
+.forms .forms-website {
+  position: absolute;
+  left: -9999px;
+}
+
+.forms-error {
+  margin: 0;
+  color: #a12828;
+}
+
+.forms-success,
+.forms-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 0.35rem;
+}
+
+.forms-success {
+  background: #e7f6ee;
+  color: #0f5132;
+}
+
+.forms-alert {
+  background: #fde8e8;
+  color: #7f1d1d;
+}

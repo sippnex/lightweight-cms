@@ -8,7 +8,7 @@ A plugin is a folder in `plugins/`. It can provide:
 - **Admin pages:** own screens in the admin, linked in the sidebar.
 - **Database tables:** created and updated automatically.
 
-Two plugins are bundled as reference examples: `calendar` (widget and collection) and `contact-form` (widget, endpoint, admin page and database table). `contact-form` is not active by default.
+Two plugins are bundled as reference examples: `calendar` (widget and collection) and `forms` (widget, endpoints, admin pages and database tables). `forms` is not active by default.
 
 Use a collection when editors maintain a list, because it needs no code. Use your own tables and admin pages when visitors create the data, when there can be many rows, or when you need a special screen.
 
@@ -100,36 +100,59 @@ return [
 
 Activate it in the admin. **Questions** now appears in the sidebar, and `[widget faq]` works in every page and post.
 
+## The forms plugin
+
+Activate **Forms** under **Plugins**. Then build a form under **Forms** in the sidebar and add it to a page with **Insert widget**. Submissions are listed per form in the admin.
+
+**Register one person or a whole group with the same form.** A form can repeat another form:
+
+1. Create the form *Participant* with the fields for one person, such as name and date of birth. Put it on a page for people who register themselves.
+2. Create the form *Club registration* with the fields for the club. Add a field of the type **Repeat another form**, choose *Participant* and set the minimum and maximum number. Put this form on a second page.
+
+Visitors of the second page add as many participants as they need and send everything at once. Every participant appears in the submissions of *Participant*, no matter how they registered. Entries from a club link to the club's submission. When you change the fields of *Participant*, both pages change.
+
+Good to know:
+
+- There is one level: a form that repeats another form cannot be repeated itself.
+- One submission can hold at most 100 entries per repeated form. Forms with many fields allow fewer, because PHP accepts a limited number of inputs (`max_input_vars`, 1000 by default).
+- Deleting a submission also deletes the entries that were sent with it.
+- Submissions keep the labels they were sent with, so they stay readable after you change a form.
+- Submissions contain personal data. Delete them when you no longer need them, and mention the form in your privacy page.
+
 ## Endpoints, admin pages and tables
 
-This section shows the parts of the bundled `contact-form` plugin. Read its files for the complete code.
+This section shows the parts of the bundled `forms` plugin. Read its files for the complete code.
 
 ```
-plugins/contact-form/
+plugins/forms/
   plugin.json
   plugin.php
-  migrations/001-create-messages.sql       # database table
-  src/ContactFormMessageRepository.php     # all SQL of the plugin
-  src/ContactFormController.php            # public endpoint
-  src/ContactFormAdminController.php       # admin page
-  views/contact-form.php                   # widget
-  views/admin/index.php, show.php          # admin page
-  lang/, css/
+  migrations/001-create-definitions.sql    # database tables
+  migrations/002-create-submissions.sql
+  src/FormsRepository.php                  # SQL for the forms
+  src/FormsSubmissionRepository.php        # SQL for the submissions
+  src/FormsValidator.php                   # checks the input of visitors
+  src/FormsController.php                  # public endpoints
+  src/FormsAdminController.php             # admin: form builder
+  src/FormsSubmissionAdminController.php   # admin: submissions
+  views/forms.php, entry.php, field.php    # widget
+  views/admin/                             # admin pages
+  lang/, css/, js/
 ```
 
-`plugin.php` connects URLs with methods:
+`plugin.php` connects URLs with methods (shortened):
 
 ```php
 'routes' => [
-    'POST /submit' => [ContactFormController::class, 'submit'],
+    'POST /{id}' => [FormsController::class, 'submit'],
 ],
 'admin' => [
-    'messages' => [
-        'label' => t('contact-form.messages'),
+    'forms' => [
+        'label' => t('forms.title'),
         'routes' => [
-            'GET /' => [ContactFormAdminController::class, 'index'],
-            'GET /{id}' => [ContactFormAdminController::class, 'show'],
-            'POST /{id}/delete' => [ContactFormAdminController::class, 'destroy'],
+            'GET /' => [FormsAdminController::class, 'index'],
+            'GET /{id}/edit' => [FormsAdminController::class, 'edit'],
+            'POST /{id}/delete' => [FormsAdminController::class, 'destroy'],
         ],
     ],
 ],
@@ -137,8 +160,8 @@ plugins/contact-form/
 
 | Declared in | URL | Who can open it |
 |-------------|-----|-----------------|
-| `routes` | `/plugin/{slug}/…`, here `/plugin/contact-form/submit` | everyone |
-| `admin` | `/admin/plugins/{slug}/{page}/…`, here `/admin/plugins/contact-form/messages/5` | logged-in users only. The CMS checks this. |
+| `routes` | `/plugin/{slug}/…`, here `/plugin/forms/5` | everyone |
+| `admin` | `/admin/plugins/{slug}/{page}/…`, here `/admin/plugins/forms/forms/5/edit` | logged-in users only. The CMS checks this. |
 
 ### Routes
 
@@ -150,7 +173,7 @@ plugins/contact-form/
 
 ### Classes
 
-Classes live in `src/`, one per file, named like the file. They are found automatically while the plugin is active. Start their names with the plugin name (`ContactForm…`), because all plugins and the CMS share the same names. The CMS creates the class without arguments and calls the method.
+Classes live in `src/`, one per file, named like the file. They are found automatically while the plugin is active. Start their names with the plugin name (`Forms…`), because all plugins and the CMS share the same names. The CMS creates the class without arguments and calls the method.
 
 ### Responses
 
@@ -173,14 +196,14 @@ The first argument of `render()` is the path below the plugin's `views/` folder.
 
 ### Database tables
 
-Put SQL files into `migrations/`, named with a number: `001-create-messages.sql`, `002-add-phone.sql`. The CMS runs each file once, in the order of the names, on the first request after the plugin was activated or updated. So nobody has to run SQL by hand.
+Put SQL files into `migrations/`, named with a number: `001-create-definitions.sql`, `002-create-submissions.sql`. The CMS runs each file once, in the order of the names, on the first request after the plugin was activated or updated. So nobody has to run SQL by hand.
 
 - **Never change a file that was already published.** Add a new one, because the old one does not run again.
-- Start table names with the plugin name (`contact_form_messages`).
+- Start table names with the plugin name (`forms_submissions`).
 - Prefer one statement per file. MySQL cannot undo table changes, so if the second statement of a file fails, the first one has already run when the file is tried again.
 - If a file fails, the plugin is switched off until it is fixed, and **Plugins** in the admin shows the error.
 
-Access your tables through `Database::pdo()` with prepared statements, in a repository class like `ContactFormMessageRepository`.
+Access your tables through `Database::pdo()` with prepared statements, in a repository class like `FormsRepository`.
 
 ### Security checklist
 
