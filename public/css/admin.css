@@ -265,6 +265,46 @@ a {
   height: auto;
 }
 
+/* Translated Quill texts, set by admin-editor.js. The selectors match quill.snow.css. */
+.ql-snow .ql-picker.ql-header {
+  width: 8rem;
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item::before {
+  content: var(--ql-normal);
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+  content: var(--ql-heading-2);
+}
+
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+  content: var(--ql-heading-3);
+}
+
+.ql-snow .ql-tooltip::before {
+  content: var(--ql-visit-url);
+}
+
+.ql-snow .ql-tooltip[data-mode="link"]::before {
+  content: var(--ql-enter-link);
+}
+
+.ql-snow .ql-tooltip a.ql-action::after {
+  content: var(--ql-edit);
+}
+
+.ql-snow .ql-tooltip a.ql-remove::before {
+  content: var(--ql-remove);
+}
+
+.ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+  content: var(--ql-save);
+}
+
 .media-grid {
   display: grid;
   gap: 1rem;

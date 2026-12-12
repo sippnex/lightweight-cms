@@ -228,7 +228,7 @@ function clean_html(string $html): string
 }
 
 /**
- * Languages of the admin UI and the public site. Each one has a file app/lang/{code}.php.
+ * Languages of the admin UI and the public site. Each one has a file app/Lang/{code}.php.
  */
 const LOCALES = ['de', 'en'];
 
@@ -269,7 +269,7 @@ function primary_language(string $tag): string
 }
 
 /**
- * Translate a UI string. Keys live in app/lang/{locale}.php, and ":name" placeholders are
+ * Translate a UI string. Keys live in app/Lang/{locale}.php, and ":name" placeholders are
  * filled from $params. A key missing in the current language falls back to English, then to the key.
  * Returns plain text, so escape it with e() in views.
  */
@@ -278,8 +278,8 @@ function t(string $key, array $params = []): string
     static $strings = null;
     if ($strings === null) {
         $strings = array_replace(
-            require __DIR__ . '/lang/en.php',
-            require __DIR__ . '/lang/' . current_locale() . '.php'
+            require __DIR__ . '/Lang/en.php',
+            require __DIR__ . '/Lang/' . current_locale() . '.php'
         );
     }
 

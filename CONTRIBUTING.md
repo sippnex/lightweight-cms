@@ -65,7 +65,7 @@ docs: describe nginx configuration
 security: set HttpOnly and SameSite flags on the session cookie
 feat(db)!: remove departments page template
 
-BREAKING CHANGE: run sql/migrate_remove_departments_template.sql on existing installs.
+BREAKING CHANGE: run sql/migrate-remove-departments-template.sql on existing installs.
 ```
 
 AI agents add a `Co-Authored-By:` trailer naming the model that wrote the code.
@@ -88,7 +88,7 @@ Docs are part of the change, not a follow-up. Update them in the same PR:
 | If you change… | …update |
 |----------------|---------|
 | routes, request flow, security mechanisms | `docs/architecture.md` |
-| tables, columns, section settings | `docs/database.md`, plus a `sql/migrate_*.sql` |
+| tables, columns, section settings | `docs/database.md`, plus a `sql/migrate-*.sql` |
 | theme structure, CSS hooks used by core views | `docs/themes.md` |
 | setup, commands, recipes, deployment | `docs/development.md`, `README.md` |
 | config keys | `README.md` (config table), `config/config.example.php`, `bin/install.php` |
@@ -97,7 +97,7 @@ Docs are part of the change, not a follow-up. Update them in the same PR:
 | anything users or admins will notice | `CHANGELOG.md` |
 
 Writing style:
-- Docs, code comments and commit messages are in **English**. UI strings (admin and public) live in `app/lang/` in **German and English**. German uses the formal "Sie". Demo content is in **English**.
+- Docs, code comments and commit messages are in **English**. UI strings (admin and public) live in `app/Lang/` in **German and English**. German uses the formal "Sie". Demo content is in **English**.
 - Be short and concrete. Prefer tables and examples to long prose, and reference files as `path/to/file.php`.
 - Document the *current* state. History belongs in the changelog and in git.
 

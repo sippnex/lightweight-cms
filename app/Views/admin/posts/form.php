@@ -22,7 +22,7 @@ if (!empty($post['published_at'])) {
     </label>
     <label>
       <?= e(t('posts.image_path')) ?>
-      <input type="text" name="image_path" value="<?= e($post['image_path'] ?? '') ?>" placeholder="/images/beispiel.svg" />
+      <input type="text" name="image_path" value="<?= e($post['image_path'] ?? '') ?>" placeholder="/images/example.svg" />
     </label>
     <label>
       <?= e(t('posts.image_alt')) ?>

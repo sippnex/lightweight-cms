@@ -18,9 +18,9 @@ app/
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
   MediaUploader.php      # validates and stores uploaded images
   Controllers/           # public controllers (HomeController, PageController, PostController)
-  Controllers/Admin/     # admin controllers (class names prefixed with "Admin")
+  Controllers/Admin/     # admin controllers (file and class names prefixed with "Admin")
   Repositories/          # one class per table, all SQL lives here
-  lang/                  # UI strings, one file per language (de.php, en.php)
+  Lang/                  # UI strings, one file per language (de.php, en.php)
   Views/                 # PHP templates (layouts/, home/, pages/, posts/, admin/…)
 public/
   index.php              # front controller + route table
@@ -33,7 +33,7 @@ public/
   images/                # demo images used by seed content and the default logo
   uploads/               # media library files (git-ignored)
 themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
-sql/                     # schema.sql, seed.sql, migrate_*.sql
+sql/                     # schema.sql, seed.sql, migrate-*.sql
 bin/                     # install.php, migrate-media.php, lint.php
 config/                  # config.example.php (committed defaults), config.php (local, ignored)
 docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sql (dev admin)
@@ -124,7 +124,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
   - `calendar_texts()`: translated texts for `calendar.js`
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
-- **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` but live in `Controllers/Admin/{Name}Controller.php`, which is why the explicit autoload map is needed.
+- **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` and live in `Controllers/Admin/Admin{Name}Controller.php`.
 - **Views** receive `$data` keys as local variables (`extract`). They must escape everything except sanitized HTML fields.
 - **Static class state:** `Database`, `Theme` and the `config()` cache are request-scoped singletons.
 
@@ -137,7 +137,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | Public site | `locale` config key, the same for every visitor, so that UI texts match the content |
 | Admin (`/admin*`) | Language with the highest `q` value in the browser's `Accept-Language` header that is listed in `LOCALES` (region subtags are ignored, so `de-AT` is `de`), else `locale` |
 
-If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `app/lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
+If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `app/Lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
 
 ## Security model
 

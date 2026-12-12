@@ -172,6 +172,14 @@ return [
 
     // Rich text editor
     'editor.placeholder' => 'Enter content…',
+    'editor.normal' => 'Normal text',
+    'editor.heading_2' => 'Heading 2',
+    'editor.heading_3' => 'Heading 3',
+    'editor.visit_url' => 'Visit URL:',
+    'editor.enter_link' => 'Enter link:',
+    'editor.edit' => 'Edit',
+    'editor.remove' => 'Remove',
+    'editor.save' => 'Save',
 
     // Public site
     'site.skip_link' => 'Skip to content',
