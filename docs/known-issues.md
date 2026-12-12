@@ -10,7 +10,6 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 |---|----------|-------|----------|---------------|
 | B2 | Medium | `/favicon.ico` is referenced but does not exist (404 on every page). | `site/views/layouts/public.php` | Add `public/favicon.ico`, or make the favicon a `theme.json` key. |
 | B3 | Medium | With several `news` sections, all of them show the same posts, limited by the *last* section's `limit`. | `HomeController::index`, `home/index.php` | Load posts per section, or document that only one news section is supported. |
-| B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `site/views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |
 | B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `core/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
 | B7 | Low | A request with an invalid CSRF token is blocked, but Apache answers with status 500 instead of 419, because it does not know that code. | `verify_csrf()` in `core/helpers.php` | Use the standard status 403. |
 
@@ -32,7 +31,6 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 
 | # | Area | Item |
 |---|------|------|
-| F1 | Calendar | Events live in `public/js/events.js` instead of the DB, so editors cannot change them in the admin. Move them to an `events` table with admin CRUD and emit JSON into the page. |
 | F2 | Media | Post featured images are a free-text path. Add a media picker. Deleting media does not check where it is used. |
 | F3 | Posts | No pagination on `/news`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
 | F4 | Users | No user management or password change in the admin. |

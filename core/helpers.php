@@ -275,8 +275,8 @@ function primary_language(string $tag): string
 }
 
 /**
- * Translate a UI string. Keys live in core/lang/{locale}.php, and ":name" placeholders are
- * filled from $params. A key missing in the current language falls back to English, then to the key.
+ * Translate a UI string. Keys live in core/lang/{locale}.php and in the lang/ folders of active
+ * plugins (core strings win). ":name" placeholders are filled from $params. A key missing in the current language falls back to English, then to the key.
  * Returns plain text, so escape it with e() in views.
  */
 function t(string $key, array $params = []): string
@@ -284,6 +284,8 @@ function t(string $key, array $params = []): string
     static $strings = null;
     if ($strings === null) {
         $strings = array_replace(
+            Plugins::strings('en'),
+            Plugins::strings(current_locale()),
             require __DIR__ . '/lang/en.php',
             require __DIR__ . '/lang/' . current_locale() . '.php'
         );
@@ -317,22 +319,13 @@ function format_date_de(?string $datetime): string
     return format_date($datetime);
 }
 
-/** Translated texts for public/js/calendar.js, as JSON for the data-calendar-texts attribute. */
-function calendar_texts(): string
+/**
+ * Entries of a plugin collection, for use in plugin and theme views:
+ * plugin_items('calendar', 'events') => [['id' => 1, 'date' => '2027-01-15', 'title' => '…'], …]
+ */
+function plugin_items(string $plugin, string $collection): array
 {
-    return json_encode([
-        'event' => t('calendar.event'),
-        'dayOne' => t('calendar.day_one'),
-        'dayMany' => t('calendar.day_many'),
-        'prevMonth' => t('calendar.prev_month'),
-        'nextMonth' => t('calendar.next_month'),
-        'noneOnDay' => t('calendar.none_on_day'),
-        'upcoming' => t('calendar.upcoming'),
-        'inMonth' => t('calendar.in_month'),
-        'noneUpcoming' => t('calendar.none_upcoming'),
-        'noneInMonth' => t('calendar.none_in_month'),
-        'viewAll' => t('calendar.view_all'),
-    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    return Plugins::items($plugin, $collection);
 }
 
 function nav_is_active(array $item, string $path): bool

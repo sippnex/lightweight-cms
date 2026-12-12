@@ -13,6 +13,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body.admin-body {
   margin: 0;
   font-family: "Source Sans 3", "Segoe UI", sans-serif;
@@ -218,6 +222,26 @@ a {
 
 .editor-label {
   font-weight: 600;
+}
+
+.editor-widget-button {
+  justify-self: start;
+}
+
+.admin-dialog {
+  width: min(560px, calc(100vw - 2rem));
+  border: 1px solid var(--admin-border);
+  border-radius: 0.6rem;
+  padding: 1.25rem;
+  color: inherit;
+}
+
+.admin-dialog::backdrop {
+  background: rgba(16, 36, 24, 0.5);
+}
+
+.admin-dialog h2 {
+  margin: 0;
 }
 
 .quill-source {

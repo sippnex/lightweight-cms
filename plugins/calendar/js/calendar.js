@@ -1,20 +1,7 @@
 (() => {
-  // Dates follow the page language. Texts come translated from the data-calendar-texts attribute
-  // (calendar_texts() in core/helpers.php). These defaults apply if a theme view omits it.
+  // Renders into every [data-calendar] element (see ../views/calendar.php). Events and translated
+  // texts come from its data attributes. Dates follow the page language.
   const LANG = document.documentElement.lang || "en";
-  const DEFAULT_TEXTS = {
-    event: "Event",
-    dayOne: ":date, :count event",
-    dayMany: ":date, :count events",
-    prevMonth: "Previous month",
-    nextMonth: "Next month",
-    noneOnDay: "No events are planned on this day.",
-    upcoming: "Upcoming events",
-    inMonth: "Events in :month",
-    noneUpcoming: "There are currently no upcoming events.",
-    noneInMonth: "No events are planned this month.",
-    viewAll: "View all events",
-  };
 
   function formatDate(date, options) {
     return date.toLocaleDateString(LANG, options);
@@ -25,9 +12,8 @@
     formatDate(new Date(2024, 0, 1 + i, 12), { weekday: "short" }),
   );
 
-  function parseEvents() {
-    const raw = Array.isArray(window.CMS_EVENTS) ? window.CMS_EVENTS : [];
-    return raw
+  function parseEvents(root) {
+    return JSON.parse(root.dataset.calendarEvents)
       .map((event) => {
         const date = new Date(`${event.date}T12:00:00`);
         if (Number.isNaN(date.getTime())) {
@@ -113,8 +99,9 @@
     `;
   }
 
-  function mountCalendar(root, allEvents) {
-    const texts = { ...DEFAULT_TEXTS, ...JSON.parse(root.dataset.calendarTexts || "{}") };
+  function mountCalendar(root) {
+    const allEvents = parseEvents(root);
+    const texts = JSON.parse(root.dataset.calendarTexts);
     const compact = root.hasAttribute("data-calendar-compact");
     const upcomingLimit = Number(root.dataset.upcomingLimit || (compact ? "4" : "0"));
     const moreHref = root.dataset.moreHref || "";
@@ -257,13 +244,7 @@
   }
 
   function init() {
-    const events = parseEvents();
-    document.querySelectorAll("[data-calendar]").forEach((root, index) => {
-      if (!root.id) {
-        root.id = `calendar-${index + 1}`;
-      }
-      mountCalendar(root, events);
-    });
+    document.querySelectorAll("[data-calendar]").forEach((root) => mountCalendar(root));
   }
 
   if (document.readyState === "loading") {

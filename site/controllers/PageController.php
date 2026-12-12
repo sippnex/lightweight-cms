@@ -17,16 +17,13 @@ final class PageController
             return;
         }
 
-        $scripts = ['/js/main.js'];
-        if ($page['template'] === 'calendar') {
-            $scripts = ['/js/events.js', '/js/calendar.js', '/js/main.js'];
-        }
+        $page['body_html'] = Plugins::renderContent($page['body_html']);
 
         render('pages/show', [
             'title' => $page['title'] . ' – ' . site_name(),
             'metaDescription' => $page['meta_description'] ?? '',
             'page' => $page,
-            'scripts' => $scripts,
+            'scripts' => ['/js/main.js'],
         ]);
     }
 }

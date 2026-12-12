@@ -1,7 +1,20 @@
 <?php
 $heroes = array_values(array_filter($sections, static fn ($s) => $s['type'] === 'hero'));
-$mid = array_values(array_filter($sections, static fn ($s) => in_array($s['type'], ['news', 'calendar'], true)));
-$rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['type'], ['hero', 'news', 'calendar'], true)));
+$isMid = static fn ($s) => $s['type'] === 'news' || ($s['type'] === 'widget' && empty($s['settings']['full_width']));
+$mid = array_values(array_filter($sections, $isMid));
+$rest = array_values(array_filter($sections, static fn ($s) => $s['type'] !== 'hero' && !$isMid($s)));
+
+$renderWidgetSection = static function (array $section): void { ?>
+  <section class="section widget-section" aria-labelledby="widget-heading-<?= (int) $section['id'] ?>">
+    <div class="section-header">
+      <h2 id="widget-heading-<?= (int) $section['id'] ?>"><?= e($section['title']) ?></h2>
+      <?php if (!empty($section['settings']['subtitle'])): ?>
+        <p><?= e($section['settings']['subtitle']) ?></p>
+      <?php endif; ?>
+    </div>
+    <?= $section['widget_html'] ?>
+  </section>
+<?php };
 ?>
 
 <?php foreach ($heroes as $section): ?>
@@ -80,23 +93,8 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
                 </p>
               <?php endif; ?>
             </section>
-          <?php elseif ($section['type'] === 'calendar'): ?>
-            <section class="section calendar-section" aria-labelledby="calendar-heading-<?= (int) $section['id'] ?>">
-              <div class="section-header">
-                <h2 id="calendar-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: t('site.events')) ?></h2>
-                <?php if (!empty($settings['subtitle'])): ?>
-                  <p><?= e($settings['subtitle']) ?></p>
-                <?php endif; ?>
-              </div>
-              <div
-                id="home-calendar"
-                data-calendar
-                data-calendar-texts="<?= e(calendar_texts()) ?>"
-                data-calendar-compact
-                data-upcoming-limit="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>"
-                <?php if (!empty($settings['more_href'])): ?>data-more-href="<?= e($settings['more_href']) ?>"<?php endif; ?>
-              ></div>
-            </section>
+          <?php elseif ($section['type'] === 'widget'): ?>
+            <?php $renderWidgetSection($section); ?>
           <?php endif; ?>
         <?php endforeach; ?>
       </div>
@@ -123,6 +121,8 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
             <?php endforeach; ?>
           </ul>
         </section>
+      <?php elseif ($section['type'] === 'widget'): ?>
+        <?php $renderWidgetSection($section); ?>
       <?php elseif ($section['type'] === 'html'): ?>
         <section class="section">
           <div class="prose">

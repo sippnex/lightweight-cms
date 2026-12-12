@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 $root = dirname(__DIR__);
-$dirs = ['admin', 'bin', 'config', 'core', 'public', 'site', 'themes'];
+$dirs = ['admin', 'bin', 'config', 'core', 'plugins', 'public', 'site', 'themes'];
 $skip = [$root . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads'];
 
 $files = [];

@@ -8,11 +8,11 @@ It ships with a neutral `default` theme and generic demo content that you replac
 
 - Pages and news posts (draft / published, custom slugs, meta description)
 - Configurable main and footer navigation, with active-state rules
-- Homepage built from ordered, toggleable sections: hero, news, calendar, discover, free HTML
+- Homepage built from ordered, toggleable sections: hero, news, discover, free HTML and widgets
 - **Themes** for look and feel (swap CSS, optionally override any view)
 - Quill WYSIWYG editor for pages, posts and free HTML sections, with server-side HTML sanitizing
 - Media library: images on disk in `public/uploads/YYYY/MM/`, metadata in MySQL, uploads straight from the editor
-- Event calendar (month view and upcoming list) fed from `public/js/events.js`
+- **Plugins** that add widgets to the homepage, pages and posts. Includes an event calendar (month view and upcoming list) with events edited in the admin
 - Plain PHP, one stylesheet for the admin UI, no npm, no Composer
 
 ## Quick start (Docker, recommended)
@@ -123,7 +123,7 @@ The app stops with a clear error if neither `config.php` nor any `CMS_*` variabl
 ### Production requirements
 
 - PHP 8.2+ with `pdo_mysql`, and MySQL 5.7+ / 8.x
-- Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` to `public/theme-asset.php`
+- Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` and `/plugins/*` to `public/theme-asset.php`
 - Deployment notes: [docs/development.md](docs/development.md#deployment-notes)
 
 ## Themes
@@ -140,6 +140,12 @@ The bundled **`default`** theme is a neutral starter. Copy it to create your own
 
 Details: [docs/themes.md](docs/themes.md).
 
+## Plugins
+
+Plugins live in `plugins/{slug}/`. Copy a plugin folder there and activate it under **Plugins** in the admin. Its widgets can then be added as homepage sections, or with **Insert widget** in the editor of pages and posts.
+
+The bundled **`calendar`** plugin is the reference for your own. Guide with a complete example: [docs/plugins.md](docs/plugins.md).
+
 ## Project layout
 
 | Path | Role |
@@ -149,6 +155,7 @@ Details: [docs/themes.md](docs/themes.md).
 | `admin/` | Admin area (login required): controllers and views |
 | `core/` | Shared code: database, repositories, login, themes, uploads, helpers, translations |
 | `themes/` | Swappable front-end themes (served through PHP) |
+| `plugins/` | Plugins with widgets, such as the calendar (assets served through PHP) |
 | `config/` | `config.example.php` (defaults) → optional `config.php` (local, git-ignored) |
 | `sql/` | Schema, seed data, migrations |
 | `bin/` | CLI scripts: installer, migrations, linter |
@@ -160,6 +167,7 @@ Details: [docs/themes.md](docs/themes.md).
 - [docs/architecture.md](docs/architecture.md): request lifecycle, routes, layers, security model
 - [docs/database.md](docs/database.md): schema and home section settings
 - [docs/themes.md](docs/themes.md): building and switching themes
+- [docs/plugins.md](docs/plugins.md): using and building plugins and widgets
 - [docs/development.md](docs/development.md): local and Docker setup, verification, recipes for common changes
 - [docs/known-issues.md](docs/known-issues.md): known bugs, gaps and backlog
 - [AGENTS.md](AGENTS.md): working rules for AI coding agents

@@ -3,7 +3,8 @@ $navRepo = new NavRepository();
 $mainNav = $navRepo->active('main');
 $footerNav = $navRepo->active('footer');
 $path = request_path();
-$scripts = $scripts ?? ['/js/main.js'];
+// The content is already rendered here, so the plugins know which widgets need CSS and JS.
+$scripts = array_merge(Plugins::jsUrls(), $scripts ?? ['/js/main.js']);
 $metaDescription = $metaDescription ?? '';
 $bodyClass = $bodyClass ?? 'content';
 $year = date('Y');
@@ -29,6 +30,9 @@ $logoAlt = Theme::logoAlt();
         <link href="<?= e($fontUrl) ?>" rel="stylesheet" />
       <?php endforeach; ?>
     <?php endif; ?>
+    <?php foreach (Plugins::cssUrls() as $cssUrl): ?>
+      <link rel="stylesheet" href="<?= e($cssUrl) ?>" />
+    <?php endforeach; ?>
     <?php foreach (Theme::cssUrls() as $cssUrl): ?>
       <link rel="stylesheet" href="<?= e($cssUrl) ?>" />
     <?php endforeach; ?>

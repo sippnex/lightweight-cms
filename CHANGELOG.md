@@ -12,8 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - README quick start for Docker, with everyday commands.
 - Admin UI in German and English, chosen from the browser language. Translations live in `core/lang/`.
 - The public site, including dates and the calendar, is available in German and English. The `locale` config key sets the language for all visitors.
+- Plugins: folders in `plugins/` that are activated in the admin. They add widgets and lists of entries with ready-made admin screens, from a short declaration in `plugin.php`. Guide: `docs/plugins.md`.
+- Widgets can be placed on the homepage (beside the news or full width) and inside pages, posts and free content with **Insert widget** in the editor.
+- Calendar events are edited in the admin under **Events**.
 
 ### Changed
+- **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).
 - **Breaking:** public routes are now English: `/news`, `/post/{slug}` and `/page/{slug}`. The old paths redirect permanently. Run `sql/migrate-english-routes.sql` on existing installs to update stored links.
 - The default `locale` is now `en`. Set it to `de` for a German site.
 - The German admin uses consistent German labels and the formal "Sie". The Quill menu and link popup are translated too.
@@ -31,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The web container now waits until the database has finished importing the demo content.
 - Paths that only start with "admin", such as `/administration`, now show the normal 404 page.
 - The mobile menu of the default theme is now closed until the menu button is pressed.
+- Several calendars on one page no longer share the same HTML ID.
+- The homepage section form now only shows the fields of the selected type.
 
 ### Security
 - One central login check now protects every admin route, instead of a separate check in each controller method.

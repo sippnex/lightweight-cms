@@ -25,7 +25,6 @@
       <?= e(t('pages.template')) ?>
       <select name="template">
         <option value="default" <?= (($page['template'] ?? '') === 'default') ? 'selected' : '' ?>><?= e(t('pages.template_default')) ?></option>
-        <option value="calendar" <?= (($page['template'] ?? '') === 'calendar') ? 'selected' : '' ?>><?= e(t('pages.template_calendar')) ?></option>
       </select>
     </label>
     <div class="editor-field">
