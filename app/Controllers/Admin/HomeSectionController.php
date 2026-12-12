@@ -107,7 +107,7 @@ final class AdminHomeSectionController
                 'subtitle' => trim((string) ($_POST['subtitle'] ?? '')),
                 'limit' => max(1, (int) ($_POST['limit'] ?? 3)),
                 'more_label' => trim((string) ($_POST['more_label'] ?? '')),
-                'more_href' => trim((string) ($_POST['more_href'] ?? '/aktuelles')),
+                'more_href' => trim((string) ($_POST['more_href'] ?? '/news')),
             ],
             'calendar' => [
                 'subtitle' => trim((string) ($_POST['subtitle'] ?? '')),

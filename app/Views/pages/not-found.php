@@ -1,9 +1,9 @@
 <div class="content-inner content-inner--prose">
   <header class="content-header">
-    <h1>Seite nicht gefunden</h1>
+    <h1><?= e(t('site.page_not_found')) ?></h1>
   </header>
   <div class="prose">
-    <p>Die angeforderte Seite existiert nicht oder ist nicht veröffentlicht.</p>
-    <p><a class="text-link" href="/">Zur Startseite</a></p>
+    <p><?= e(t('site.not_found_text')) ?></p>
+    <p><a class="text-link" href="/"><?= e(t('site.home_link')) ?></a></p>
   </div>
 </div>

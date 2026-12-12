@@ -8,7 +8,7 @@
     </label>
     <label>
       <?= e(t('field.link')) ?>
-      <input type="text" name="href" required value="<?= e($item['href'] ?? '') ?>" placeholder="/seite/infos" />
+      <input type="text" name="href" required value="<?= e($item['href'] ?? '') ?>" placeholder="/page/info" />
       <span class="hint"><?= e(t('nav.href_hint')) ?></span>
     </label>
     <label>
@@ -24,7 +24,7 @@
     </label>
     <label>
       <?= e(t('nav.active_prefix')) ?>
-      <input type="text" name="active_prefix" value="<?= e($item['active_prefix'] ?? '') ?>" placeholder="/beitrag" />
+      <input type="text" name="active_prefix" value="<?= e($item['active_prefix'] ?? '') ?>" placeholder="/post" />
     </label>
     <label class="form-check">
       <input type="checkbox" name="is_active" value="1" <?= !isset($item) || !empty($item['is_active']) ? 'checked' : '' ?> />

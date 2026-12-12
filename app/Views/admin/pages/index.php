@@ -15,7 +15,7 @@
       <?php foreach ($pages as $page): ?>
         <tr>
           <td><?= e($page['title']) ?></td>
-          <td><a href="/seite/<?= e($page['slug']) ?>" target="_blank" rel="noopener">/seite/<?= e($page['slug']) ?></a></td>
+          <td><a href="/page/<?= e($page['slug']) ?>" target="_blank" rel="noopener">/page/<?= e($page['slug']) ?></a></td>
           <td><?= e(t('status.' . $page['status'])) ?></td>
           <td class="admin-actions">
             <a class="btn btn-secondary" href="/admin/pages/<?= (int) $page['id'] ?>/edit"><?= e(t('action.edit')) ?></a>

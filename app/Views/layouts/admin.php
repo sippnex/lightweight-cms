@@ -3,7 +3,7 @@ $user = Auth::user();
 $path = request_path();
 ?>
 <!doctype html>
-<html lang="<?= e(admin_locale()) ?>">
+<html lang="<?= e(current_locale()) ?>">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

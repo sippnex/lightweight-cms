@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// German strings of the admin UI, read by t() in app/helpers.php.
+// German strings of the admin UI and the public site, read by t() in app/helpers.php.
 // Keep the keys in sync with the other files in this folder.
 
 return [
@@ -96,7 +96,7 @@ return [
     'nav.new' => 'Neuer Eintrag',
     'nav.create' => 'Nav-Eintrag anlegen',
     'nav.edit' => 'Nav-Eintrag bearbeiten',
-    'nav.href_hint' => 'Beispiele: /, /aktuelles, /seite/infos, /beitrag/mein-slug',
+    'nav.href_hint' => 'Beispiele: /, /news, /page/info, /post/mein-slug',
     'nav.location_main' => 'Hauptnavigation',
     'nav.location_footer' => 'Fußzeile',
     'nav.active_prefix' => 'Active-Prefix (optional)',
@@ -172,4 +172,37 @@ return [
 
     // Rich text editor
     'editor.placeholder' => 'Inhalt eingeben…',
+
+    // Public site
+    'site.skip_link' => 'Zum Inhalt springen',
+    'site.home' => 'Startseite',
+    'site.home_link' => 'Zur Startseite',
+    'site.nav_main' => 'Hauptnavigation',
+    'site.nav_mobile' => 'Mobile Navigation',
+    'site.nav_footer' => 'Fußzeile',
+    'site.menu_open' => 'Menü öffnen',
+    'site.menu_close' => 'Menü schließen',
+    'site.news' => 'Aktuelles',
+    'site.news_intro' => 'Alle Neuigkeiten im Überblick',
+    'site.news_meta' => 'Aktuelle Neuigkeiten.',
+    'site.read_more' => 'Weiterlesen',
+    'site.events' => 'Termine',
+    'site.discover' => 'Entdecken',
+    'site.page' => 'Seite',
+    'site.page_not_found' => 'Seite nicht gefunden',
+    'site.post_not_found' => 'Beitrag nicht gefunden',
+    'site.not_found_text' => 'Die angeforderte Seite existiert nicht oder ist nicht veröffentlicht.',
+
+    // Calendar (public/js/calendar.js, see calendar_texts())
+    'calendar.event' => 'Termin',
+    'calendar.day_one' => ':date, :count Termin',
+    'calendar.day_many' => ':date, :count Termine',
+    'calendar.prev_month' => 'Vorheriger Monat',
+    'calendar.next_month' => 'Nächster Monat',
+    'calendar.none_on_day' => 'An diesem Tag sind keine Termine geplant.',
+    'calendar.upcoming' => 'Nächste Termine',
+    'calendar.in_month' => 'Termine im :month',
+    'calendar.none_upcoming' => 'Aktuell keine kommenden Termine.',
+    'calendar.none_in_month' => 'In diesem Monat sind keine Termine geplant.',
+    'calendar.view_all' => 'Alle Termine ansehen',
 ];

@@ -15,7 +15,7 @@
       <?php foreach ($posts as $post): ?>
         <tr>
           <td><?= e($post['title']) ?></td>
-          <td><?= e(format_date_admin($post['published_at'] ?? $post['created_at'])) ?></td>
+          <td><?= e(format_date($post['published_at'] ?? $post['created_at'])) ?></td>
           <td><?= e(t('status.' . $post['status'])) ?></td>
           <td class="admin-actions">
             <a class="btn btn-secondary" href="/admin/posts/<?= (int) $post['id'] ?>/edit"><?= e(t('action.edit')) ?></a>

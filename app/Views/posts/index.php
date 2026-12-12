@@ -1,14 +1,14 @@
 <div class="content-inner">
   <header class="list-header">
-    <h1>Aktuelles</h1>
-    <p>Alle Neuigkeiten im Überblick</p>
+    <h1><?= e(t('site.news')) ?></h1>
+    <p><?= e(t('site.news_intro')) ?></p>
   </header>
 
   <ul class="posts">
     <?php foreach ($posts as $post): ?>
       <li>
         <article>
-          <a href="/beitrag/<?= e($post['slug']) ?>" class="post-teaser-link">
+          <a href="/post/<?= e($post['slug']) ?>" class="post-teaser-link">
             <?php if (!empty($post['image_path'])): ?>
               <img
                 class="post-teaser-image"
@@ -19,10 +19,10 @@
               />
             <?php endif; ?>
             <div class="post-teaser-body">
-              <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date_de($post['published_at'])) ?></time>
+              <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date($post['published_at'])) ?></time>
               <h2><?= e($post['title']) ?></h2>
               <p><?= e($post['teaser']) ?></p>
-              <span class="read-more">Weiterlesen</span>
+              <span class="read-more"><?= e(t('site.read_more')) ?></span>
             </div>
           </a>
         </article>

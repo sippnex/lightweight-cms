@@ -1,19 +1,29 @@
 (() => {
-  const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-  const MONTHS = [
-    "Januar",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
-  ];
+  // Dates follow the page language. Texts come translated from the data-calendar-texts attribute
+  // (calendar_texts() in app/helpers.php). These defaults apply if a theme view omits it.
+  const LANG = document.documentElement.lang || "en";
+  const DEFAULT_TEXTS = {
+    event: "Event",
+    dayOne: ":date, :count event",
+    dayMany: ":date, :count events",
+    prevMonth: "Previous month",
+    nextMonth: "Next month",
+    noneOnDay: "No events are planned on this day.",
+    upcoming: "Upcoming events",
+    inMonth: "Events in :month",
+    noneUpcoming: "There are currently no upcoming events.",
+    noneInMonth: "No events are planned this month.",
+    viewAll: "View all events",
+  };
+
+  function formatDate(date, options) {
+    return date.toLocaleDateString(LANG, options);
+  }
+
+  // Monday to Sunday (2024-01-01 was a Monday).
+  const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
+    formatDate(new Date(2024, 0, 1 + i, 12), { weekday: "short" }),
+  );
 
   function parseEvents() {
     const raw = Array.isArray(window.CMS_EVENTS) ? window.CMS_EVENTS : [];
@@ -26,7 +36,7 @@
         return {
           date,
           dateKey: event.date,
-          title: event.title || "Termin",
+          title: event.title || "",
           location: event.location || "",
         };
       })
@@ -43,20 +53,11 @@
   }
 
   function formatLongDate(date) {
-    return date.toLocaleDateString("de-DE", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    return formatDate(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
 
   function formatShortDate(date) {
-    return date.toLocaleDateString("de-DE", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    return formatDate(date, { dateStyle: "medium" });
   }
 
   function startOfMonth(year, month) {
@@ -88,9 +89,9 @@
     return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
   }
 
-  function renderEventList(events, emptyText) {
+  function renderEventList(events, emptyText, texts) {
     if (events.length === 0) {
-      return `<p class="calendar-empty">${emptyText}</p>`;
+      return `<p class="calendar-empty">${escapeHtml(emptyText)}</p>`;
     }
 
     return `
@@ -101,7 +102,7 @@
           <li>
             <time datetime="${event.dateKey}">${formatShortDate(event.date)}</time>
             <div>
-              <strong>${escapeHtml(event.title)}</strong>
+              <strong>${escapeHtml(event.title || texts.event)}</strong>
               ${event.location ? `<span class="calendar-location">${escapeHtml(event.location)}</span>` : ""}
             </div>
           </li>
@@ -113,6 +114,7 @@
   }
 
   function mountCalendar(root, allEvents) {
+    const texts = { ...DEFAULT_TEXTS, ...JSON.parse(root.dataset.calendarTexts || "{}") };
     const compact = root.hasAttribute("data-calendar-compact");
     const upcomingLimit = Number(root.dataset.upcomingLimit || (compact ? "4" : "0"));
     const moreHref = root.dataset.moreHref || "";
@@ -137,7 +139,7 @@
       const first = startOfMonth(viewYear, viewMonth);
       const leading = mondayIndex(first);
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const monthLabel = `${MONTHS[viewMonth]} ${viewYear}`;
+      const monthLabel = formatDate(first, { month: "long", year: "numeric" });
       const selectedEvents = eventsOnDay(allEvents, selected);
       const monthEvents = eventsInMonth(allEvents, viewYear, viewMonth);
       const upcoming = upcomingEvents(allEvents, today, upcomingLimit || undefined);
@@ -162,9 +164,12 @@
           .filter(Boolean)
           .join(" ");
 
+        const dateLabel = formatDate(date, { day: "numeric", month: "long", year: "numeric" });
         const label = hasEvents
-          ? `${day}. ${MONTHS[viewMonth]} ${viewYear}, ${dayEvents.length} Termin${dayEvents.length === 1 ? "" : "e"}`
-          : `${day}. ${MONTHS[viewMonth]} ${viewYear}`;
+          ? (dayEvents.length === 1 ? texts.dayOne : texts.dayMany)
+              .replace(":date", dateLabel)
+              .replace(":count", dayEvents.length)
+          : dateLabel;
 
         cells.push(`
           <button
@@ -172,7 +177,7 @@
             class="${classes}"
             data-day="${day}"
             aria-pressed="${isSelected ? "true" : "false"}"
-            aria-label="${label}"
+            aria-label="${escapeHtml(label)}"
           >
             <span class="calendar-day-number">${day}</span>
             ${hasEvents ? '<span class="calendar-day-dot" aria-hidden="true"></span>' : ""}
@@ -184,11 +189,11 @@
         <div class="calendar" data-compact="${compact ? "true" : "false"}">
           <section class="calendar-panel calendar-panel--month" aria-labelledby="${root.id}-month">
             <div class="calendar-toolbar">
-              <button type="button" class="calendar-nav" data-nav="prev" aria-label="Vorheriger Monat">
+              <button type="button" class="calendar-nav" data-nav="prev" aria-label="${escapeHtml(texts.prevMonth)}">
                 ‹
               </button>
               <h3 class="calendar-month" id="${root.id}-month">${monthLabel}</h3>
-              <button type="button" class="calendar-nav" data-nav="next" aria-label="Nächster Monat">
+              <button type="button" class="calendar-nav" data-nav="next" aria-label="${escapeHtml(texts.nextMonth)}">
                 ›
               </button>
             </div>
@@ -202,21 +207,21 @@
           <div class="calendar-panels">
             <section class="calendar-panel calendar-details" aria-live="polite">
               <h4 class="calendar-details-title">${formatLongDate(selected)}</h4>
-              ${renderEventList(selectedEvents, "An diesem Tag sind keine Termine geplant.")}
+              ${renderEventList(selectedEvents, texts.noneOnDay, texts)}
             </section>
 
             <section class="calendar-panel calendar-side">
               <h4 class="calendar-details-title">
-                ${compact ? "Nächste Termine" : `Termine im ${MONTHS[viewMonth]}`}
+                ${escapeHtml(compact ? texts.upcoming : texts.inMonth.replace(":month", formatDate(first, { month: "long" })))}
               </h4>
               ${
                 compact
-                  ? renderEventList(upcoming, "Aktuell keine kommenden Termine.")
-                  : renderEventList(monthEvents, "In diesem Monat sind keine Termine geplant.")
+                  ? renderEventList(upcoming, texts.noneUpcoming, texts)
+                  : renderEventList(monthEvents, texts.noneInMonth, texts)
               }
               ${
                 compact && moreHref
-                  ? `<p class="calendar-more"><a class="text-link" href="${escapeHtml(moreHref)}">Alle Termine ansehen</a></p>`
+                  ? `<p class="calendar-more"><a class="text-link" href="${escapeHtml(moreHref)}">${escapeHtml(texts.viewAll)}</a></p>`
                   : ""
               }
             </section>

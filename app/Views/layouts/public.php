@@ -13,7 +13,7 @@ $logoUrl = Theme::logoUrl();
 $logoAlt = Theme::logoAlt();
 ?>
 <!doctype html>
-<html lang="<?= e((string) config('locale', 'de')) ?>">
+<html lang="<?= e((string) config('locale', 'en')) ?>">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,7 +34,7 @@ $logoAlt = Theme::logoAlt();
     <?php endforeach; ?>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+    <a class="skip-link" href="#main-content"><?= e(t('site.skip_link')) ?></a>
 
     <header class="site-header">
       <?php
@@ -42,14 +42,14 @@ $logoAlt = Theme::logoAlt();
       $left = array_slice($mainNav, 0, $split);
       $right = array_slice($mainNav, $split);
       ?>
-      <nav class="toolbar toolbar-desktop" aria-label="Hauptnavigation">
+      <nav class="toolbar toolbar-desktop" aria-label="<?= e(t('site.nav_main')) ?>">
         <div class="toolbar-left">
           <?php foreach ($left as $item): ?>
             <?php $active = nav_is_active($item, $path); ?>
             <a href="<?= e($item['href']) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
           <?php endforeach; ?>
         </div>
-        <a href="/" class="logo-link" aria-label="<?= e($siteName) ?> – Startseite" title="Zur Startseite">
+        <a href="/" class="logo-link" aria-label="<?= e($siteName) ?> – <?= e(t('site.home')) ?>" title="<?= e(t('site.home_link')) ?>">
           <img class="logo" src="<?= e($logoUrl) ?>" width="100" height="100" alt="<?= e($logoAlt) ?>" />
         </a>
         <div class="toolbar-right">
@@ -65,7 +65,8 @@ $logoAlt = Theme::logoAlt();
             id="burger-menu-button"
             type="button"
             popovertarget="burger-menu-navigation"
-            aria-label="Menü öffnen"
+            aria-label="<?= e(t('site.menu_open')) ?>"
+            data-close-label="<?= e(t('site.menu_close')) ?>"
             aria-controls="burger-menu-navigation"
             aria-expanded="false"
           >
@@ -73,14 +74,14 @@ $logoAlt = Theme::logoAlt();
             <span></span>
             <span></span>
           </button>
-          <nav id="burger-menu-navigation" popover aria-label="Mobile Navigation">
+          <nav id="burger-menu-navigation" popover aria-label="<?= e(t('site.nav_mobile')) ?>">
             <?php foreach ($mainNav as $item): ?>
               <?php $active = nav_is_active($item, $path); ?>
               <a href="<?= e($item['href']) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
             <?php endforeach; ?>
           </nav>
         </div>
-        <a href="/" class="logo-link mobile-header-logo" aria-label="<?= e($siteName) ?> – Startseite" title="Zur Startseite">
+        <a href="/" class="logo-link mobile-header-logo" aria-label="<?= e($siteName) ?> – <?= e(t('site.home')) ?>" title="<?= e(t('site.home_link')) ?>">
           <img class="logo" src="<?= e($logoUrl) ?>" width="100" height="100" alt="<?= e($logoAlt) ?>" />
         </a>
       </div>
@@ -93,7 +94,7 @@ $logoAlt = Theme::logoAlt();
     <footer class="footer">
       <p class="footer-brand"><?= e($siteName) ?></p>
       <p class="footer-copy">&copy; <?= e($year) ?> <?= e($footerText) ?></p>
-      <nav class="footer-nav" aria-label="Fußzeile">
+      <nav class="footer-nav" aria-label="<?= e(t('site.nav_footer')) ?>">
         <?php foreach ($footerNav as $item): ?>
           <a href="<?= e($item['href']) ?>"><?= e($item['label']) ?></a>
         <?php endforeach; ?>

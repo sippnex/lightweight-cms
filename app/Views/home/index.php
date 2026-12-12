@@ -45,7 +45,7 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
           <?php if ($section['type'] === 'news'): ?>
             <section class="section news-section" aria-labelledby="news-heading-<?= (int) $section['id'] ?>">
               <div class="section-header">
-                <h2 id="news-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: 'Aktuelles') ?></h2>
+                <h2 id="news-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: t('site.news')) ?></h2>
                 <?php if (!empty($settings['subtitle'])): ?>
                   <p><?= e($settings['subtitle']) ?></p>
                 <?php endif; ?>
@@ -54,7 +54,7 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
                 <?php foreach ($newsPosts as $post): ?>
                   <li>
                     <article class="news-card">
-                      <a href="/beitrag/<?= e($post['slug']) ?>" class="news-card-link">
+                      <a href="/post/<?= e($post['slug']) ?>" class="news-card-link">
                         <?php if (!empty($post['image_path'])): ?>
                           <img
                             class="news-card-image"
@@ -65,7 +65,7 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
                           />
                         <?php endif; ?>
                         <div class="news-card-body">
-                          <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date_de($post['published_at'])) ?></time>
+                          <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(format_date($post['published_at'])) ?></time>
                           <h3><?= e($post['title']) ?></h3>
                           <p><?= e($post['teaser']) ?></p>
                         </div>
@@ -76,14 +76,14 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
               </ul>
               <?php if (!empty($settings['more_label'])): ?>
                 <p class="section-more">
-                  <a href="<?= e($settings['more_href'] ?? '/aktuelles') ?>" class="text-link"><?= e($settings['more_label']) ?></a>
+                  <a href="<?= e($settings['more_href'] ?? '/news') ?>" class="text-link"><?= e($settings['more_label']) ?></a>
                 </p>
               <?php endif; ?>
             </section>
           <?php elseif ($section['type'] === 'calendar'): ?>
             <section class="section calendar-section" aria-labelledby="calendar-heading-<?= (int) $section['id'] ?>">
               <div class="section-header">
-                <h2 id="calendar-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: 'Termine') ?></h2>
+                <h2 id="calendar-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: t('site.events')) ?></h2>
                 <?php if (!empty($settings['subtitle'])): ?>
                   <p><?= e($settings['subtitle']) ?></p>
                 <?php endif; ?>
@@ -91,6 +91,7 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
               <div
                 id="home-calendar"
                 data-calendar
+                data-calendar-texts="<?= e(calendar_texts()) ?>"
                 data-calendar-compact
                 data-upcoming-limit="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>"
                 <?php if (!empty($settings['more_href'])): ?>data-more-href="<?= e($settings['more_href']) ?>"<?php endif; ?>
@@ -106,7 +107,7 @@ $rest = array_values(array_filter($sections, static fn ($s) => !in_array($s['typ
       <?php if ($section['type'] === 'discover'): ?>
         <section class="section discover-section" aria-labelledby="discover-heading-<?= (int) $section['id'] ?>">
           <div class="section-header">
-            <h2 id="discover-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: 'Entdecken') ?></h2>
+            <h2 id="discover-heading-<?= (int) $section['id'] ?>"><?= e($section['title'] ?: t('site.discover')) ?></h2>
             <?php if (!empty($settings['subtitle'])): ?>
               <p><?= e($settings['subtitle']) ?></p>
             <?php endif; ?>

@@ -1,6 +1,6 @@
 <div class="content-inner content-inner--prose">
   <header class="content-header">
-    <p class="eyebrow">Seite</p>
+    <p class="eyebrow"><?= e(t('site.page')) ?></p>
     <h1><?= e($page['title']) ?></h1>
   </header>
 
@@ -8,6 +8,7 @@
     <div
       id="page-calendar"
       data-calendar
+      data-calendar-texts="<?= e(calendar_texts()) ?>"
       data-upcoming-limit="20"
     ></div>
   <?php endif; ?>

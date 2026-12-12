@@ -20,7 +20,7 @@ app/
   Controllers/           # public controllers (HomeController, PageController, PostController)
   Controllers/Admin/     # admin controllers (class names prefixed with "Admin")
   Repositories/          # one class per table, all SQL lives here
-  lang/                  # admin UI strings, one file per language (de.php, en.php)
+  lang/                  # UI strings, one file per language (de.php, en.php)
   Views/                 # PHP templates (layouts/, home/, pages/, posts/, admin/…)
 public/
   index.php              # front controller + route table
@@ -73,9 +73,10 @@ The admin layout reads `$title`, `$success` and `$error` (flash messages).
 | Method | Path | Handler | Notes |
 |--------|------|---------|-------|
 | GET | `/`, `/index.php` | `HomeController::index` | renders active `home_sections` |
-| GET | `/aktuelles` | `PostController::index` | all published posts |
-| GET | `/beitrag/{slug}` | `PostController::show` | published post, slug `[a-z0-9-]+` |
-| GET | `/seite/{slug}` | `PageController::show` | published page, slug `[a-z0-9-]+` |
+| GET | `/news` | `PostController::index` | all published posts |
+| GET | `/post/{slug}` | `PostController::show` | published post, slug `[a-z0-9-]+` |
+| GET | `/page/{slug}` | `PageController::show` | published page, slug `[a-z0-9-]+` |
+| GET | `/aktuelles`, `/beitrag/{slug}`, `/seite/{slug}` | 301 → `/news`, `/post/{slug}`, `/page/{slug}` | former German paths |
 | * | anything else | 404 → `pages/not-found` | |
 
 Static files under `public/` (for example `/images/…`, `/uploads/…`, or plain HTML files you drop into `public/`) are served directly by the web server.
@@ -117,18 +118,26 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
   - `flash($key, $msg)`: set a message. `flash($key)` reads it once.
   - `slugify()`
   - `clean_html()`
-  - `t('key', $params)`: translated admin UI string. Returns plain text, so escape it in views.
-  - `admin_locale()`: admin UI language (see below)
-  - `format_date_de()` (public pages), `format_date_admin()` (admin language)
+  - `t('key', $params)`: translated UI string. Returns plain text, so escape it in views.
+  - `current_locale()`: UI language (see below)
+  - `format_date()`: date in the UI language
+  - `calendar_texts()`: translated texts for `calendar.js`
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
 - **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` but live in `Controllers/Admin/{Name}Controller.php`, which is why the explicit autoload map is needed.
 - **Views** receive `$data` keys as local variables (`extract`). They must escape everything except sanitized HTML fields.
 - **Static class state:** `Database`, `Theme` and the `config()` cache are request-scoped singletons.
 
-## Admin UI language
+## UI language
 
-`admin_locale()` picks the language with the highest `q` value in the browser's `Accept-Language` header that is listed in `ADMIN_LOCALES` (region subtags are ignored, so `de-AT` is `de`). Without a match it uses the `locale` config key, then German. `t()` reads the string from `app/lang/{locale}.php` and falls back to German, then to the key itself. There is no language switch and nothing is stored. The public site is not translated.
+`current_locale()` picks the UI language:
+
+| Area | Language |
+|------|----------|
+| Public site | `locale` config key, the same for every visitor, so that UI texts match the content |
+| Admin (`/admin*`) | Language with the highest `q` value in the browser's `Accept-Language` header that is listed in `LOCALES` (region subtags are ignored, so `de-AT` is `de`), else `locale` |
+
+If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `app/lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
 
 ## Security model
 
@@ -153,5 +162,5 @@ All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or
 |------|---------|---------|
 | `main.js` | all public pages | burger menu (`popover` API), keeps `aria-expanded` in sync |
 | `events.js` | home, calendar pages | `window.CMS_EVENTS = [{date: 'YYYY-MM-DD', title, location}]` |
-| `calendar.js` | home, calendar pages | renders into every `[data-calendar]` element. Options: `data-calendar-compact`, `data-upcoming-limit`, `data-more-href` ("Alle Termine" link in compact mode) |
+| `calendar.js` | home, calendar pages | renders into every `[data-calendar]` element. Options: `data-calendar-compact`, `data-upcoming-limit`, `data-more-href` ("View all events" link in compact mode), `data-calendar-texts` (translated texts as JSON). Dates follow `<html lang>`. |
 | `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. Cooperates with the home section type switcher (`#section-type`). |

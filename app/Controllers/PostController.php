@@ -7,8 +7,8 @@ final class PostController
     public function index(): void
     {
         render('posts/index', [
-            'title' => 'Aktuelles – ' . site_name(),
-            'metaDescription' => 'Aktuelle Neuigkeiten.',
+            'title' => t('site.news') . ' – ' . site_name(),
+            'metaDescription' => t('site.news_meta'),
             'posts' => (new PostRepository())->published(),
             'scripts' => ['/js/main.js'],
         ]);
@@ -20,7 +20,7 @@ final class PostController
         if (!$post) {
             http_response_code(404);
             render('pages/not-found', [
-                'title' => 'Beitrag nicht gefunden – ' . site_name(),
+                'title' => t('site.post_not_found') . ' – ' . site_name(),
                 'metaDescription' => '',
                 'scripts' => ['/js/main.js'],
             ]);
