@@ -7,6 +7,21 @@
   // Translated strings come from data attributes on the script tag (layouts/admin.php).
   const text = document.currentScript.dataset;
 
+  // Quill sets its own texts in CSS. admin.css replaces them with these custom properties.
+  const quillTexts = {
+    "--ql-normal": text.normal,
+    "--ql-heading-2": text["heading-2"],
+    "--ql-heading-3": text["heading-3"],
+    "--ql-visit-url": text.visitUrl,
+    "--ql-enter-link": text.enterLink,
+    "--ql-edit": text.edit,
+    "--ql-remove": text.remove,
+    "--ql-save": text.save,
+  };
+  Object.entries(quillTexts).forEach(([name, value]) => {
+    document.documentElement.style.setProperty(name, JSON.stringify(value));
+  });
+
   const csrfInput = document.querySelector('input[name="_csrf"]');
   const csrfToken = csrfInput instanceof HTMLInputElement ? csrfInput.value : "";
 

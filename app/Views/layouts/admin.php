@@ -53,6 +53,14 @@ $path = request_path();
       src="/js/admin-editor.js"
       data-placeholder="<?= e(t('editor.placeholder')) ?>"
       data-upload-failed="<?= e(t('upload.failed')) ?>"
+      data-normal="<?= e(t('editor.normal')) ?>"
+      data-heading-2="<?= e(t('editor.heading_2')) ?>"
+      data-heading-3="<?= e(t('editor.heading_3')) ?>"
+      data-visit-url="<?= e(t('editor.visit_url')) ?>"
+      data-enter-link="<?= e(t('editor.enter_link')) ?>"
+      data-edit="<?= e(t('editor.edit')) ?>"
+      data-remove="<?= e(t('editor.remove')) ?>"
+      data-save="<?= e(t('editor.save')) ?>"
       defer
     ></script>
   </body>

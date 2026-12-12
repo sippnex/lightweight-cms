@@ -40,5 +40,5 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 | F6 | Forms | No contact or form feature. A form needs a backend (mail, or storage in the DB) plus spam protection.
 | F7 | Config | `base_url` exists but is unused. Either implement it (subfolder installs) or remove it. |
 | F8 | Quality | No automated tests or CI. Candidates: unit tests for `clean_html()`, `slugify()`, `nav_is_active()`, `splitSqlStatements()`, plus a GitHub Actions job running `php bin/lint.php`. |
-| F9 | Migrations | Migrations are ad hoc (`bin/migrate-media.php`). Consider a tiny runner that applies `sql/migrate_*.sql` once and records them in a `migrations` table. |
+| F9 | Migrations | Migrations are ad hoc (`bin/migrate-media.php`). Consider a tiny runner that applies `sql/migrate-*.sql` once and records them in a `migrations` table. |
 | F10 | SEO | No sitemap.xml, canonical URLs or Open Graph tags. |

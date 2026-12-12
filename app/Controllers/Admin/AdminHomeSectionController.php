@@ -14,7 +14,7 @@ final class AdminHomeSectionController
     public function index(): void
     {
         Auth::requireLogin();
-        render('admin/home_sections/index', [
+        render('admin/home-sections/index', [
             'title' => t('home.title'),
             'sections' => $this->sections->all(),
             'success' => flash('success'),
@@ -24,7 +24,7 @@ final class AdminHomeSectionController
     public function create(): void
     {
         Auth::requireLogin();
-        render('admin/home_sections/form', [
+        render('admin/home-sections/form', [
             'title' => t('home.create'),
             'section' => null,
             'error' => flash('error'),
@@ -51,7 +51,7 @@ final class AdminHomeSectionController
         if (!$section) {
             redirect('/admin/home');
         }
-        render('admin/home_sections/form', [
+        render('admin/home-sections/form', [
             'title' => t('home.edit'),
             'section' => $section,
             'error' => flash('error'),

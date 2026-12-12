@@ -10,9 +10,9 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/helpers.php';
 require dirname(__DIR__) . '/app/Database.php';
 
-$sql = file_get_contents(dirname(__DIR__) . '/sql/migrate_media.sql');
+$sql = file_get_contents(dirname(__DIR__) . '/sql/migrate-media.sql');
 if ($sql === false) {
-    fwrite(STDERR, "Could not read sql/migrate_media.sql\n");
+    fwrite(STDERR, "Could not read sql/migrate-media.sql\n");
     exit(1);
 }
 

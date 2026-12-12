@@ -114,7 +114,7 @@ Deleting a media row also deletes the file. Content that still references the UR
 No migration framework exists. Follow the convention set by the media library:
 
 1. Update `sql/schema.sql`, so that fresh installs get the new structure.
-2. Add an idempotent `sql/migrate_<topic>.sql` for existing databases, using `CREATE TABLE IF NOT EXISTS`. For columns, check `information_schema` first, or document the migration as "run once".
+2. Add an idempotent `sql/migrate-<topic>.sql` for existing databases, using `CREATE TABLE IF NOT EXISTS`. For columns, check `information_schema` first, or document the migration as "run once".
 3. Optionally add `bin/migrate-<topic>.php`, modeled on `bin/migrate-media.php`, which uses the app's config to run it.
 4. If the change affects seed data, update `sql/seed.sql`. If you add a table, add it to the truncate list in `bin/install.php`.
 5. Update this document.
@@ -125,6 +125,6 @@ Note: `bin/migrate-media.php` passes the whole file to a single `PDO::exec()`, w
 
 | File | Purpose |
 |------|---------|
-| `sql/migrate_media.sql` | Adds the `media` table (run with `php bin/migrate-media.php`) |
-| `sql/migrate_english_routes.sql` | Updates stored links to the English routes (`/news`, `/post/…`, `/page/…`). Run it with the `mysql` client. Safe to run more than once. |
-| `sql/migrate_remove_departments_template.sql` | Converts pages that use the removed `departments` template to `default` and shrinks the ENUM. Run it with the `mysql` client, e.g. `mysql -u root -p lightweight_cms < sql/migrate_remove_departments_template.sql` |
+| `sql/migrate-media.sql` | Adds the `media` table (run with `php bin/migrate-media.php`) |
+| `sql/migrate-english-routes.sql` | Updates stored links to the English routes (`/news`, `/post/…`, `/page/…`). Run it with the `mysql` client. Safe to run more than once. |
+| `sql/migrate-remove-departments-template.sql` | Converts pages that use the removed `departments` template to `default` and shrinks the ENUM. Run it with the `mysql` client, e.g. `mysql -u root -p lightweight_cms < sql/migrate-remove-departments-template.sql` |

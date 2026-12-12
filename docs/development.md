@@ -58,9 +58,10 @@ The project has no automated tests yet. Before you call a change done:
 - One repository per table, and SQL only in repositories. Named placeholders must match the keys of the data array exactly.
 - Controllers: guard with `Auth::requireLogin()`, then `verify_csrf()` on POST. Validate in `validated()`, which returns `?array` and flashes an error on failure. Finish with Post/Redirect/Get.
 - Views: plain PHP with the alternative syntax (`if: … endif;`). Escape with `e()`, cast IDs with `(int)`.
+- File names: a class file is named like its class, and folders in `app/` are PascalCase. Everything else is lowercase with hyphens (views, SQL, scripts, CSS, JS, images, docs), except database tables and columns, which use underscores.
 - JS: vanilla ES2020+ in an IIFE, loaded with `defer`, no dependencies. Hook into the DOM through `data-*` attributes.
 - CSS: public styles go in the theme, admin styles in `public/css/admin.css`. 2-space indent.
-- UI strings (admin and public) go through `t()` and `app/lang/*.php`. Code, comments and docs are English.
+- UI strings (admin and public) go through `t()` and `app/Lang/*.php`. Code, comments and docs are English.
 
 ## Recipes
 
@@ -78,12 +79,12 @@ The project has no automated tests yet. Before you call a change done:
 
 Model it on `nav` (the simplest one):
 
-1. **Schema:** add the table to `sql/schema.sql`, add `sql/migrate_<entity>.sql`, and add the table to the truncate list in `bin/install.php`.
+1. **Schema:** add the table to `sql/schema.sql`, add `sql/migrate-<entity>.sql`, and add the table to the truncate list in `bin/install.php`.
 2. **Repository:** create `app/Repositories/<Entity>Repository.php` with `all`, `find`, `create`, `update` and `delete`.
-3. **Controller:** create `app/Controllers/Admin/<Entity>Controller.php` with class `Admin<Entity>Controller`, implementing `index`, `create`, `store`, `edit`, `update`, `destroy` and `validated`.
+3. **Controller:** create `app/Controllers/Admin/Admin<Entity>Controller.php` with class `Admin<Entity>Controller`, implementing `index`, `create`, `store`, `edit`, `update`, `destroy` and `validated`.
 4. **Autoload:** add both classes to the map in `app/bootstrap.php`.
 5. **Routes:** copy the six `nav` arms in `public/index.php` and instantiate the controller at the top of the admin block.
-6. **Views:** create `app/Views/admin/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete. Add the UI strings to every file in `app/lang/`.
+6. **Views:** create `app/Views/admin/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete. Add the UI strings to every file in `app/Lang/`.
 7. **Navigation:** add a sidebar link in `app/Views/layouts/admin.php`, and optionally a counter in the dashboard.
 8. **Docs:** update `docs/database.md` and `docs/architecture.md`.
 
@@ -91,7 +92,7 @@ Model it on `nav` (the simplest one):
 
 1. Extend the `home_sections.type` ENUM in `schema.sql`, plus a migration (`ALTER TABLE home_sections MODIFY type ENUM(...) NOT NULL;`).
 2. In `AdminHomeSectionController::validated()`, add the type to `$allowed` and add a `match` arm that builds its settings array.
-3. In `app/Views/admin/home_sections/form.php`, add the type to the option list, add its label as `home.type_<type>` to every file in `app/lang/`, and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
+3. In `app/Views/admin/home-sections/form.php`, add the type to the option list, add its label as `home.type_<type>` to every file in `app/Lang/`, and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
 4. In `app/Views/home/index.php`, decide which group it renders in (hero / split / rest) and add the markup. Escape everything, and give it a heading with `aria-labelledby`.
 5. Add theme CSS, and update `docs/database.md` (settings JSON).
 
@@ -103,7 +104,7 @@ Model it on `nav` (the simplest one):
 
 ### Add a UI language
 
-1. Copy `app/lang/en.php` to `app/lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
+1. Copy `app/Lang/en.php` to `app/Lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
 2. Add the code to `LOCALES` in `app/helpers.php`.
 
 ### Allow a new HTML tag or attribute in rich text

@@ -18,13 +18,13 @@ spl_autoload_register(static function (string $class): void {
         'HomeController' => __DIR__ . '/Controllers/HomeController.php',
         'PageController' => __DIR__ . '/Controllers/PageController.php',
         'PostController' => __DIR__ . '/Controllers/PostController.php',
-        'AdminAuthController' => __DIR__ . '/Controllers/Admin/AuthController.php',
-        'AdminDashboardController' => __DIR__ . '/Controllers/Admin/DashboardController.php',
-        'AdminPageController' => __DIR__ . '/Controllers/Admin/PageController.php',
-        'AdminPostController' => __DIR__ . '/Controllers/Admin/PostController.php',
-        'AdminNavController' => __DIR__ . '/Controllers/Admin/NavController.php',
-        'AdminHomeSectionController' => __DIR__ . '/Controllers/Admin/HomeSectionController.php',
-        'AdminMediaController' => __DIR__ . '/Controllers/Admin/MediaController.php',
+        'AdminAuthController' => __DIR__ . '/Controllers/Admin/AdminAuthController.php',
+        'AdminDashboardController' => __DIR__ . '/Controllers/Admin/AdminDashboardController.php',
+        'AdminPageController' => __DIR__ . '/Controllers/Admin/AdminPageController.php',
+        'AdminPostController' => __DIR__ . '/Controllers/Admin/AdminPostController.php',
+        'AdminNavController' => __DIR__ . '/Controllers/Admin/AdminNavController.php',
+        'AdminHomeSectionController' => __DIR__ . '/Controllers/Admin/AdminHomeSectionController.php',
+        'AdminMediaController' => __DIR__ . '/Controllers/Admin/AdminMediaController.php',
     ];
     if (isset($map[$class])) {
         require_once $map[$class];

@@ -24,7 +24,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Data access: one repository class per table in `app/Repositories/`, using PDO prepared statements through `Database::pdo()`.
 - Views: plain PHP templates in `app/Views/`, rendered with `render($view, $data, $layout)` from `app/helpers.php`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
-- UI strings (admin and public): `app/lang/de.php` and `app/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `app/helpers.php`).
+- UI strings (admin and public): `app/Lang/de.php` and `app/Lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `app/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
 - Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu), `calendar.js` + `events.js` (calendar).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
@@ -81,7 +81,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 
 - Semantic HTML, a skip link, landmarks (`header`/`nav`/`main`/`footer` with `aria-label` on each `nav`) and visible focus styles.
 - Meet WCAG 2.1 AA basics: contrast, labels on every form control, `alt` on images (`alt=""` for decorative ones), `aria-current="page"` for the active nav item.
-- **UI text is translated**, in the admin and on the public site (German and English). Never hard-code it: add a key to **every** file in `app/lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
+- **UI text is translated**, in the admin and on the public site (German and English). Never hard-code it: add a key to **every** file in `app/Lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
 - **One language per public site:** it never follows the browser, because content from the database exists in one language only.
 - **Routes, slugs and paths are English.**
 - **Demo content is English:** `sql/seed.sql`, `public/js/events.js` and the default texts in `config/config.example.php` and `bin/install.php`.
@@ -92,11 +92,11 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 | Task | Files |
 |------|-------|
 | New public or admin route | `public/index.php` (route), controller, view. New class? Add it to the map in `app/bootstrap.php` |
-| New content type (table) | `sql/schema.sql`, a migration file `sql/migrate_*.sql`, repository, admin controller, admin views, admin sidebar in `app/Views/layouts/admin.php`, truncate list in `bin/install.php`, `docs/database.md` |
+| New content type (table) | `sql/schema.sql`, a migration file `sql/migrate-*.sql`, repository, admin controller, admin views, admin sidebar in `app/Views/layouts/admin.php`, truncate list in `bin/install.php`, `docs/database.md` |
 | New column | `sql/schema.sql`, migration file, the repository's INSERT/UPDATE, the controller's `validated()`, the form view |
-| New home section type | `home_sections.type` ENUM, migration, `AdminHomeSectionController::validated()` and its `$allowed` list, `app/Views/admin/home_sections/form.php`, `app/Views/home/index.php`, `docs/database.md` |
+| New home section type | `home_sections.type` ENUM, migration, `AdminHomeSectionController::validated()` and its `$allowed` list, `app/Views/admin/home-sections/form.php`, `app/Views/home/index.php`, `docs/database.md` |
 | New page template | `pages.template` ENUM, migration, `AdminPageController` allowlist, `app/Views/admin/pages/form.php`, `app/Views/pages/show.php` (and scripts in `PageController`) |
-| UI text or a new UI language | `app/lang/*.php` (new language: also `LOCALES` in `app/helpers.php`) |
+| UI text or a new UI language | `app/Lang/*.php` (new language: also `LOCALES` in `app/helpers.php`) |
 | Styling the public site | `themes/{active}/css/*.css` |
 | Change a theme's markup only | `themes/{slug}/views/<same path as app/Views>.php` |
 | Calendar events | `public/js/events.js` (`window.CMS_EVENTS`) |
@@ -106,7 +106,7 @@ Step-by-step versions of these recipes: `docs/development.md`.
 ## Gotchas
 
 - **Autoload map:** a new class that is missing from the `spl_autoload_register` map in `app/bootstrap.php` fails with "Class not found".
-- **Two schema sources:** `sql/schema.sql` is for fresh installs. Existing databases need an idempotent `sql/migrate_*.sql` file (see `sql/migrate_media.sql` and `bin/migrate-media.php`). Keep them consistent.
+- **Two schema sources:** `sql/schema.sql` is for fresh installs. Existing databases need an idempotent `sql/migrate-*.sql` file (see `sql/migrate-media.sql` and `bin/migrate-media.php`). Keep them consistent.
 - **Docker DB init** (`schema.sql`, `seed.sql`, `docker/mysql/03-dev-admin.sql`) runs only on the first start of an empty `db_data` volume. Reset with `docker compose down -v`.
 - **Route order matters** in the `match (true)` blocks: the first matching arm wins.
 - **`redirect()` and the JSON helper call `exit`.** Code after them never runs.
