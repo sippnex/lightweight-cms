@@ -10,14 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Configuration via `CMS_*` environment variables, layered over `config/config.example.php` and an optional `config/config.php`.
 - Docker: development admin (`admin@example.local` / `admin`) on a fresh database, an Adminer database UI on port 8081, configurable host ports via `.env`, and PHP development settings (`docker/php/cms.ini`).
 - README quick start for Docker, with everyday commands.
-- Admin UI in German and English, chosen from the browser language. Translations live in `app/Lang/`.
+- Admin UI in German and English, chosen from the browser language. Translations live in `core/lang/`.
 - The public site, including dates and the calendar, is available in German and English. The `locale` config key sets the language for all visitors.
 
 ### Changed
 - **Breaking:** public routes are now English: `/news`, `/post/{slug}` and `/page/{slug}`. The old paths redirect permanently. Run `sql/migrate-english-routes.sql` on existing installs to update stored links.
 - The default `locale` is now `en`. Set it to `de` for a German site.
 - The German admin uses consistent German labels and the formal "Sie". The Quill menu and link popup are translated too.
-- Consistent file names: `app/Lang/`, `app/Views/admin/home-sections/`, `sql/migrate-*.sql` and `app/Controllers/Admin/Admin*Controller.php`.
+- Simpler folder structure: `app/` is split into `site/` (public area), `admin/` (admin area) and `core/` (shared code). URLs, the database and theme overrides of public views are unchanged. Custom code that uses `app/…` paths needs the new ones, and theme overrides of the admin layouts move from `views/layouts/` to `views/admin/layouts/`.
+- New classes no longer need to be registered in `bootstrap.php`. They are found by their file name.
+- Consistent file names, for example `sql/migrate-*.sql` and `admin/views/home-sections/`.
 - Admin lists show readable labels for status, navigation location and section type instead of the raw database values.
 - Demo content for fresh installs is now in English, including page slugs (for example `/page/about-us`), sample events and the default footer text.
 - Neutral default logo, showing page blocks instead of letters. The bundled images have English descriptions.
@@ -27,9 +29,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
 - Uploads up to the configured 5 MB now work in Docker. PHP's 2 MB default used to reject them.
 - The web container now waits until the database has finished importing the demo content.
+- Paths that only start with "admin", such as `/administration`, now show the normal 404 page.
 - The mobile menu of the default theme is now closed until the menu button is pressed.
 
 ### Security
+- One central login check now protects every admin route, instead of a separate check in each controller method.
 - Docker ports now listen on `127.0.0.1` only.
 
 ## [0.1.0] - 2026-12-11

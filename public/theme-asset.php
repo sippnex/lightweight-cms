@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Serves theme assets for Apache when /themes/... is rewritten here.
  */
-require_once dirname(__DIR__) . '/app/Theme.php';
+require_once dirname(__DIR__) . '/core/Theme.php';
 require_once __DIR__ . '/theme-mime.php';
 
 $path = $_GET['path'] ?? '';

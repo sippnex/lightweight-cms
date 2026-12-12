@@ -18,7 +18,7 @@ The slug is lowercased and reduced to `[a-z0-9-]`. If the folder does not exist,
 themes/my-theme/
   theme.json        # required in practice (defaults apply if missing or invalid)
   css/styles.css    # public stylesheet(s)
-  views/            # optional, overrides app/Views/... with the same relative path
+  views/            # optional, overrides site/views/... with the same relative path
   js/ images/ fonts/  # optional, publicly served
 ```
 
@@ -51,20 +51,20 @@ Images referenced by seed content (`/images/…`) and uploads (`/uploads/…`) l
 
 ## View overrides
 
-`Theme::viewPath($name)` first looks for `themes/{slug}/views/{name}.php`, then for `app/Views/{name}.php`. To change markup for one theme only, copy the core view to the same relative path and edit it:
+`Theme::viewPath($name)` first looks for `themes/{slug}/views/{name}.php`, then for `site/views/{name}.php`. To change markup for one theme only, copy the core view to the same relative path and edit it:
 
 ```
-app/Views/home/index.php       →  themes/my-theme/views/home/index.php
-app/Views/layouts/public.php   →  themes/my-theme/views/layouts/public.php
+site/views/home/index.php       →  themes/my-theme/views/home/index.php
+site/views/layouts/public.php   →  themes/my-theme/views/layouts/public.php
 ```
 
-Overrides apply to admin views too, but don't use that: keep the admin consistent across themes.
+Overrides apply to admin views too (`admin/views/…` → `themes/my-theme/views/admin/…`), but don't use that: keep the admin consistent across themes.
 
 When you override a view, keep the escaping (`e()`), landmarks, skip link and `aria-*` attributes intact. Use `t()` for UI texts and `format_date()` for dates. The override no longer receives core updates, so override as little as possible.
 
 ## CSS hooks used by core views
 
-Your stylesheet should style at least these classes, which come from `app/Views/`. The `default` theme is the reference implementation for all of them.
+Your stylesheet should style at least these classes, which come from `site/views/`. The `default` theme is the reference implementation for all of them.
 
 - **Layout:** `.skip-link`, `.site-header`, `.toolbar`, `.toolbar-desktop`, `.toolbar-left`, `.toolbar-right`, `.toolbar-mobile`, `.logo-link`, `.logo`, `#burger-menu`, `#burger-menu-button`, `#burger-menu-navigation`, `.footer`, `.footer-brand`, `.footer-copy`, `.footer-nav`, `.is-active`
 - **Content:** `.content`, `.content--home`, `.content-inner`, `.content-inner--prose`, `.content-header`, `.eyebrow`, `.prose`, `.text-link`, `.btn`, `.btn-primary`, `.btn-secondary`

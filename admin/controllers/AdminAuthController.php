@@ -12,7 +12,7 @@ final class AdminAuthController
         render('admin/auth/login', [
             'title' => t('login.title'),
             'error' => flash('error'),
-        ], 'layouts/admin-guest');
+        ], 'admin/layouts/admin-guest');
     }
 
     public function login(): void

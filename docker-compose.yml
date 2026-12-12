@@ -10,7 +10,7 @@ services:
       - ./:/var/www/html
       - ./docker/php/cms.ini:/usr/local/etc/php/conf.d/zz-cms.ini:ro
     environment:
-      # Read by config() in app/helpers.php; no config/config.php needed.
+      # Read by config() in core/helpers.php; no config/config.php needed.
       CMS_DB_HOST: db
       CMS_DB_PORT: "3306"
       CMS_DB_NAME: lightweight_cms

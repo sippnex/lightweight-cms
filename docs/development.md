@@ -46,7 +46,7 @@ The project has no automated tests yet. Before you call a change done:
    - [ ] `/news`, one `/post/{slug}`, one `/page/{slug}`, `/page/events` (calendar)
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
-   - [ ] admin: log in, then create, edit and delete the entity you changed, check the flash messages, then log out
+   - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out
    - [ ] UI text: check the admin with the browser language set to German and to English, and the public site with `locale` set to `de` and to `en`
    - [ ] Quill editor loads, saves formatting and uploads an image
    - [ ] views and CSS still work with the `default` theme (and any custom theme you use)
@@ -56,12 +56,12 @@ The project has no automated tests yet. Before you call a change done:
 
 - PHP: `declare(strict_types=1);`, `final class`, typed parameters and return types, 4-space indent, single quotes unless you interpolate.
 - One repository per table, and SQL only in repositories. Named placeholders must match the keys of the data array exactly.
-- Controllers: guard with `Auth::requireLogin()`, then `verify_csrf()` on POST. Validate in `validated()`, which returns `?array` and flashes an error on failure. Finish with Post/Redirect/Get.
+- Controllers: call `verify_csrf()` first on every admin POST. The login check for all admin routes is in `public/index.php`. Validate in `validated()`, which returns `?array` and flashes an error on failure. Finish with Post/Redirect/Get.
 - Views: plain PHP with the alternative syntax (`if: … endif;`). Escape with `e()`, cast IDs with `(int)`.
-- File names: a class file is named like its class, and folders in `app/` are PascalCase. Everything else is lowercase with hyphens (views, SQL, scripts, CSS, JS, images, docs), except database tables and columns, which use underscores.
+- File names: a class file is named exactly like its class (the autoloader relies on it). Everything else is lowercase with hyphens (folders, views, SQL, scripts, CSS, JS, images, docs), except database tables and columns, which use underscores.
 - JS: vanilla ES2020+ in an IIFE, loaded with `defer`, no dependencies. Hook into the DOM through `data-*` attributes.
 - CSS: public styles go in the theme, admin styles in `public/css/admin.css`. 2-space indent.
-- UI strings (admin and public) go through `t()` and `app/Lang/*.php`. Code, comments and docs are English.
+- UI strings (admin and public) go through `t()` and `core/lang/*.php`. Code, comments and docs are English.
 
 ## Recipes
 
@@ -70,9 +70,9 @@ The project has no automated tests yet. Before you call a change done:
 1. Add an arm to the public `match` in `public/index.php`, for example:
    `preg_match('#^/gallery/([a-z0-9\-]+)$#', $path, $m) === 1 => (new GalleryController())->show($m[1]),`
    Place it before `default`.
-2. Create `app/Controllers/GalleryController.php` (`final class`) and add it to the autoload map in `app/bootstrap.php`.
+2. Create `site/controllers/GalleryController.php` (`final class`, named like the file).
 3. Call `render('gallery/show', ['title' => … . ' – ' . site_name(), 'metaDescription' => …, 'scripts' => ['/js/main.js']])`.
-4. Create `app/Views/gallery/show.php` and add styles to the theme(s).
+4. Create `site/views/gallery/show.php` and add styles to the theme(s).
 5. Add the route to the table in `docs/architecture.md`.
 
 ### Add an admin CRUD entity
@@ -80,36 +80,35 @@ The project has no automated tests yet. Before you call a change done:
 Model it on `nav` (the simplest one):
 
 1. **Schema:** add the table to `sql/schema.sql`, add `sql/migrate-<entity>.sql`, and add the table to the truncate list in `bin/install.php`.
-2. **Repository:** create `app/Repositories/<Entity>Repository.php` with `all`, `find`, `create`, `update` and `delete`.
-3. **Controller:** create `app/Controllers/Admin/Admin<Entity>Controller.php` with class `Admin<Entity>Controller`, implementing `index`, `create`, `store`, `edit`, `update`, `destroy` and `validated`.
-4. **Autoload:** add both classes to the map in `app/bootstrap.php`.
-5. **Routes:** copy the six `nav` arms in `public/index.php` and instantiate the controller at the top of the admin block.
-6. **Views:** create `app/Views/admin/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete. Add the UI strings to every file in `app/Lang/`.
-7. **Navigation:** add a sidebar link in `app/Views/layouts/admin.php`, and optionally a counter in the dashboard.
-8. **Docs:** update `docs/database.md` and `docs/architecture.md`.
+2. **Repository:** create `core/repositories/<Entity>Repository.php` with `all`, `find`, `create`, `update` and `delete`.
+3. **Controller:** create `admin/controllers/Admin<Entity>Controller.php` with class `Admin<Entity>Controller`, implementing `index`, `create`, `store`, `edit`, `update`, `destroy` and `validated`.
+4. **Routes:** copy the six `nav` arms in `public/index.php` and instantiate the controller at the top of the admin block. Routes in this block require a login automatically.
+5. **Views:** create `admin/views/<entity>/index.php` and `form.php`. Include `<?= csrf_field() ?>` in every form, and use a POST form with a confirm prompt for delete. Add the UI strings to every file in `core/lang/`.
+6. **Navigation:** add a sidebar link in `admin/views/layouts/admin.php`, and optionally a counter in the dashboard.
+7. **Docs:** update `docs/database.md` and `docs/architecture.md`.
 
 ### Add a home section type
 
 1. Extend the `home_sections.type` ENUM in `schema.sql`, plus a migration (`ALTER TABLE home_sections MODIFY type ENUM(...) NOT NULL;`).
 2. In `AdminHomeSectionController::validated()`, add the type to `$allowed` and add a `match` arm that builds its settings array.
-3. In `app/Views/admin/home-sections/form.php`, add the type to the option list, add its label as `home.type_<type>` to every file in `app/Lang/`, and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
-4. In `app/Views/home/index.php`, decide which group it renders in (hero / split / rest) and add the markup. Escape everything, and give it a heading with `aria-labelledby`.
+3. In `admin/views/home-sections/form.php`, add the type to the option list, add its label as `home.type_<type>` to every file in `core/lang/`, and add a `<fieldset data-type-fields="<type>">` with its inputs. Input names may repeat across fieldsets, because inactive fieldsets are disabled.
+4. In `site/views/home/index.php`, decide which group it renders in (hero / split / rest) and add the markup. Escape everything, and give it a heading with `aria-labelledby`.
 5. Add theme CSS, and update `docs/database.md` (settings JSON).
 
 ### Add a page template
 
 1. Extend the `pages.template` ENUM, plus a migration.
-2. Add it to the allowlist in `AdminPageController::validated()` and the `<select>` in `app/Views/admin/pages/form.php`.
-3. Branch on `$page['template']` in `app/Views/pages/show.php`, and add the scripts it needs in `PageController::show`.
+2. Add it to the allowlist in `AdminPageController::validated()` and the `<select>` in `admin/views/pages/form.php`.
+3. Branch on `$page['template']` in `site/views/pages/show.php`, and add the scripts it needs in `PageController::show`.
 
 ### Add a UI language
 
-1. Copy `app/Lang/en.php` to `app/Lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
-2. Add the code to `LOCALES` in `app/helpers.php`.
+1. Copy `core/lang/en.php` to `core/lang/<code>.php` (for example `fr.php`) and translate the values. Keep the keys and the `:placeholders`.
+2. Add the code to `LOCALES` in `core/helpers.php`.
 
 ### Allow a new HTML tag or attribute in rich text
 
-Edit `clean_html()` in `app/helpers.php`. Tags go in the `$allowed` string. Attributes are stripped except for `a[href]` and `img[src|alt]`, so add handling for a new attribute explicitly. Never allow `style`, `on*`, `<script>`, `<iframe>` or `javascript:` URLs. If the Quill toolbar needs a matching button, add it in `public/js/admin-editor.js`.
+Edit `clean_html()` in `core/helpers.php`. Tags go in the `$allowed` string. Attributes are stripped except for `a[href]` and `img[src|alt]`, so add handling for a new attribute explicitly. Never allow `style`, `on*`, `<script>`, `<iframe>` or `javascript:` URLs. If the Quill toolbar needs a matching button, add it in `public/js/admin-editor.js`.
 
 ### Add a calendar event
 

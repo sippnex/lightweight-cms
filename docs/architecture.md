@@ -9,19 +9,24 @@
 
 ## Directory map
 
+Only `public/` is reachable by browsers. All other folders are outside the document root.
+
 ```
-app/
-  bootstrap.php          # requires core files, autoload map, session, error display
+site/                    # public area, no login
+  controllers/           # HomeController, PageController, PostController
+  views/                 # PHP templates (layouts/, home/, pages/, posts/)
+admin/                   # admin area, login required
+  controllers/           # file and class names prefixed with "Admin"
+  views/                 # PHP templates (layouts/, auth/, dashboard/, pages/, posts/, …)
+core/                    # shared by both areas
+  bootstrap.php          # requires helpers, autoloader, session, error display
   helpers.php            # e(), config(), render(), view(), csrf_*, flash(), clean_html(), slugify(), …
   Database.php           # lazy PDO singleton (exceptions, assoc fetch, native prepares)
   Auth.php               # session login against the users table
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
   MediaUploader.php      # validates and stores uploaded images
-  Controllers/           # public controllers (HomeController, PageController, PostController)
-  Controllers/Admin/     # admin controllers (file and class names prefixed with "Admin")
-  Repositories/          # one class per table, all SQL lives here
-  Lang/                  # UI strings, one file per language (de.php, en.php)
-  Views/                 # PHP templates (layouts/, home/, pages/, posts/, admin/…)
+  repositories/          # one class per table, all SQL lives here
+  lang/                  # UI strings, one file per language (de.php, en.php)
 public/
   index.php              # front controller + route table
   router.php             # PHP built-in server router (static files, theme assets, else index.php)
@@ -44,15 +49,15 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
 1. **Web server.**
    - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme assets (`/themes/{slug}/{css|js|images|fonts}/…`) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
    - Apache uses `public/.htaccess`, which rewrites `/themes/*` to `theme-asset.php` and every non-existent path to `index.php`.
-2. **Bootstrap.** `public/index.php` requires `app/bootstrap.php`. That loads the helpers and core classes, registers the class map autoloader, starts the session and sets error display from `config('debug')`. On first use, `config()` builds the configuration with `load_config()`: the defaults in `config/config.example.php`, then the optional `config/config.php`, then any `CMS_*` environment variables.
-3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. All `/admin*` paths go to the admin block, which ends with `exit`. The first matching arm wins.
+2. **Bootstrap.** `public/index.php` requires `core/bootstrap.php`. That loads the helpers, registers the autoloader (it finds a class by its file name in `core/`, `core/repositories/`, `site/controllers/` and `admin/controllers/`), starts the session and sets error display from `config('debug')`. On first use, `config()` builds the configuration with `load_config()`: the defaults in `config/config.example.php`, then the optional `config/config.php`, then any `CMS_*` environment variables.
+3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. `/admin` and everything below it goes to the admin block, which first calls `Auth::requireLogin()` for every path except `/admin/login`, and ends with `exit`. The first matching arm wins.
 4. **Controller.**
-   - Admin controllers call `Auth::requireLogin()`, and on POST also `verify_csrf()`.
+   - Admin controllers call `verify_csrf()` on POST. The login was already checked in step 3.
    - They read `$_GET`/`$_POST`, validate input in a private `validated()` method and call repositories.
    - On success they set a `flash()` message and `redirect()` (Post/Redirect/Get). On a validation error they flash an error and redirect back to the form.
-5. **Rendering.** `render($view, $data, $layout)` resolves the view through `Theme::viewPath()` (theme override first, then `app/Views/`), captures its output into `$content`, then renders the layout with the same data plus `$content`.
+5. **Rendering.** `render($view, $data, $layout)` resolves the view through `Theme::viewPath()` (theme override first, then `admin/views/` for names starting with `admin/`, else `site/views/`), captures its output into `$content`, then renders the layout with the same data plus `$content`.
    - Public pages use `layouts/public`, which loads the nav items itself through `NavRepository`.
-   - Admin pages use `layouts/admin`, and the login page uses `layouts/admin-guest`.
+   - Admin pages use `admin/layouts/admin`, and the login page uses `admin/layouts/admin-guest`.
 
 ### Variables the public layout understands
 
@@ -108,7 +113,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 
 ## Layers and conventions
 
-- **Helpers** (`app/helpers.php`) are global functions. The most used:
+- **Helpers** (`core/helpers.php`) are global functions. The most used:
   - `e()`: escape for HTML
   - `config('a.b', $default)`: dot-path config read
   - `render()` / `view()`
@@ -124,7 +129,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
   - `calendar_texts()`: translated texts for `calendar.js`
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
-- **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` and live in `Controllers/Admin/Admin{Name}Controller.php`.
+- **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` and live in `admin/controllers/Admin{Name}Controller.php`.
 - **Views** receive `$data` keys as local variables (`extract`). They must escape everything except sanitized HTML fields.
 - **Static class state:** `Database`, `Theme` and the `config()` cache are request-scoped singletons.
 
@@ -135,9 +140,9 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | Area | Language |
 |------|----------|
 | Public site | `locale` config key, the same for every visitor, so that UI texts match the content |
-| Admin (`/admin*`) | Language with the highest `q` value in the browser's `Accept-Language` header that is listed in `LOCALES` (region subtags are ignored, so `de-AT` is `de`), else `locale` |
+| Admin (`/admin` and below) | Language with the highest `q` value in the browser's `Accept-Language` header that is listed in `LOCALES` (region subtags are ignored, so `de-AT` is `de`), else `locale` |
 
-If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `app/Lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
+If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `core/lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
 
 ## Security model
 
@@ -147,6 +152,7 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | XSS (plain fields) | `e()` on output (`htmlspecialchars`, `ENT_QUOTES`) |
 | XSS (rich text) | `clean_html()` on input: tag allowlist, `on*` attributes stripped, `<a href>` limited to http(s)/mailto/relative/anchor, `<img src>` limited to `/uploads/`, `/images/` or http(s), and `alt` kept. All other attributes are dropped. |
 | CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 419 on mismatch. |
+| Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
 | Authentication | `password_hash`/`password_verify`, `session_regenerate_id(true)` on login. A single user role: every user is an admin. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB |
 | Theme assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |

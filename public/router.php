@@ -11,7 +11,7 @@ if ($path !== '/' && is_file($file)) {
     return false;
 }
 
-require_once dirname(__DIR__) . '/app/Theme.php';
+require_once dirname(__DIR__) . '/core/Theme.php';
 
 $themeAsset = Theme::resolvePublicAsset($path);
 if ($themeAsset !== null) {

@@ -67,7 +67,7 @@ Ordered blocks of the homepage.
 | `sort_order` | INT | ascending |
 | `is_active` | TINYINT(1) | |
 
-**Layout rule (`app/Views/home/index.php`):** sort order applies *within* groups only.
+**Layout rule (`site/views/home/index.php`):** sort order applies *within* groups only.
 1. All `hero` sections render first.
 2. Then `news` and `calendar` render side by side in `.home-split`.
 3. Then `discover` and `html` follow.

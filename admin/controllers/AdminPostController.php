@@ -13,27 +13,24 @@ final class AdminPostController
 
     public function index(): void
     {
-        Auth::requireLogin();
         render('admin/posts/index', [
             'title' => t('posts.title'),
             'posts' => $this->posts->all(),
             'success' => flash('success'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function create(): void
     {
-        Auth::requireLogin();
         render('admin/posts/form', [
             'title' => t('posts.create'),
             'post' => null,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function store(): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $data = $this->validated();
         if ($data === null) {
@@ -46,7 +43,6 @@ final class AdminPostController
 
     public function edit(int $id): void
     {
-        Auth::requireLogin();
         $post = $this->posts->find($id);
         if (!$post) {
             redirect('/admin/posts');
@@ -55,12 +51,11 @@ final class AdminPostController
             'title' => t('posts.edit'),
             'post' => $post,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function update(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         if (!$this->posts->find($id)) {
             redirect('/admin/posts');
@@ -76,7 +71,6 @@ final class AdminPostController
 
     public function destroy(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $this->posts->delete($id);
         flash('success', t('posts.deleted'));

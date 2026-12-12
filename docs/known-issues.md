@@ -8,11 +8,11 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
-| B2 | Medium | `/favicon.ico` is referenced but does not exist (404 on every page). | `app/Views/layouts/public.php` | Add `public/favicon.ico`, or make the favicon a `theme.json` key. |
+| B2 | Medium | `/favicon.ico` is referenced but does not exist (404 on every page). | `site/views/layouts/public.php` | Add `public/favicon.ico`, or make the favicon a `theme.json` key. |
 | B3 | Medium | With several `news` sections, all of them show the same posts, limited by the *last* section's `limit`. | `HomeController::index`, `home/index.php` | Load posts per section, or document that only one news section is supported. |
-| B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `app/Views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |
-| B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `app/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
-| B6 | Low | `str_starts_with($path, '/admin')` also captures paths like `/administration` and returns the admin 404. | `public/index.php` | Match `/admin` exactly, or `/admin/` as a prefix. |
+| B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `site/views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |
+| B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `core/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
+| B7 | Low | A request with an invalid CSRF token is blocked, but Apache answers with status 500 instead of 419, because it does not know that code. | `verify_csrf()` in `core/helpers.php` | Use the standard status 403. |
 
 ## Security hardening
 
@@ -20,8 +20,8 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
-| S1 | Medium | `clean_html()` is regex-based. It only strips **quoted** `on*` attributes, so `<p onclick=alert(1)>` (unquoted) on an allowed tag survives. `<a>` and `<img>` are rebuilt safely, but other allowed tags keep their attributes. | `app/helpers.php` | Rebuild every allowed tag without attributes (as `<a>` and `<img>` already are), or switch to a `DOMDocument` allowlist sanitizer. |
-| S2 | Medium | The session cookie has no explicit `HttpOnly`, `SameSite` or `Secure` flags (PHP's default for `httponly` is off). | `app/bootstrap.php` | Call `session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])])` before `session_start()`. |
+| S1 | Medium | `clean_html()` is regex-based. It only strips **quoted** `on*` attributes, so `<p onclick=alert(1)>` (unquoted) on an allowed tag survives. `<a>` and `<img>` are rebuilt safely, but other allowed tags keep their attributes. | `core/helpers.php` | Rebuild every allowed tag without attributes (as `<a>` and `<img>` already are), or switch to a `DOMDocument` allowlist sanitizer. |
+| S2 | Medium | The session cookie has no explicit `HttpOnly`, `SameSite` or `Secure` flags (PHP's default for `httponly` is off). | `core/bootstrap.php` | Call `session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])])` before `session_start()`. |
 | S3 | Medium | Login has no throttling or lockout. | `AdminAuthController::login` | Count failures in the session or a table, then add a delay or lockout. |
 | S4 | Low | URL fields (nav `href`, hero button links, discover links, hero image, post image) accept `javascript:` URLs. | admin controllers | Validate with the same URL allowlist that `clean_html()` uses for `<a href>`. |
 | S5 | Low | Logout is a POST with a CSRF field, but the token is never verified. | `AdminAuthController::logout` | Call `verify_csrf()`. |

@@ -15,19 +15,17 @@ final class AdminMediaController
 
     public function index(): void
     {
-        Auth::requireLogin();
         render('admin/media/index', [
             'title' => t('media.title'),
             'items' => $this->media->all(),
             'maxBytes' => $this->uploader->maxBytes(),
             'success' => flash('success'),
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function upload(): void
     {
-        Auth::requireLogin();
         verify_csrf();
 
         $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
@@ -64,7 +62,6 @@ final class AdminMediaController
 
     public function update(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $item = $this->media->find($id);
         if (!$item) {
@@ -79,7 +76,6 @@ final class AdminMediaController
 
     public function destroy(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $item = $this->media->find($id);
         if ($item) {

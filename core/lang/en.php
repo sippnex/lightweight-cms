@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// English strings of the admin UI and the public site, read by t() in app/helpers.php.
+// English strings of the admin UI and the public site, read by t() in core/helpers.php.
 // Keep the keys in sync with the other files in this folder.
 
 return [

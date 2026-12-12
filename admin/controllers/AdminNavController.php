@@ -13,27 +13,24 @@ final class AdminNavController
 
     public function index(): void
     {
-        Auth::requireLogin();
         render('admin/nav/index', [
             'title' => t('nav.title'),
             'items' => $this->nav->all(),
             'success' => flash('success'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function create(): void
     {
-        Auth::requireLogin();
         render('admin/nav/form', [
             'title' => t('nav.create'),
             'item' => null,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function store(): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $data = $this->validated();
         if ($data === null) {
@@ -46,7 +43,6 @@ final class AdminNavController
 
     public function edit(int $id): void
     {
-        Auth::requireLogin();
         $item = $this->nav->find($id);
         if (!$item) {
             redirect('/admin/nav');
@@ -55,12 +51,11 @@ final class AdminNavController
             'title' => t('nav.edit'),
             'item' => $item,
             'error' => flash('error'),
-        ], 'layouts/admin');
+        ], 'admin/layouts/admin');
     }
 
     public function update(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         if (!$this->nav->find($id)) {
             redirect('/admin/nav');
@@ -76,7 +71,6 @@ final class AdminNavController
 
     public function destroy(int $id): void
     {
-        Auth::requireLogin();
         verify_csrf();
         $this->nav->delete($id);
         flash('success', t('nav.deleted'));

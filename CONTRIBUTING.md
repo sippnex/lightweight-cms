@@ -97,7 +97,7 @@ Docs are part of the change, not a follow-up. Update them in the same PR:
 | anything users or admins will notice | `CHANGELOG.md` |
 
 Writing style:
-- Docs, code comments and commit messages are in **English**. UI strings (admin and public) live in `app/Lang/` in **German and English**. German uses the formal "Sie". Demo content is in **English**.
+- Docs, code comments and commit messages are in **English**. UI strings (admin and public) live in `core/lang/` in **German and English**. German uses the formal "Sie". Demo content is in **English**.
 - Be short and concrete. Prefer tables and examples to long prose, and reference files as `path/to/file.php`.
 - Document the *current* state. History belongs in the changelog and in git.
 
