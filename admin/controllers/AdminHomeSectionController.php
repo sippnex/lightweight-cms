@@ -80,10 +80,30 @@ final class AdminHomeSectionController
     private function validated(): ?array
     {
         $type = (string) ($_POST['type'] ?? '');
-        $allowed = ['hero', 'news', 'calendar', 'discover', 'html'];
-        if (!in_array($type, $allowed, true)) {
+        $label = ucfirst($type);
+
+        // The form lists every widget as its own type, "widget:{name}".
+        $options = (array) ($_POST['options'] ?? []);
+        $widgetName = '';
+        $widget = null;
+        if (str_starts_with($type, 'widget:')) {
+            $widgetName = substr($type, strlen('widget:'));
+            $widget = Plugins::widgets()[$widgetName] ?? null;
+            $type = 'widget';
+        }
+
+        $allowed = ['hero', 'news', 'discover', 'html', 'widget'];
+        if (!in_array($type, $allowed, true) || ($type === 'widget' && $widget === null)) {
             flash('error', t('home.invalid_type'));
             return null;
+        }
+        if ($widget !== null) {
+            $label = $widget['label'];
+            $invalid = PluginFields::firstInvalid($widget['fields'], $options);
+            if ($invalid !== null) {
+                flash('error', t('plugins.field_invalid', ['field' => $invalid]));
+                return null;
+            }
         }
 
         $settings = match ($type) {
@@ -103,10 +123,11 @@ final class AdminHomeSectionController
                 'more_label' => trim((string) ($_POST['more_label'] ?? '')),
                 'more_href' => trim((string) ($_POST['more_href'] ?? '/news')),
             ],
-            'calendar' => [
+            'widget' => [
+                'widget' => $widgetName,
                 'subtitle' => trim((string) ($_POST['subtitle'] ?? '')),
-                'upcoming_limit' => max(1, (int) ($_POST['upcoming_limit'] ?? 4)),
-                'more_href' => trim((string) ($_POST['more_href'] ?? '')),
+                'full_width' => isset($_POST['full_width']),
+                'options' => PluginFields::clean($widget['fields'] ?? [], $options),
             ],
             'discover' => [
                 'subtitle' => trim((string) ($_POST['subtitle'] ?? '')),
@@ -119,7 +140,7 @@ final class AdminHomeSectionController
 
         return [
             'type' => $type,
-            'title' => trim((string) ($_POST['title'] ?? '')) ?: ucfirst($type),
+            'title' => trim((string) ($_POST['title'] ?? '')) ?: $label,
             'settings_json' => json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'sort_order' => (int) ($_POST['sort_order'] ?? 0),
             'is_active' => isset($_POST['is_active']) ? 1 : 0,

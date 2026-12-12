@@ -13,6 +13,7 @@ if ($path !== '/' && is_file($file)) {
 
 require_once dirname(__DIR__) . '/core/Theme.php';
 
+// Files of themes and plugins.
 $themeAsset = Theme::resolvePublicAsset($path);
 if ($themeAsset !== null) {
     require_once __DIR__ . '/theme-mime.php';

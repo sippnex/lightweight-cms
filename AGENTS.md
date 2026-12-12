@@ -13,6 +13,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 | Request flow, routing table, layers and security model | `docs/architecture.md` |
 | Tables, columns, home section settings JSON | `docs/database.md` |
 | Themes and view overrides | `docs/themes.md` |
+| Plugins and widgets: usage, API, example | `docs/plugins.md` |
 | Local run, Docker, verification, step-by-step recipes | `docs/development.md` |
 | Known bugs, gaps and backlog (check before "fixing" something) | `docs/known-issues.md` |
 
@@ -25,9 +26,10 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Data access: one repository class per table in `core/repositories/`, using PDO prepared statements through `Database::pdo()`.
 - Views: plain PHP templates in `site/views/` and `admin/views/`, rendered with `render($view, $data, $layout)` from `core/helpers.php`. View names starting with `admin/` come from `admin/views/`, all others from `site/views/`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
+- Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `views/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) and collections (entries with generated admin screens). The calendar is a plugin.
 - UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
-- Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu), `calendar.js` + `events.js` (calendar).
+- Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
 - Uploads: files in `public/uploads/YYYY/MM/`, rows in the `media` table.
 - **No npm, no JS framework, no Composer, no WordPress** unless the user explicitly asks for one.
@@ -52,7 +54,7 @@ php bin/lint.php
 
 Configuration layers: `config/config.example.php` (defaults), then `config/config.php` (local, git-ignored), then `CMS_*` environment variables (Docker). Later layers win. See `load_config()` in `core/helpers.php` and the README.
 
-**WARNING:** `bin/install.php` **truncates every table** (`users`, `pages`, `posts`, `nav_items`, `home_sections`, `media`) before it re-seeds. Never run it against a database with real content. Ask the user first.
+**WARNING:** `bin/install.php` **truncates every table** (`users`, `pages`, `posts`, `nav_items`, `home_sections`, `media`, `plugins`, `plugin_items`) before it re-seeds. Never run it against a database with real content. Ask the user first.
 
 The project has no automated test suite. Verification is `php bin/lint.php` plus a manual smoke test (checklist in `docs/development.md`). Say so honestly when you could not run something.
 
@@ -62,6 +64,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - This repository is the **plain, site-neutral CMS**. Do not add content, branding or themes for a specific organization. Those belong in a separate deployment or a private theme.
 - Prefer editing existing PHP/HTML/CSS over adding tooling, dependencies or abstractions.
 - Follow the existing patterns: `final class`, `declare(strict_types=1);`, one repository per table, controllers that validate `$_POST` in a private `validated()` method.
+- New optional features (galleries, FAQs, opening hours, …) belong in a **plugin**, not in core.
 - Public look and feel belongs in the **active theme**, not hard-coded in core views or `admin.css`.
 - Navigation content lives in the DB (`nav_items`) and is rendered by the layout. Do not hard-code menu links.
 - Homepage structure lives in the DB (`home_sections`).
@@ -71,7 +74,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 
 ## Security checklist (for every change)
 
-- **Output escaping:** wrap every dynamic value in `e()` in views. The only values echoed raw are HTML fields that were stored through `clean_html()`: `pages.body_html`, `posts.body_html` and the `html` setting of `html` home sections.
+- **Output escaping:** wrap every dynamic value in `e()` in views. The only values echoed raw are HTML fields that were stored through `clean_html()`: `pages.body_html`, `posts.body_html` and the `html` setting of `html` home sections. Rendered widgets (`widget_html`) are raw too, so every widget view must escape its own output.
 - **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `core/helpers.php` with care.
 - **SQL:** use prepared statements only. Never interpolate request data into SQL.
 - **Admin actions:** the login check for all `/admin` routes is in one place, at the top of the admin block in `public/index.php`. Never add an admin route outside that block, and never widen the exception for `/admin/login`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
@@ -85,7 +88,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - **UI text is translated**, in the admin and on the public site (German and English). Never hard-code it: add a key to **every** file in `core/lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
 - **One language per public site:** it never follows the browser, because content from the database exists in one language only.
 - **Routes, slugs and paths are English.**
-- **Demo content is English:** `sql/seed.sql`, `public/js/events.js` and the default texts in `config/config.example.php` and `bin/install.php`.
+- **Demo content is English:** `sql/seed.sql` and the default texts in `config/config.example.php` and `bin/install.php`.
 - Write German strings with the formal "Sie". Code, comments and docs are in English.
 
 ## Common tasks: where to touch
@@ -100,7 +103,8 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 | UI text or a new UI language | `core/lang/*.php` (new language: also `LOCALES` in `core/helpers.php`) |
 | Styling the public site | `themes/{active}/css/*.css` |
 | Change a theme's markup only | `themes/{slug}/views/<same path as site/views>.php` |
-| Calendar events | `public/js/events.js` (`window.CMS_EVENTS`) |
+| New widget or list of entries | `plugins/{slug}/` only, see `docs/plugins.md` |
+| Calendar | `plugins/calendar/` (events are entries in the admin) |
 
 Step-by-step versions of these recipes: `docs/development.md`.
 
@@ -113,7 +117,7 @@ Step-by-step versions of these recipes: `docs/development.md`.
 - **`redirect()` and the JSON helper call `exit`.** Code after them never runs.
 - **`flash()` reads once:** reading a flash value removes it.
 - **Theme view override paths** must mirror `site/views/` exactly, for example `themes/x/views/home/index.php`.
-- **`themes/` is outside the doc root:** theme assets are only reachable in `css/`, `js/`, `images/` and `fonts/` subfolders. `.php`, `.json`, `.md` and `.sql` files are blocked (`Theme::resolvePublicAsset`).
+- **`themes/` and `plugins/` are outside the doc root:** their assets are only reachable in `css/`, `js/`, `images/` and `fonts/` subfolders. `.php`, `.json`, `.md` and `.sql` files are blocked (`Theme::resolvePublicAsset`).
 - **Line endings:** the repo stores LF (`.gitattributes`). Indent PHP with 4 spaces and everything else with 2 (`.editorconfig`).
 
 ## Git and contributions

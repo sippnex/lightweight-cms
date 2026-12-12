@@ -48,6 +48,7 @@ The project has no automated tests yet. Before you call a change done:
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
    - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out
    - [ ] UI text: check the admin with the browser language set to German and to English, and the public site with `locale` set to `de` and to `en`
+   - [ ] plugins: deactivate and activate `calendar`, add an event, insert a widget into a page with the editor
    - [ ] Quill editor loads, saves formatting and uploads an image
    - [ ] views and CSS still work with the `default` theme (and any custom theme you use)
 3. **Accessibility** for UI changes: labels, contrast, `alt` text, landmarks and heading order.
@@ -110,13 +111,13 @@ Model it on `nav` (the simplest one):
 
 Edit `clean_html()` in `core/helpers.php`. Tags go in the `$allowed` string. Attributes are stripped except for `a[href]` and `img[src|alt]`, so add handling for a new attribute explicitly. Never allow `style`, `on*`, `<script>`, `<iframe>` or `javascript:` URLs. If the Quill toolbar needs a matching button, add it in `public/js/admin-editor.js`.
 
-### Add a calendar event
+### Add a widget or plugin
 
-Append `{ date: "YYYY-MM-DD", title: "…", location: "…" }` to `window.CMS_EVENTS` in `public/js/events.js`.
+See [plugins.md](plugins.md). Prefer this to a new home section type or page template when the feature is optional.
 
 ## Deployment notes
 
 - Point the web root at `public/`. Never expose the project root.
-- Apache needs `mod_rewrite`, and `AllowOverride` must allow `.htaccess`. On nginx, route `/themes/(.*)` to `theme-asset.php?path=$1` and everything else to `try_files $uri /index.php`.
+- Apache needs `mod_rewrite`, and `AllowOverride` must allow `.htaccess`. On nginx, route `/themes/(.*)` to `theme-asset.php?path=$1`, `/plugins/(.*)` to `theme-asset.php?area=plugins&path=$1` and everything else to `try_files $uri /index.php`.
 - In production, set `'debug' => false`, use a strong admin password and serve over HTTPS.
 - `public/uploads/` must be writable by the web server user. Back it up together with the database.

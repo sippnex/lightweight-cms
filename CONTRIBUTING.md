@@ -49,7 +49,7 @@ The project uses [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 
 - **Types:** `feat`, `fix`, `docs`, `refactor`, `style`, `perf`, `test`, `chore`, `security`, `revert`
-- **Scopes (optional):** `admin`, `public`, `theme`, `db`, `media`, `nav`, `home`, `calendar`, `install`, `docker`, `docs`
+- **Scopes (optional):** `admin`, `public`, `theme`, `db`, `media`, `nav`, `home`, `plugins`, `calendar`, `install`, `docker`, `docs`
 - **Summary:** English, imperative mood ("add", not "added"), lowercase, no trailing period, about 50 characters at most
 - **Body:** explain *why* the change is needed and anything surprising. The diff already shows *what* changed.
 - **Breaking changes** (schema changes that need a migration, removed config keys, changed routes): add `!` after the type and a `BREAKING CHANGE:` footer that says what to do.
@@ -90,6 +90,7 @@ Docs are part of the change, not a follow-up. Update them in the same PR:
 | routes, request flow, security mechanisms | `docs/architecture.md` |
 | tables, columns, section settings | `docs/database.md`, plus a `sql/migrate-*.sql` |
 | theme structure, CSS hooks used by core views | `docs/themes.md` |
+| the plugin API (`plugin.php` keys, field types, helpers) | `docs/plugins.md` |
 | setup, commands, recipes, deployment | `docs/development.md`, `README.md` |
 | config keys | `README.md` (config table), `config/config.example.php`, `bin/install.php` |
 | working rules for agents | `AGENTS.md` |

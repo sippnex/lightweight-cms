@@ -21,6 +21,9 @@ if (is_admin_path($path)) {
     $nav = new AdminNavController();
     $home = new AdminHomeSectionController();
     $media = new AdminMediaController();
+    $plugins = new AdminPluginController();
+    $pluginItems = static fn (array $m): AdminPluginItemController => new AdminPluginItemController($m[1], $m[2]);
+    $collection = '#^/admin/plugins/([a-z0-9\-]+)/([a-z0-9_]+)'; // /admin/plugins/{plugin}/{collection}
 
     match (true) {
         $path === '/admin/login' && $method === 'GET' => $admin->loginForm(),
@@ -60,6 +63,16 @@ if (is_admin_path($path)) {
         preg_match('#^/admin/home/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $home->edit((int) $m[1]),
         preg_match('#^/admin/home/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $home->update((int) $m[1]),
         preg_match('#^/admin/home/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $home->destroy((int) $m[1]),
+
+        $path === '/admin/plugins' && $method === 'GET' => $plugins->index(),
+        $path === '/admin/plugins/activate' && $method === 'POST' => $plugins->activate(),
+        $path === '/admin/plugins/deactivate' && $method === 'POST' => $plugins->deactivate(),
+        preg_match($collection . '$#', $path, $m) === 1 && $method === 'GET' => $pluginItems($m)->index(),
+        preg_match($collection . '/create$#', $path, $m) === 1 && $method === 'GET' => $pluginItems($m)->create(),
+        preg_match($collection . '$#', $path, $m) === 1 && $method === 'POST' => $pluginItems($m)->store(),
+        preg_match($collection . '/(\d+)/edit$#', $path, $m) === 1 && $method === 'GET' => $pluginItems($m)->edit((int) $m[3]),
+        preg_match($collection . '/(\d+)$#', $path, $m) === 1 && $method === 'POST' => $pluginItems($m)->update((int) $m[3]),
+        preg_match($collection . '/(\d+)/delete$#', $path, $m) === 1 && $method === 'POST' => $pluginItems($m)->destroy((int) $m[3]),
 
         default => (function () {
             http_response_code(404);

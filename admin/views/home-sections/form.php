@@ -2,6 +2,11 @@
 $isEdit = $section !== null;
 $type = $section['type'] ?? ($_GET['type'] ?? 'hero');
 $settings = $section['settings'] ?? [];
+$widgets = Plugins::widgets();
+if ($type === 'widget') {
+    $type = 'widget:' . ($settings['widget'] ?? '');
+}
+$widgetMissing = str_starts_with($type, 'widget:') && !isset($widgets[substr($type, strlen('widget:'))]);
 $discoverLines = '';
 foreach (($settings['items'] ?? []) as $item) {
     $discoverLines .= ($item['title'] ?? '') . '|' . ($item['text'] ?? '') . '|' . ($item['href'] ?? '') . "\n";
@@ -17,9 +22,19 @@ foreach (($settings['items'] ?? []) as $item) {
     <label>
       <?= e(t('field.type')) ?>
       <select name="type" id="section-type">
-        <?php foreach (['hero', 'news', 'calendar', 'discover', 'html'] as $option): ?>
+        <?php foreach (['hero', 'news', 'discover', 'html'] as $option): ?>
           <option value="<?= $option ?>" <?= $type === $option ? 'selected' : '' ?>><?= e(t('home.type_' . $option)) ?></option>
         <?php endforeach; ?>
+        <?php if ($widgets): ?>
+          <optgroup label="<?= e(t('plugins.widgets')) ?>">
+            <?php foreach ($widgets as $name => $widget): ?>
+              <option value="widget:<?= e($name) ?>" <?= $type === 'widget:' . $name ? 'selected' : '' ?>><?= e($widget['label']) ?></option>
+            <?php endforeach; ?>
+          </optgroup>
+        <?php endif; ?>
+        <?php if ($widgetMissing): ?>
+          <option value="<?= e($type) ?>" selected><?= e(t('plugins.widget_inactive', ['widget' => substr($type, strlen('widget:'))])) ?></option>
+        <?php endif; ?>
       </select>
     </label>
     <label>
@@ -51,13 +66,6 @@ foreach (($settings['items'] ?? []) as $item) {
       <label><?= e(t('home.news_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '/news') ?>" /></label>
     </fieldset>
 
-    <fieldset class="form-grid" data-type-fields="calendar">
-      <legend><?= e(t('home.type_calendar')) ?></legend>
-      <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
-      <label><?= e(t('home.calendar_limit')) ?> <input type="number" name="upcoming_limit" value="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>" /></label>
-      <label><?= e(t('home.calendar_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '') ?>" placeholder="/page/events" /></label>
-    </fieldset>
-
     <fieldset class="form-grid" data-type-fields="discover">
       <legend><?= e(t('home.type_discover')) ?></legend>
       <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
@@ -74,6 +82,22 @@ foreach (($settings['items'] ?? []) as $item) {
         <textarea name="html" data-quill rows="10"><?= e($settings['html'] ?? '') ?></textarea>
       </div>
     </fieldset>
+
+    <?php foreach ($widgets as $name => $widget): ?>
+      <fieldset class="form-grid" data-type-fields="widget:<?= e($name) ?>">
+        <legend><?= e($widget['label']) ?></legend>
+        <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
+        <label class="form-check">
+          <input type="checkbox" name="full_width" value="1" <?= !empty($settings['full_width']) ? 'checked' : '' ?> />
+          <?= e(t('home.full_width')) ?>
+        </label>
+        <?php view('admin/partials/plugin-fields', [
+            'fields' => $widget['fields'],
+            'values' => $type === 'widget:' . $name ? (array) ($settings['options'] ?? []) : [],
+            'prefix' => 'options',
+        ]); ?>
+      </fieldset>
+    <?php endforeach; ?>
 
     <div class="admin-actions">
       <button class="btn" type="submit"><?= e($isEdit ? t('action.save') : t('action.create')) ?></button>

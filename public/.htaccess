@@ -1,7 +1,8 @@
 RewriteEngine On
 
-# Theme assets live outside the document root.
+# Theme and plugin assets live outside the document root.
 RewriteRule ^themes/(.+)$ theme-asset.php?path=$1 [L,QSA]
+RewriteRule ^plugins/(.+)$ theme-asset.php?area=plugins&path=$1 [L,QSA]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS pages (
   meta_description VARCHAR(300) NULL,
   body_html MEDIUMTEXT NOT NULL,
   status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
-  template ENUM('default', 'calendar') NOT NULL DEFAULT 'default',
+  template ENUM('default') NOT NULL DEFAULT 'default',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS nav_items (
 
 CREATE TABLE IF NOT EXISTS home_sections (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  type ENUM('hero', 'news', 'calendar', 'discover', 'html') NOT NULL,
+  type ENUM('hero', 'news', 'discover', 'html', 'widget') NOT NULL,
   title VARCHAR(200) NULL,
   settings_json JSON NOT NULL,
   sort_order INT NOT NULL DEFAULT 0,
@@ -67,6 +67,21 @@ CREATE TABLE IF NOT EXISTS media (
   alt VARCHAR(255) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_media_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS plugins (
+  slug VARCHAR(100) NOT NULL PRIMARY KEY,
+  activated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS plugin_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  plugin VARCHAR(100) NOT NULL,
+  collection VARCHAR(100) NOT NULL,
+  data_json JSON NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_plugin_items_collection (plugin, collection)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

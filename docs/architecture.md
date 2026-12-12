@@ -24,6 +24,8 @@ core/                    # shared by both areas
   Database.php           # lazy PDO singleton (exceptions, assoc fetch, native prepares)
   Auth.php               # session login against the users table
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
+  Plugins.php            # finds and loads plugins, renders widgets and shortcodes
+  PluginFields.php       # cleans plugin field values by type
   MediaUploader.php      # validates and stores uploaded images
   repositories/          # one class per table, all SQL lives here
   lang/                  # UI strings, one file per language (de.php, en.php)
@@ -31,13 +33,14 @@ public/
   index.php              # front controller + route table
   router.php             # PHP built-in server router (static files, theme assets, else index.php)
   .htaccess              # Apache equivalent of router.php
-  theme-asset.php        # Apache entry point for /themes/* assets
+  theme-asset.php        # Apache entry point for /themes/* and /plugins/* assets
   theme-mime.php         # MIME types + file sender for theme assets
   css/admin.css          # admin UI styles (not themeable)
-  js/                    # main.js, calendar.js, events.js, admin-editor.js
+  js/                    # main.js, admin-editor.js
   images/                # demo images used by seed content and the default logo
   uploads/               # media library files (git-ignored)
 themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
+plugins/{slug}/          # plugin.json, plugin.php, views/, css/, js/, lang/ (see plugins.md)
 sql/                     # schema.sql, seed.sql, migrate-*.sql
 bin/                     # install.php, migrate-media.php, lint.php
 config/                  # config.example.php (committed defaults), config.php (local, ignored)
@@ -47,15 +50,16 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
 ## Request lifecycle
 
 1. **Web server.**
-   - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme assets (`/themes/{slug}/{css|js|images|fonts}/…`) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
-   - Apache uses `public/.htaccess`, which rewrites `/themes/*` to `theme-asset.php` and every non-existent path to `index.php`.
+   - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme and plugin assets (`/themes/{slug}/{css|js|images|fonts}/…`, `/plugins/…` likewise) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
+   - Apache uses `public/.htaccess`, which rewrites `/themes/*` and `/plugins/*` to `theme-asset.php` and every non-existent path to `index.php`.
 2. **Bootstrap.** `public/index.php` requires `core/bootstrap.php`. That loads the helpers, registers the autoloader (it finds a class by its file name in `core/`, `core/repositories/`, `site/controllers/` and `admin/controllers/`), starts the session and sets error display from `config('debug')`. On first use, `config()` builds the configuration with `load_config()`: the defaults in `config/config.example.php`, then the optional `config/config.php`, then any `CMS_*` environment variables.
 3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. `/admin` and everything below it goes to the admin block, which first calls `Auth::requireLogin()` for every path except `/admin/login`, and ends with `exit`. The first matching arm wins.
 4. **Controller.**
    - Admin controllers call `verify_csrf()` on POST. The login was already checked in step 3.
    - They read `$_GET`/`$_POST`, validate input in a private `validated()` method and call repositories.
    - On success they set a `flash()` message and `redirect()` (Post/Redirect/Get). On a validation error they flash an error and redirect back to the form.
-5. **Rendering.** `render($view, $data, $layout)` resolves the view through `Theme::viewPath()` (theme override first, then `admin/views/` for names starting with `admin/`, else `site/views/`), captures its output into `$content`, then renders the layout with the same data plus `$content`.
+5. **Rendering.** `render($view, $data, $layout)` resolves the view through `Theme::viewPath()` (theme override first, then `admin/views/` for names starting with `admin/`, the plugin's `views/` for `plugins/{slug}/…`, else `site/views/`), captures its output into `$content`, then renders the layout with the same data plus `$content`.
+   - Before that, the public controllers render widgets: `Plugins::renderWidget()` for `widget` home sections and `Plugins::renderContent()` for `[widget …]` shortcodes in rich text. The layout then links the CSS and JS of exactly those widgets.
    - Public pages use `layouts/public`, which loads the nav items itself through `NavRepository`.
    - Admin pages use `admin/layouts/admin`, and the login page uses `admin/layouts/admin-guest`.
 
@@ -66,7 +70,7 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
 | `$title` | site name | `<title>` |
 | `$metaDescription` | `''` | `<meta name="description">` (omitted when empty) |
 | `$bodyClass` | `'content'` | class of `<main>` |
-| `$scripts` | `['/js/main.js']` | scripts loaded with `defer` at the end of `<body>` |
+| `$scripts` | `['/js/main.js']` | scripts loaded with `defer` at the end of `<body>`, after those of the widgets on the page |
 | `$content` | - | rendered view (set by `render()`) |
 
 The admin layout reads `$title`, `$success` and `$error` (flash messages).
@@ -109,6 +113,14 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | POST | `/admin/{entity}/{id}` | `update` |
 | POST | `/admin/{entity}/{id}/delete` | `destroy` |
 
+Plugins:
+
+| Method | Path | Handler |
+|--------|------|---------|
+| GET | `/admin/plugins` | `AdminPluginController::index` |
+| POST | `/admin/plugins/activate`, `/admin/plugins/deactivate` | `activate` / `deactivate` (plugin in the `slug` field) |
+| | `/admin/plugins/{plugin}/{collection}` | `AdminPluginItemController`, same CRUD pattern as above |
+
 `/admin/home/create?type=news` preselects the section type.
 
 ## Layers and conventions
@@ -126,7 +138,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
   - `t('key', $params)`: translated UI string. Returns plain text, so escape it in views.
   - `current_locale()`: UI language (see below)
   - `format_date()`: date in the UI language
-  - `calendar_texts()`: translated texts for `calendar.js`
+  - `plugin_items('calendar', 'events')`: entries of a plugin collection
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
 - **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` and live in `admin/controllers/Admin{Name}Controller.php`.
@@ -142,7 +154,7 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | Public site | `locale` config key, the same for every visitor, so that UI texts match the content |
 | Admin (`/admin` and below) | Language with the highest `q` value in the browser's `Accept-Language` header that is listed in `LOCALES` (region subtags are ignored, so `de-AT` is `de`), else `locale` |
 
-If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `core/lang/{locale}.php` and falls back to English, then to the key itself. There is no language switch and nothing is stored.
+If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the string from `core/lang/{locale}.php` or the `lang/` folder of an active plugin and falls back to English, then to the key itself. There is no language switch and nothing is stored.
 
 ## Security model
 
@@ -155,7 +167,8 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
 | Authentication | `password_hash`/`password_verify`, `session_regenerate_id(true)` on login. A single user role: every user is an admin. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB |
-| Theme assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |
+| Theme and plugin assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |
+| Plugins | Trusted code: installed by copying files on the server, never uploaded in the admin. The core handles login, CSRF, validation by field type and SQL for collections. Widget views escape their own output. Shortcodes only run active widgets, with the declared settings. |
 | Secrets | `config/config.php` is git-ignored |
 
 Known weaknesses are listed in [known-issues.md](known-issues.md).
@@ -167,6 +180,6 @@ All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or
 | File | Used by | Purpose |
 |------|---------|---------|
 | `main.js` | all public pages | burger menu (`popover` API), keeps `aria-expanded` in sync |
-| `events.js` | home, calendar pages | `window.CMS_EVENTS = [{date: 'YYYY-MM-DD', title, location}]` |
-| `calendar.js` | home, calendar pages | renders into every `[data-calendar]` element. Options: `data-calendar-compact`, `data-upcoming-limit`, `data-more-href` ("View all events" link in compact mode), `data-calendar-texts` (translated texts as JSON). Dates follow `<html lang>`. |
-| `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. Cooperates with the home section type switcher (`#section-type`). |
+| `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. "Insert widget" button writes shortcodes. Cooperates with the home section type switcher (`#section-type`). |
+
+Plugins bring their own scripts, for example `plugins/calendar/js/calendar.js`.

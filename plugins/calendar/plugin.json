@@ -1,0 +1,8 @@
+{
+  "name": { "en": "Calendar", "de": "Kalender" },
+  "description": {
+    "en": "Month calendar with a list of events. Events are edited in the admin.",
+    "de": "Monatskalender mit Terminliste. Termine werden im Admin-Bereich gepflegt."
+  },
+  "version": "1.0.0"
+}

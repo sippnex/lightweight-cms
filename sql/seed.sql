@@ -19,9 +19,10 @@ INSERT INTO pages (title, slug, meta_description, body_html, status, template) V
   'Events',
   'events',
   'Upcoming events at a glance.',
-  '<p>All upcoming events at a glance. The events are maintained in <code>public/js/events.js</code>.</p>',
+  '<p>All upcoming events at a glance. Add and edit them in the admin area under <strong>Events</strong>.</p>
+<p>[widget calendar]</p>',
   'published',
-  'calendar'
+  'default'
 ),
 (
   'Contact',
@@ -71,7 +72,7 @@ INSERT INTO posts (title, slug, teaser, body_html, image_path, image_alt, status
   'Design your homepage',
   'design-your-homepage',
   'The homepage is made up of sections that you can arrange freely.',
-  '<p>Five section types are available under <strong>Homepage</strong> in the admin area: hero, news, calendar, discover and free content.</p>
+  '<p>The section types hero, news, discover and free content are available under <strong>Homepage</strong> in the admin area. Active plugins add widgets, such as the calendar.</p>
 <p>The order number determines how the sections are arranged. Inactive sections are kept but not displayed.</p>',
   '/images/placeholder.svg',
   '',
@@ -130,12 +131,13 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
   1
 ),
 (
-  'calendar',
+  'widget',
   'Events',
   JSON_OBJECT(
+    'widget', 'calendar',
     'subtitle', 'Upcoming events',
-    'upcoming_limit', 4,
-    'more_href', '/page/events'
+    'full_width', false,
+    'options', JSON_OBJECT('compact', true, 'limit', 4, 'more_href', '/page/events')
   ),
   30,
   1
@@ -154,3 +156,10 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
   40,
   1
 );
+
+INSERT INTO plugins (slug) VALUES ('calendar');
+
+INSERT INTO plugin_items (plugin, collection, data_json) VALUES
+('calendar', 'events', JSON_OBJECT('date', '2027-01-15', 'title', 'Sample event: New Year reception', 'location', 'Sampletown')),
+('calendar', 'events', JSON_OBJECT('date', '2027-02-05', 'title', 'Sample event: Info evening', 'location', 'Online')),
+('calendar', 'events', JSON_OBJECT('date', '2027-03-12', 'title', 'Sample event: Workshop', 'location', 'Sampletown'));

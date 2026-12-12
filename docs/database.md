@@ -25,9 +25,9 @@ Static pages, served at `/page/{slug}`.
 | `title` | VARCHAR(200) | |
 | `slug` | VARCHAR(200) UNIQUE | `slugify()`d, `[a-z0-9-]` |
 | `meta_description` | VARCHAR(300) NULL | |
-| `body_html` | MEDIUMTEXT | sanitized with `clean_html()` |
+| `body_html` | MEDIUMTEXT | sanitized with `clean_html()`, may contain `[widget …]` shortcodes |
 | `status` | ENUM `draft`,`published` | only `published` pages are public |
-| `template` | ENUM `default`,`calendar` | `calendar` adds the calendar widget above the body |
+| `template` | ENUM `default` | layout variant. Only one exists so far. |
 | `created_at`, `updated_at` | DATETIME | `updated_at` is set automatically |
 
 ### `posts`
@@ -61,7 +61,7 @@ Ordered blocks of the homepage.
 
 | Column | Type | Notes |
 |--------|------|-------|
-| `type` | ENUM `hero`,`news`,`calendar`,`discover`,`html` | |
+| `type` | ENUM `hero`,`news`,`discover`,`html`,`widget` | |
 | `title` | VARCHAR NULL | section heading (hero: fallback for `heading`) |
 | `settings_json` | JSON | type-specific, see below. Decoded into `$section['settings']` by the repository. |
 | `sort_order` | INT | ascending |
@@ -69,8 +69,8 @@ Ordered blocks of the homepage.
 
 **Layout rule (`site/views/home/index.php`):** sort order applies *within* groups only.
 1. All `hero` sections render first.
-2. Then `news` and `calendar` render side by side in `.home-split`.
-3. Then `discover` and `html` follow.
+2. Then `news` and `widget` sections without `full_width` render side by side in `.home-split`.
+3. Then `discover`, `html` and full-width `widget` sections follow.
 
 #### `settings_json` per type
 
@@ -82,8 +82,9 @@ Ordered blocks of the homepage.
 // news: shows the latest published posts
 { "subtitle": "", "limit": 3, "more_label": "View all posts", "more_href": "/news" }
 
-// calendar: events come from public/js/events.js
-{ "subtitle": "", "upcoming_limit": 4, "more_href": "/page/events" }  // more_href optional
+// widget: "options" holds the fields that the widget declares in its plugin.php
+{ "widget": "calendar", "subtitle": "", "full_width": false,
+  "options": { "compact": true, "limit": 4, "more_href": "/page/events" } }
 
 // discover: list of link cards (admin input: one "Title|Text|Link" per line)
 { "subtitle": "", "items": [ { "title": "", "text": "", "href": "" } ] }
@@ -109,6 +110,23 @@ Uploaded images.
 
 Deleting a media row also deletes the file. Content that still references the URL is **not** checked.
 
+### `plugins`
+Active plugins. A plugin without a row is inactive.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `slug` | VARCHAR(100) PK | folder name in `plugins/` |
+| `activated_at` | DATETIME | |
+
+### `plugin_items`
+Entries of all plugin collections, for example calendar events. They are kept when a plugin is deactivated.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `plugin`, `collection` | VARCHAR(100) | for example `calendar`, `events` |
+| `data_json` | JSON | field values as declared in `plugin.php`, for example `{ "date": "2027-01-15", "title": "", "location": "" }` |
+| `created_at`, `updated_at` | DATETIME | `updated_at` is set automatically |
+
 ## Schema changes and migrations
 
 No migration framework exists. Follow the convention set by the media library:
@@ -126,5 +144,13 @@ Note: `bin/migrate-media.php` passes the whole file to a single `PDO::exec()`, w
 | File | Purpose |
 |------|---------|
 | `sql/migrate-media.sql` | Adds the `media` table (run with `php bin/migrate-media.php`) |
+| `sql/migrate-plugins.sql` | Adds the `plugins` and `plugin_items` tables, activates the calendar plugin, and converts calendar sections and pages with the `calendar` template to widgets. Events from the former `public/js/events.js` must be added again in the admin. Run it with the `mysql` client. Safe to run more than once. |
 | `sql/migrate-english-routes.sql` | Updates stored links to the English routes (`/news`, `/post/…`, `/page/…`). Run it with the `mysql` client. Safe to run more than once. |
 | `sql/migrate-remove-departments-template.sql` | Converts pages that use the removed `departments` template to `default` and shrinks the ENUM. Run it with the `mysql` client, e.g. `mysql -u root -p lightweight_cms < sql/migrate-remove-departments-template.sql` |
+
+With Docker, these two commands run a migration from any shell:
+
+```bash
+docker compose cp sql/migrate-plugins.sql db:/tmp/migrate.sql
+docker compose exec db mysql -ucms -pcmssecret lightweight_cms -e "source /tmp/migrate.sql"
+```

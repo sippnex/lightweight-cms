@@ -27,6 +27,7 @@ final class PostController
             return;
         }
 
+        $post['body_html'] = Plugins::renderContent($post['body_html']);
         render('posts/show', [
             'title' => $post['title'] . ' – ' . site_name(),
             'metaDescription' => $post['teaser'] ?? '',
