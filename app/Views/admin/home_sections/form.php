@@ -11,73 +11,73 @@ foreach (($settings['items'] ?? []) as $item) {
   <form class="form-grid" method="post" action="<?= $isEdit ? '/admin/home/' . (int) $section['id'] : '/admin/home' ?>">
     <?= csrf_field() ?>
     <label>
-      Interner Titel
+      <?= e(t('home.internal_title')) ?>
       <input type="text" name="title" value="<?= e($section['title'] ?? '') ?>" />
     </label>
     <label>
-      Typ
+      <?= e(t('field.type')) ?>
       <select name="type" id="section-type">
         <?php foreach (['hero', 'news', 'calendar', 'discover', 'html'] as $option): ?>
-          <option value="<?= $option ?>" <?= $type === $option ? 'selected' : '' ?>><?= $option ?></option>
+          <option value="<?= $option ?>" <?= $type === $option ? 'selected' : '' ?>><?= e(t('home.type_' . $option)) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
     <label>
-      Reihenfolge
+      <?= e(t('field.sort_order')) ?>
       <input type="number" name="sort_order" value="<?= e((string) ($section['sort_order'] ?? 0)) ?>" />
     </label>
     <label class="form-check">
       <input type="checkbox" name="is_active" value="1" <?= !isset($section) || !empty($section['is_active']) ? 'checked' : '' ?> />
-      Aktiv
+      <?= e(t('field.active')) ?>
     </label>
 
     <fieldset class="form-grid" data-type-fields="hero">
-      <legend>Hero</legend>
-      <label>Marke <input type="text" name="brand" value="<?= e($settings['brand'] ?? '') ?>" /></label>
-      <label>Überschrift <input type="text" name="heading" value="<?= e($settings['heading'] ?? '') ?>" /></label>
-      <label>Lead <textarea name="lead" rows="3"><?= e($settings['lead'] ?? '') ?></textarea></label>
-      <label>Bild <input type="text" name="image" value="<?= e($settings['image'] ?? '') ?>" /></label>
-      <label>Primary Label <input type="text" name="primary_label" value="<?= e($settings['primary_label'] ?? '') ?>" /></label>
-      <label>Primary Link <input type="text" name="primary_href" value="<?= e($settings['primary_href'] ?? '') ?>" /></label>
-      <label>Secondary Label <input type="text" name="secondary_label" value="<?= e($settings['secondary_label'] ?? '') ?>" /></label>
-      <label>Secondary Link <input type="text" name="secondary_href" value="<?= e($settings['secondary_href'] ?? '') ?>" /></label>
+      <legend><?= e(t('home.type_hero')) ?></legend>
+      <label><?= e(t('home.hero_brand')) ?> <input type="text" name="brand" value="<?= e($settings['brand'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_heading')) ?> <input type="text" name="heading" value="<?= e($settings['heading'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_lead')) ?> <textarea name="lead" rows="3"><?= e($settings['lead'] ?? '') ?></textarea></label>
+      <label><?= e(t('home.hero_image')) ?> <input type="text" name="image" value="<?= e($settings['image'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_primary_label')) ?> <input type="text" name="primary_label" value="<?= e($settings['primary_label'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_primary_link')) ?> <input type="text" name="primary_href" value="<?= e($settings['primary_href'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_secondary_label')) ?> <input type="text" name="secondary_label" value="<?= e($settings['secondary_label'] ?? '') ?>" /></label>
+      <label><?= e(t('home.hero_secondary_link')) ?> <input type="text" name="secondary_href" value="<?= e($settings['secondary_href'] ?? '') ?>" /></label>
     </fieldset>
 
     <fieldset class="form-grid" data-type-fields="news">
-      <legend>News</legend>
-      <label>Untertitel <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
-      <label>Anzahl <input type="number" name="limit" value="<?= e((string) ($settings['limit'] ?? 3)) ?>" /></label>
-      <label>Mehr-Label <input type="text" name="more_label" value="<?= e($settings['more_label'] ?? '') ?>" /></label>
-      <label>Mehr-Link <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '/aktuelles') ?>" /></label>
+      <legend><?= e(t('home.type_news')) ?></legend>
+      <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
+      <label><?= e(t('home.news_limit')) ?> <input type="number" name="limit" value="<?= e((string) ($settings['limit'] ?? 3)) ?>" /></label>
+      <label><?= e(t('home.news_more_label')) ?> <input type="text" name="more_label" value="<?= e($settings['more_label'] ?? '') ?>" /></label>
+      <label><?= e(t('home.news_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '/aktuelles') ?>" /></label>
     </fieldset>
 
     <fieldset class="form-grid" data-type-fields="calendar">
-      <legend>Kalender</legend>
-      <label>Untertitel <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
-      <label>Anzahl Termine <input type="number" name="upcoming_limit" value="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>" /></label>
-      <label>Link „Alle Termine“ (optional) <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '') ?>" placeholder="/seite/termine" /></label>
+      <legend><?= e(t('home.type_calendar')) ?></legend>
+      <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
+      <label><?= e(t('home.calendar_limit')) ?> <input type="number" name="upcoming_limit" value="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>" /></label>
+      <label><?= e(t('home.calendar_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '') ?>" placeholder="/seite/termine" /></label>
     </fieldset>
 
     <fieldset class="form-grid" data-type-fields="discover">
-      <legend>Entdecken</legend>
-      <label>Untertitel <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
+      <legend><?= e(t('home.type_discover')) ?></legend>
+      <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
       <label>
-        Einträge (eine Zeile: Titel|Text|Link)
+        <?= e(t('home.discover_items')) ?>
         <textarea name="discover_items" rows="6"><?= e(trim($discoverLines)) ?></textarea>
       </label>
     </fieldset>
 
     <fieldset class="form-grid" data-type-fields="html">
-      <legend>Freier Inhalt</legend>
+      <legend><?= e(t('home.type_html')) ?></legend>
       <div class="editor-field">
-        <span class="editor-label">Inhalt</span>
+        <span class="editor-label"><?= e(t('field.content')) ?></span>
         <textarea name="html" data-quill rows="10"><?= e($settings['html'] ?? '') ?></textarea>
       </div>
     </fieldset>
 
     <div class="admin-actions">
-      <button class="btn" type="submit"><?= $isEdit ? 'Speichern' : 'Anlegen' ?></button>
-      <a class="btn btn-secondary" href="/admin/home">Abbrechen</a>
+      <button class="btn" type="submit"><?= e($isEdit ? t('action.save') : t('action.create')) ?></button>
+      <a class="btn btn-secondary" href="/admin/home"><?= e(t('action.cancel')) ?></a>
     </div>
   </form>
 </div>

@@ -15,7 +15,7 @@ final class AdminNavController
     {
         Auth::requireLogin();
         render('admin/nav/index', [
-            'title' => 'Navigation',
+            'title' => t('nav.title'),
             'items' => $this->nav->all(),
             'success' => flash('success'),
         ], 'layouts/admin');
@@ -25,7 +25,7 @@ final class AdminNavController
     {
         Auth::requireLogin();
         render('admin/nav/form', [
-            'title' => 'Nav-Eintrag anlegen',
+            'title' => t('nav.create'),
             'item' => null,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -40,7 +40,7 @@ final class AdminNavController
             redirect('/admin/nav/create');
         }
         $this->nav->create($data);
-        flash('success', 'Navigationseintrag gespeichert.');
+        flash('success', t('nav.saved'));
         redirect('/admin/nav');
     }
 
@@ -52,7 +52,7 @@ final class AdminNavController
             redirect('/admin/nav');
         }
         render('admin/nav/form', [
-            'title' => 'Nav-Eintrag bearbeiten',
+            'title' => t('nav.edit'),
             'item' => $item,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -70,7 +70,7 @@ final class AdminNavController
             redirect('/admin/nav/' . $id . '/edit');
         }
         $this->nav->update($id, $data);
-        flash('success', 'Navigationseintrag aktualisiert.');
+        flash('success', t('nav.updated'));
         redirect('/admin/nav');
     }
 
@@ -79,7 +79,7 @@ final class AdminNavController
         Auth::requireLogin();
         verify_csrf();
         $this->nav->delete($id);
-        flash('success', 'Navigationseintrag gelöscht.');
+        flash('success', t('nav.deleted'));
         redirect('/admin/nav');
     }
 
@@ -89,7 +89,7 @@ final class AdminNavController
         $href = trim((string) ($_POST['href'] ?? ''));
         $location = ($_POST['location'] ?? '') === 'footer' ? 'footer' : 'main';
         if ($label === '' || $href === '') {
-            flash('error', 'Label und Link sind erforderlich.');
+            flash('error', t('nav.required'));
             return null;
         }
         return [

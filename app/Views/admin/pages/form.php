@@ -3,39 +3,39 @@
   <form class="form-grid" method="post" action="<?= $isEdit ? '/admin/pages/' . (int) $page['id'] : '/admin/pages' ?>">
     <?= csrf_field() ?>
     <label>
-      Titel
+      <?= e(t('field.title')) ?>
       <input type="text" name="title" required value="<?= e($page['title'] ?? '') ?>" />
     </label>
     <label>
-      Slug
-      <input type="text" name="slug" value="<?= e($page['slug'] ?? '') ?>" placeholder="wird aus Titel erzeugt" />
+      <?= e(t('field.slug')) ?>
+      <input type="text" name="slug" value="<?= e($page['slug'] ?? '') ?>" placeholder="<?= e(t('field.slug_placeholder')) ?>" />
     </label>
     <label>
-      Meta-Beschreibung
+      <?= e(t('pages.meta_description')) ?>
       <input type="text" name="meta_description" value="<?= e($page['meta_description'] ?? '') ?>" />
     </label>
     <label>
-      Status
+      <?= e(t('field.status')) ?>
       <select name="status">
-        <option value="draft" <?= (($page['status'] ?? '') === 'draft') ? 'selected' : '' ?>>Entwurf</option>
-        <option value="published" <?= (($page['status'] ?? 'published') === 'published') ? 'selected' : '' ?>>Veröffentlicht</option>
+        <option value="draft" <?= (($page['status'] ?? '') === 'draft') ? 'selected' : '' ?>><?= e(t('status.draft')) ?></option>
+        <option value="published" <?= (($page['status'] ?? 'published') === 'published') ? 'selected' : '' ?>><?= e(t('status.published')) ?></option>
       </select>
     </label>
     <label>
-      Vorlage
+      <?= e(t('pages.template')) ?>
       <select name="template">
-        <option value="default" <?= (($page['template'] ?? '') === 'default') ? 'selected' : '' ?>>Standard</option>
-        <option value="calendar" <?= (($page['template'] ?? '') === 'calendar') ? 'selected' : '' ?>>Mit Kalender</option>
+        <option value="default" <?= (($page['template'] ?? '') === 'default') ? 'selected' : '' ?>><?= e(t('pages.template_default')) ?></option>
+        <option value="calendar" <?= (($page['template'] ?? '') === 'calendar') ? 'selected' : '' ?>><?= e(t('pages.template_calendar')) ?></option>
       </select>
     </label>
     <div class="editor-field">
-      <span class="editor-label">Inhalt</span>
+      <span class="editor-label"><?= e(t('field.content')) ?></span>
       <textarea name="body_html" data-quill rows="16"><?= e($page['body_html'] ?? '') ?></textarea>
-      <span class="hint">Überschriften, Listen und Links über die Toolbar.</span>
+      <span class="hint"><?= e(t('field.content_hint')) ?></span>
     </div>
     <div class="admin-actions">
-      <button class="btn" type="submit"><?= $isEdit ? 'Speichern' : 'Anlegen' ?></button>
-      <a class="btn btn-secondary" href="/admin/pages">Abbrechen</a>
+      <button class="btn" type="submit"><?= e($isEdit ? t('action.save') : t('action.create')) ?></button>
+      <a class="btn btn-secondary" href="/admin/pages"><?= e(t('action.cancel')) ?></a>
     </div>
   </form>
 </div>

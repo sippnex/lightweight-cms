@@ -58,7 +58,7 @@ if (str_starts_with($path, '/admin')) {
 
         default => (function () {
             http_response_code(404);
-            echo 'Admin-Seite nicht gefunden.';
+            echo t('error.not_found');
         })(),
     };
     exit;

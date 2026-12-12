@@ -27,7 +27,7 @@ final class Auth
     public static function requireLogin(): void
     {
         if (!self::check()) {
-            flash('error', 'Bitte melden Sie sich an.');
+            flash('error', t('login.required'));
             redirect('/admin/login');
         }
     }

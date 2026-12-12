@@ -13,6 +13,7 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 | B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `app/Views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |
 | B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `app/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
 | B6 | Low | `str_starts_with($path, '/admin')` also captures paths like `/administration` and returns the admin 404. | `public/index.php` | Match `/admin` exactly, or `/admin/` as a prefix. |
+| B7 | Medium | Umlauts in the demo content are garbled on a fresh Docker database ("Ãœber uns"), because `seed.sql` is imported without a declared charset. | `sql/seed.sql` | Add `SET NAMES utf8mb4;` at the top, as in `schema.sql`. |
 
 ## Security hardening
 
@@ -36,7 +37,7 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 | F2 | Media | Post featured images are a free-text path. Add a media picker. Deleting media does not check where it is used. |
 | F3 | Posts | No pagination on `/aktuelles`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
 | F4 | Users | No user management or password change in the admin. |
-| F5 | i18n | UI strings are hard-coded German. Page headings such as "Aktuelles" in `posts/index.php` are fixed in core views. The admin `<html lang>` is hard-coded. Consider moving such strings to config or a language file. |
+| F5 | i18n | The public site is German only: strings and headings such as "Aktuelles" in `posts/index.php` are hard-coded in core views. Consider extending `t()` and `app/lang/`, which the admin already uses. |
 | F6 | Forms | No contact or form feature. A form needs a backend (mail, or storage in the DB) plus spam protection.
 | F7 | Config | `base_url` exists but is unused. Either implement it (subfolder installs) or remove it. |
 | F8 | Quality | No automated tests or CI. Candidates: unit tests for `clean_html()`, `slugify()`, `nav_is_active()`, `splitSqlStatements()`, plus a GitHub Actions job running `php bin/lint.php`. |

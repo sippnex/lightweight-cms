@@ -15,7 +15,7 @@ final class AdminPageController
     {
         Auth::requireLogin();
         render('admin/pages/index', [
-            'title' => 'Seiten',
+            'title' => t('pages.title'),
             'pages' => $this->pages->all(),
             'success' => flash('success'),
         ], 'layouts/admin');
@@ -25,7 +25,7 @@ final class AdminPageController
     {
         Auth::requireLogin();
         render('admin/pages/form', [
-            'title' => 'Seite anlegen',
+            'title' => t('pages.create'),
             'page' => null,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -40,7 +40,7 @@ final class AdminPageController
             redirect('/admin/pages/create');
         }
         $this->pages->create($data);
-        flash('success', 'Seite gespeichert.');
+        flash('success', t('pages.saved'));
         redirect('/admin/pages');
     }
 
@@ -49,11 +49,11 @@ final class AdminPageController
         Auth::requireLogin();
         $page = $this->pages->find($id);
         if (!$page) {
-            flash('error', 'Seite nicht gefunden.');
+            flash('error', t('pages.not_found'));
             redirect('/admin/pages');
         }
         render('admin/pages/form', [
-            'title' => 'Seite bearbeiten',
+            'title' => t('pages.edit'),
             'page' => $page,
             'error' => flash('error'),
         ], 'layouts/admin');
@@ -71,7 +71,7 @@ final class AdminPageController
             redirect('/admin/pages/' . $id . '/edit');
         }
         $this->pages->update($id, $data);
-        flash('success', 'Seite aktualisiert.');
+        flash('success', t('pages.updated'));
         redirect('/admin/pages');
     }
 
@@ -80,7 +80,7 @@ final class AdminPageController
         Auth::requireLogin();
         verify_csrf();
         $this->pages->delete($id);
-        flash('success', 'Seite gelöscht.');
+        flash('success', t('pages.deleted'));
         redirect('/admin/pages');
     }
 
@@ -99,11 +99,11 @@ final class AdminPageController
             $template = 'default';
         }
         if ($title === '') {
-            flash('error', 'Titel ist erforderlich.');
+            flash('error', t('error.title_required'));
             return null;
         }
         if ($this->pages->slugExists($slug, $exceptId)) {
-            flash('error', 'Slug ist bereits vergeben.');
+            flash('error', t('error.slug_taken'));
             return null;
         }
         return [

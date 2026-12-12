@@ -17,7 +17,7 @@ final class AdminMediaController
     {
         Auth::requireLogin();
         render('admin/media/index', [
-            'title' => 'Mediathek',
+            'title' => t('media.title'),
             'items' => $this->media->all(),
             'maxBytes' => $this->uploader->maxBytes(),
             'success' => flash('success'),
@@ -35,7 +35,7 @@ final class AdminMediaController
 
         try {
             if (!isset($_FILES['file']) || !is_array($_FILES['file'])) {
-                throw new RuntimeException('Keine Datei ausgewählt.');
+                throw new RuntimeException(t('upload.no_file'));
             }
             $alt = isset($_POST['alt']) ? trim((string) $_POST['alt']) : null;
             $stored = $this->uploader->store($_FILES['file'], $alt);
@@ -50,7 +50,7 @@ final class AdminMediaController
                 ]);
             }
 
-            flash('success', 'Datei hochgeladen.');
+            flash('success', t('media.uploaded'));
             redirect('/admin/media');
         } catch (Throwable $e) {
             if ($wantsJson) {
@@ -68,12 +68,12 @@ final class AdminMediaController
         verify_csrf();
         $item = $this->media->find($id);
         if (!$item) {
-            flash('error', 'Datei nicht gefunden.');
+            flash('error', t('media.not_found'));
             redirect('/admin/media');
         }
         $alt = trim((string) ($_POST['alt'] ?? ''));
         $this->media->updateAlt($id, $alt !== '' ? $alt : null);
-        flash('success', 'Alternativtext gespeichert.');
+        flash('success', t('media.alt_saved'));
         redirect('/admin/media');
     }
 
@@ -85,7 +85,7 @@ final class AdminMediaController
         if ($item) {
             $this->uploader->deleteFile((string) $item['path']);
             $this->media->delete($id);
-            flash('success', 'Datei gelöscht.');
+            flash('success', t('media.deleted'));
         }
         redirect('/admin/media');
     }

@@ -139,7 +139,7 @@ function verify_csrf(): void
     $token = $_POST['_csrf'] ?? '';
     if (!is_string($token) || $token === '' || empty($_SESSION['_csrf']) || !hash_equals($_SESSION['_csrf'], $token)) {
         http_response_code(419);
-        exit('Ungültiges CSRF-Token. Bitte Formular erneut absenden.');
+        exit(t('error.csrf'));
     }
 }
 
@@ -245,6 +245,81 @@ function format_date_de(?string $datetime): string
     $month = $months[(int) date('n', $ts)];
     $year = date('Y', $ts);
     return $day . '. ' . $month . ' ' . $year;
+}
+
+/**
+ * Languages of the admin UI. Each one has a file app/lang/{code}.php.
+ */
+const ADMIN_LOCALES = ['de', 'en'];
+
+/**
+ * Admin UI language: the best match for the browser's Accept-Language header,
+ * else the configured site locale, else German.
+ */
+function admin_locale(): string
+{
+    static $locale = null;
+    if ($locale !== null) {
+        return $locale;
+    }
+
+    $best = null;
+    $bestQuality = 0.0;
+    foreach (explode(',', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) as $entry) {
+        $parts = explode(';', $entry);
+        $code = primary_language($parts[0]);
+        $quality = preg_match('/^\s*q\s*=\s*([\d.]+)/i', $parts[1] ?? '', $m) === 1 ? (float) $m[1] : 1.0;
+        if ($quality > $bestQuality && in_array($code, ADMIN_LOCALES, true)) {
+            $best = $code;
+            $bestQuality = $quality;
+        }
+    }
+
+    $fallback = primary_language((string) config('locale', 'de'));
+    return $locale = $best ?? (in_array($fallback, ADMIN_LOCALES, true) ? $fallback : 'de');
+}
+
+/** "de-AT" => "de" */
+function primary_language(string $tag): string
+{
+    return strtolower(trim(preg_split('/[-_]/', $tag)[0]));
+}
+
+/**
+ * Translate an admin UI string. Keys live in app/lang/{locale}.php, and ":name" placeholders are
+ * filled from $params. A key missing in the current language falls back to German, then to the key.
+ * Returns plain text, so escape it with e() in views.
+ */
+function t(string $key, array $params = []): string
+{
+    static $strings = null;
+    if ($strings === null) {
+        $strings = array_replace(
+            require __DIR__ . '/lang/de.php',
+            require __DIR__ . '/lang/' . admin_locale() . '.php'
+        );
+    }
+
+    $replace = [];
+    foreach ($params as $name => $value) {
+        $replace[':' . $name] = (string) $value;
+    }
+    return strtr($strings[$key] ?? $key, $replace);
+}
+
+/** Like format_date_de(), but in the language of the admin UI. */
+function format_date_admin(?string $datetime): string
+{
+    $ts = $datetime ? strtotime($datetime) : false;
+    if ($ts === false) {
+        return '';
+    }
+    $months = explode('|', t('date.months'));
+    return t('date.format', [
+        'day' => date('j', $ts),
+        'month' => $months[(int) date('n', $ts) - 1],
+        'year' => date('Y', $ts),
+    ]);
 }
 
 function nav_is_active(array $item, string $path): bool

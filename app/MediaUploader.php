@@ -37,19 +37,19 @@ final class MediaUploader
         $original = (string) ($file['name'] ?? 'upload');
 
         if ($tmp === '' || !is_uploaded_file($tmp)) {
-            throw new RuntimeException('Ungültiger Upload.');
+            throw new RuntimeException(t('upload.invalid'));
         }
         if ($size <= 0 || $size > $this->maxBytes()) {
-            throw new RuntimeException('Datei ist zu groß (max. ' . $this->formatBytes($this->maxBytes()) . ').');
+            throw new RuntimeException(t('upload.too_large_max', ['size' => $this->formatBytes($this->maxBytes())]));
         }
 
         $imageInfo = @getimagesize($tmp);
         if ($imageInfo === false) {
-            throw new RuntimeException('Datei ist kein gültiges Bild.');
+            throw new RuntimeException(t('upload.not_an_image'));
         }
         $mime = (string) ($imageInfo['mime'] ?? '');
         if (!isset(self::ALLOWED[$mime])) {
-            throw new RuntimeException('Nur Bilder erlaubt (JPEG, PNG, WebP, GIF).');
+            throw new RuntimeException(t('upload.type_not_allowed'));
         }
 
         $ext = self::ALLOWED[$mime];
@@ -57,12 +57,12 @@ final class MediaUploader
         $stored = bin2hex(random_bytes(16)) . '.' . $ext;
         $absoluteDir = $this->uploadDir() . '/' . $subdir;
         if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0775, true) && !is_dir($absoluteDir)) {
-            throw new RuntimeException('Upload-Ordner konnte nicht erstellt werden.');
+            throw new RuntimeException(t('upload.mkdir_failed'));
         }
 
         $absolutePath = $absoluteDir . '/' . $stored;
         if (!move_uploaded_file($tmp, $absolutePath)) {
-            throw new RuntimeException('Datei konnte nicht gespeichert werden.');
+            throw new RuntimeException(t('upload.save_failed'));
         }
 
         $alt = $alt !== null ? trim($alt) : '';
@@ -106,12 +106,12 @@ final class MediaUploader
     private function uploadErrorMessage(int $error): string
     {
         return match ($error) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Datei ist zu groß.',
-            UPLOAD_ERR_PARTIAL => 'Upload unvollständig.',
-            UPLOAD_ERR_NO_FILE => 'Keine Datei ausgewählt.',
-            UPLOAD_ERR_NO_TMP_DIR => 'Temporärer Ordner fehlt.',
-            UPLOAD_ERR_CANT_WRITE => 'Schreiben fehlgeschlagen.',
-            default => 'Upload fehlgeschlagen.',
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => t('upload.too_large'),
+            UPLOAD_ERR_PARTIAL => t('upload.partial'),
+            UPLOAD_ERR_NO_FILE => t('upload.no_file'),
+            UPLOAD_ERR_NO_TMP_DIR => t('upload.no_tmp_dir'),
+            UPLOAD_ERR_CANT_WRITE => t('upload.write_failed'),
+            default => t('upload.failed'),
         };
     }
 

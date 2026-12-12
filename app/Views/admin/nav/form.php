@@ -3,40 +3,40 @@
   <form class="form-grid" method="post" action="<?= $isEdit ? '/admin/nav/' . (int) $item['id'] : '/admin/nav' ?>">
     <?= csrf_field() ?>
     <label>
-      Label
+      <?= e(t('field.label')) ?>
       <input type="text" name="label" required value="<?= e($item['label'] ?? '') ?>" />
     </label>
     <label>
-      Link
+      <?= e(t('field.link')) ?>
       <input type="text" name="href" required value="<?= e($item['href'] ?? '') ?>" placeholder="/seite/infos" />
-      <span class="hint">Beispiele: /, /aktuelles, /seite/infos, /beitrag/mein-slug</span>
+      <span class="hint"><?= e(t('nav.href_hint')) ?></span>
     </label>
     <label>
-      Ort
+      <?= e(t('field.location')) ?>
       <select name="location">
-        <option value="main" <?= (($item['location'] ?? 'main') === 'main') ? 'selected' : '' ?>>Hauptnavigation</option>
-        <option value="footer" <?= (($item['location'] ?? '') === 'footer') ? 'selected' : '' ?>>Fußzeile</option>
+        <option value="main" <?= (($item['location'] ?? 'main') === 'main') ? 'selected' : '' ?>><?= e(t('nav.location_main')) ?></option>
+        <option value="footer" <?= (($item['location'] ?? '') === 'footer') ? 'selected' : '' ?>><?= e(t('nav.location_footer')) ?></option>
       </select>
     </label>
     <label>
-      Reihenfolge
+      <?= e(t('field.sort_order')) ?>
       <input type="number" name="sort_order" value="<?= e((string) ($item['sort_order'] ?? 0)) ?>" />
     </label>
     <label>
-      Active-Prefix (optional)
+      <?= e(t('nav.active_prefix')) ?>
       <input type="text" name="active_prefix" value="<?= e($item['active_prefix'] ?? '') ?>" placeholder="/beitrag" />
     </label>
     <label class="form-check">
       <input type="checkbox" name="is_active" value="1" <?= !isset($item) || !empty($item['is_active']) ? 'checked' : '' ?> />
-      Aktiv
+      <?= e(t('field.active')) ?>
     </label>
     <label class="form-check">
       <input type="checkbox" name="exact_match" value="1" <?= !empty($item['exact_match']) ? 'checked' : '' ?> />
-      Exakter Pfad-Match (z. B. Startseite)
+      <?= e(t('nav.exact_match')) ?>
     </label>
     <div class="admin-actions">
-      <button class="btn" type="submit"><?= $isEdit ? 'Speichern' : 'Anlegen' ?></button>
-      <a class="btn btn-secondary" href="/admin/nav">Abbrechen</a>
+      <button class="btn" type="submit"><?= e($isEdit ? t('action.save') : t('action.create')) ?></button>
+      <a class="btn btn-secondary" href="/admin/nav"><?= e(t('action.cancel')) ?></a>
     </div>
   </form>
 </div>
