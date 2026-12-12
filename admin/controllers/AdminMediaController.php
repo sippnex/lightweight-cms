@@ -40,7 +40,7 @@ final class AdminMediaController
             $id = $this->media->create($stored);
 
             if ($wantsJson) {
-                $this->json([
+                json_response([
                     'ok' => true,
                     'id' => $id,
                     'url' => $stored['path'],
@@ -52,8 +52,7 @@ final class AdminMediaController
             redirect('/admin/media');
         } catch (Throwable $e) {
             if ($wantsJson) {
-                http_response_code(422);
-                $this->json(['ok' => false, 'error' => $e->getMessage()]);
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
             }
             flash('error', $e->getMessage());
             redirect('/admin/media');
@@ -84,13 +83,5 @@ final class AdminMediaController
             flash('success', t('media.deleted'));
         }
         redirect('/admin/media');
-    }
-
-    /** @param array<string, mixed> $payload */
-    private function json(array $payload): never
-    {
-        header('Content-Type: application/json; charset=UTF-8');
-        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        exit;
     }
 }

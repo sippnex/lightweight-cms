@@ -97,6 +97,15 @@ function redirect(string $path, int $status = 302): never
     exit;
 }
 
+/** Send JSON and stop, for endpoints that are called by JavaScript. */
+function json_response(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+
 function is_post(): bool
 {
     return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
@@ -144,7 +153,7 @@ function verify_csrf(): void
 {
     $token = $_POST['_csrf'] ?? '';
     if (!is_string($token) || $token === '' || empty($_SESSION['_csrf']) || !hash_equals($_SESSION['_csrf'], $token)) {
-        http_response_code(419);
+        http_response_code(403);
         exit(t('error.csrf'));
     }
 }
@@ -326,6 +335,16 @@ function format_date_de(?string $datetime): string
 function plugin_items(string $plugin, string $collection): array
 {
     return Plugins::items($plugin, $collection);
+}
+
+/**
+ * Load CSS and JS files of a plugin on the current page (public or admin). Call it in a plugin view:
+ * plugin_assets('my-plugin', css: ['css/admin.css'], js: ['js/admin.js']).
+ * Widgets declare their files in plugin.php instead.
+ */
+function plugin_assets(string $plugin, array $css = [], array $js = []): void
+{
+    Plugins::addAssets($plugin, $css, $js);
 }
 
 function nav_is_active(array $item, string $path): bool

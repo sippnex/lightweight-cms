@@ -127,7 +127,20 @@ Entries of all plugin collections, for example calendar events. They are kept wh
 | `data_json` | JSON | field values as declared in `plugin.php`, for example `{ "date": "2027-01-15", "title": "", "location": "" }` |
 | `created_at`, `updated_at` | DATETIME | `updated_at` is set automatically |
 
+### `plugin_migrations`
+SQL files of plugins that have already run. The table is created by `PluginMigrationRepository` when the first plugin with a `migrations/` folder is activated, so it is not in `sql/schema.sql`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `plugin`, `migration` | VARCHAR, PK | for example `contact-form`, `001-create-messages.sql` |
+| `applied_at` | DATETIME | |
+
+### Tables of plugins
+Plugins can create their own tables, see [plugins.md](plugins.md#database-tables). The bundled `contact-form` plugin creates `contact_form_messages`. `bin/install.php` does not empty these tables.
+
 ## Schema changes and migrations
+
+This section is about the core tables. Plugins update their tables automatically.
 
 No migration framework exists. Follow the convention set by the media library:
 

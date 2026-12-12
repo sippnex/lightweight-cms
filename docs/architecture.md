@@ -25,6 +25,7 @@ core/                    # shared by both areas
   Auth.php               # session login against the users table
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
   Plugins.php            # finds and loads plugins, renders widgets and shortcodes
+  PluginRouter.php       # endpoints and admin pages of plugins
   PluginFields.php       # cleans plugin field values by type
   MediaUploader.php      # validates and stores uploaded images
   repositories/          # one class per table, all SQL lives here
@@ -40,7 +41,7 @@ public/
   images/                # demo images used by seed content and the default logo
   uploads/               # media library files (git-ignored)
 themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
-plugins/{slug}/          # plugin.json, plugin.php, views/, css/, js/, lang/ (see plugins.md)
+plugins/{slug}/          # plugin.json, plugin.php, src/, views/, migrations/, css/, js/, lang/ (see plugins.md)
 sql/                     # schema.sql, seed.sql, migrate-*.sql
 bin/                     # install.php, migrate-media.php, lint.php
 config/                  # config.example.php (committed defaults), config.php (local, ignored)
@@ -53,7 +54,7 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
    - The built-in server runs `public/router.php` for every request. It serves existing files under `public/` directly, then serves theme and plugin assets (`/themes/{slug}/{css|js|images|fonts}/…`, `/plugins/…` likewise) through `Theme::resolvePublicAsset()` + `theme_send_file()`, and otherwise hands the request to `index.php`.
    - Apache uses `public/.htaccess`, which rewrites `/themes/*` and `/plugins/*` to `theme-asset.php` and every non-existent path to `index.php`.
 2. **Bootstrap.** `public/index.php` requires `core/bootstrap.php`. That loads the helpers, registers the autoloader (it finds a class by its file name in `core/`, `core/repositories/`, `site/controllers/` and `admin/controllers/`), starts the session and sets error display from `config('debug')`. On first use, `config()` builds the configuration with `load_config()`: the defaults in `config/config.example.php`, then the optional `config/config.php`, then any `CMS_*` environment variables.
-3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. `/admin` and everything below it goes to the admin block, which first calls `Auth::requireLogin()` for every path except `/admin/login`, and ends with `exit`. The first matching arm wins.
+3. **Routing.** `request_path()` normalizes the path (decodes it and strips the trailing slash). Two `match (true)` blocks dispatch it. `/admin` and everything below it goes to the admin block, which first calls `Auth::requireLogin()` for every path except `/admin/login`, and ends with `exit`. The first matching arm wins. Each block has one arm that hands over to `PluginRouter`, for the routes that active plugins declare in `plugin.php`.
 4. **Controller.**
    - Admin controllers call `verify_csrf()` on POST. The login was already checked in step 3.
    - They read `$_GET`/`$_POST`, validate input in a private `validated()` method and call repositories.
@@ -86,6 +87,7 @@ The admin layout reads `$title`, `$success` and `$error` (flash messages).
 | GET | `/post/{slug}` | `PostController::show` | published post, slug `[a-z0-9-]+` |
 | GET | `/page/{slug}` | `PageController::show` | published page, slug `[a-z0-9-]+` |
 | GET | `/aktuelles`, `/beitrag/{slug}`, `/seite/{slug}` | 301 → `/news`, `/post/{slug}`, `/page/{slug}` | former German paths |
+| GET/POST | `/plugin/{slug}/…` | `PluginRouter` → class in `plugins/{slug}/src/` | public endpoints of active plugins |
 | * | anything else | 404 → `pages/not-found` | |
 
 Static files under `public/` (for example `/images/…`, `/uploads/…`, or plain HTML files you drop into `public/`) are served directly by the web server.
@@ -119,6 +121,7 @@ Plugins:
 |--------|------|---------|
 | GET | `/admin/plugins` | `AdminPluginController::index` |
 | POST | `/admin/plugins/activate`, `/admin/plugins/deactivate` | `activate` / `deactivate` (plugin in the `slug` field) |
+| GET/POST | `/admin/plugins/{plugin}/{page}/…` | `PluginRouter` → class in `plugins/{plugin}/src/` |
 | | `/admin/plugins/{plugin}/{collection}` | `AdminPluginItemController`, same CRUD pattern as above |
 
 `/admin/home/create?type=news` preselects the section type.
@@ -139,6 +142,8 @@ Plugins:
   - `current_locale()`: UI language (see below)
   - `format_date()`: date in the UI language
   - `plugin_items('calendar', 'events')`: entries of a plugin collection
+  - `plugin_assets()`: load CSS and JS of a plugin on the current page
+  - `json_response()`: sends JSON and exits
   - `nav_is_active()`
 - **Repositories** return plain associative arrays (`?array` for single rows). They take validated arrays whose keys match the named SQL placeholders exactly. Extra keys make PDO throw.
 - **Controllers** are `final class` with `void` methods. Admin controllers are named `Admin{Name}Controller` and live in `admin/controllers/Admin{Name}Controller.php`.
@@ -163,12 +168,12 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | SQL injection | PDO prepared statements, `ATTR_EMULATE_PREPARES = false`. The only interpolation is the `(int)`-cast `LIMIT` in `PostRepository::published`. |
 | XSS (plain fields) | `e()` on output (`htmlspecialchars`, `ENT_QUOTES`) |
 | XSS (rich text) | `clean_html()` on input: tag allowlist, `on*` attributes stripped, `<a href>` limited to http(s)/mailto/relative/anchor, `<img src>` limited to `/uploads/`, `/images/` or http(s), and `alt` kept. All other attributes are dropped. |
-| CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 419 on mismatch. |
+| CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. |
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
 | Authentication | `password_hash`/`password_verify`, `session_regenerate_id(true)` on login. A single user role: every user is an admin. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB |
 | Theme and plugin assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |
-| Plugins | Trusted code: installed by copying files on the server, never uploaded in the admin. The core handles login, CSRF, validation by field type and SQL for collections. Widget views escape their own output. Shortcodes only run active widgets, with the declared settings. |
+| Plugins | Trusted code: installed by copying files on the server, never uploaded in the admin. The core handles login, CSRF, validation by field type and SQL for collections, and login and CSRF for admin pages of plugins. Widget views escape their own output. Shortcodes only run active widgets, with the declared settings. SQL files in `migrations/` run automatically once the plugin is active. |
 | Secrets | `config/config.php` is git-ignored |
 
 Known weaknesses are listed in [known-issues.md](known-issues.md).

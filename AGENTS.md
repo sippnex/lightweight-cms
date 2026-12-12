@@ -21,12 +21,12 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 
 - Plain PHP (no framework, no Composer), grouped by area: `site/` (public pages, no login), `admin/` (admin UI, login required) and `core/` (shared code). Only `public/` is reachable by browsers.
 - Classes are plain global classes. The autoloader in `core/bootstrap.php` finds them by file name in `core/`, `core/repositories/`, `site/controllers/` and `admin/controllers/`.
-- Front controller: `public/index.php`, which holds **all routes** in two `match (true)` blocks (admin and public).
+- Front controller: `public/index.php`, which holds **all core routes** in two `match (true)` blocks (admin and public). Plugins declare theirs in `plugin.php`, run by `core/PluginRouter.php`.
 - Document root: `public/`. `public/router.php` is the router script for the PHP built-in server. `public/.htaccess` does the same job for Apache.
 - Data access: one repository class per table in `core/repositories/`, using PDO prepared statements through `Database::pdo()`.
 - Views: plain PHP templates in `site/views/` and `admin/views/`, rendered with `render($view, $data, $layout)` from `core/helpers.php`. View names starting with `admin/` come from `admin/views/`, all others from `site/views/`.
 - Themes: `themes/{slug}/` (`theme.json`, `css/`, optional `views/` overrides). Assets are served through PHP because `themes/` sits outside the document root.
-- Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `views/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) and collections (entries with generated admin screens). The calendar is a plugin.
+- Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `src/`, `views/`, `migrations/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) collections (entries with generated admin screens), public endpoints, admin pages and their own tables. Examples: `plugins/calendar/`, `plugins/contact-form/`.
 - UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
 - Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu).
@@ -78,6 +78,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `core/helpers.php` with care.
 - **SQL:** use prepared statements only. Never interpolate request data into SQL.
 - **Admin actions:** the login check for all `/admin` routes is in one place, at the top of the admin block in `public/index.php`. Never add an admin route outside that block, and never widen the exception for `/admin/login`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
+- **Plugin routes:** `PluginRouter` checks CSRF for every POST, and admin pages are behind the login check. Use `'csrf' => false` only for webhooks that verify the sender themselves.
 - **Routing:** state-changing routes must be POST only. Delete actions use `POST /admin/{entity}/{id}/delete`.
 - **Uploads:** go through `MediaUploader` (MIME sniffing via `getimagesize`, random file names, size limit).
 
@@ -104,6 +105,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 | Styling the public site | `themes/{active}/css/*.css` |
 | Change a theme's markup only | `themes/{slug}/views/<same path as site/views>.php` |
 | New widget or list of entries | `plugins/{slug}/` only, see `docs/plugins.md` |
+| Feature with own URLs, admin pages or tables | `plugins/{slug}/` only, modeled on `plugins/contact-form/` |
 | Calendar | `plugins/calendar/` (events are entries in the admin) |
 
 Step-by-step versions of these recipes: `docs/development.md`.
@@ -112,9 +114,10 @@ Step-by-step versions of these recipes: `docs/development.md`.
 
 - **Autoloading goes by file name:** class `FooRepository` must be in `core/repositories/FooRepository.php`, with exactly the same upper and lower case (Linux servers are case-sensitive). Otherwise it fails with "Class not found".
 - **Two schema sources:** `sql/schema.sql` is for fresh installs. Existing databases need an idempotent `sql/migrate-*.sql` file (see `sql/migrate-media.sql` and `bin/migrate-media.php`). Keep them consistent.
+- **Plugin tables** come from `plugins/{slug}/migrations/*.sql`, which run automatically once each. Never edit a published file, add a new one.
 - **Docker DB init** (`schema.sql`, `seed.sql`, `docker/mysql/03-dev-admin.sql`) runs only on the first start of an empty `db_data` volume. Reset with `docker compose down -v`.
 - **Route order matters** in the `match (true)` blocks: the first matching arm wins.
-- **`redirect()` and the JSON helper call `exit`.** Code after them never runs.
+- **`redirect()` and `json_response()` call `exit`.** Code after them never runs.
 - **`flash()` reads once:** reading a flash value removes it.
 - **Theme view override paths** must mirror `site/views/` exactly, for example `themes/x/views/home/index.php`.
 - **`themes/` and `plugins/` are outside the doc root:** their assets are only reachable in `css/`, `js/`, `images/` and `fonts/` subfolders. `.php`, `.json`, `.md` and `.sql` files are blocked (`Theme::resolvePublicAsset`).

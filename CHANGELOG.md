@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Plugins: folders in `plugins/` that are activated in the admin. They add widgets and lists of entries with ready-made admin screens, from a short declaration in `plugin.php`. Guide: `docs/plugins.md`.
 - Widgets can be placed on the homepage (beside the news or full width) and inside pages, posts and free content with **Insert widget** in the editor.
 - Calendar events are edited in the admin under **Events**.
+- Plugins can have their own public URLs, admin pages and database tables. Tables are created and updated automatically, without running SQL by hand.
+- Contact form plugin: a form widget for any page, with the messages listed in the admin. Activate it under **Plugins**.
 
 ### Changed
 - **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).
@@ -35,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The web container now waits until the database has finished importing the demo content.
 - Paths that only start with "admin", such as `/administration`, now show the normal 404 page.
 - The mobile menu of the default theme is now closed until the menu button is pressed.
+- Requests with an invalid CSRF token are now answered with status 403. Apache used to turn the former 419 into a 500.
 - Several calendars on one page no longer share the same HTML ID.
 - Calendar accessibility: the keyboard focus stays in place when you change the month or pick a day, screen readers announce days with their weekday, and weekday names and event dates have enough contrast.
 - The homepage section form now only shows the fields of the selected type.

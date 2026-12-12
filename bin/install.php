@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 $root = dirname(__DIR__);
+require $root . '/core/Database.php';
 $configPath = $root . '/config/config.php';
 $opts = getopt('', [
     'host::',
@@ -130,67 +131,8 @@ function runSqlFile(PDO $pdo, string $path): void
     if ($sql === false) {
         throw new RuntimeException('Could not read: ' . $path);
     }
-    // Strip line comments, then split on ';' only outside of quoted strings
-    // (seed HTML contains entities like &amp; which must not split statements).
-    $sql = preg_replace('/^\s*--.*$/m', '', $sql) ?? $sql;
-    foreach (splitSqlStatements($sql) as $statement) {
+    foreach (Database::statements($sql) as $statement) {
         $pdo->exec($statement);
     }
     echo 'Applied ' . basename($path) . "\n";
-}
-
-/**
- * @return list<string>
- */
-function splitSqlStatements(string $sql): array
-{
-    $statements = [];
-    $buffer = '';
-    $length = strlen($sql);
-    $quote = null;
-
-    for ($i = 0; $i < $length; $i++) {
-        $char = $sql[$i];
-
-        if ($quote !== null) {
-            $buffer .= $char;
-            if ($char === '\\' && $i + 1 < $length) {
-                $buffer .= $sql[++$i];
-                continue;
-            }
-            if ($char === $quote) {
-                // SQL escaped quote: ''
-                if ($char === "'" && $i + 1 < $length && $sql[$i + 1] === "'") {
-                    $buffer .= $sql[++$i];
-                    continue;
-                }
-                $quote = null;
-            }
-            continue;
-        }
-
-        if ($char === "'" || $char === '"') {
-            $quote = $char;
-            $buffer .= $char;
-            continue;
-        }
-
-        if ($char === ';') {
-            $statement = trim($buffer);
-            if ($statement !== '') {
-                $statements[] = $statement;
-            }
-            $buffer = '';
-            continue;
-        }
-
-        $buffer .= $char;
-    }
-
-    $statement = trim($buffer);
-    if ($statement !== '') {
-        $statements[] = $statement;
-    }
-
-    return $statements;
 }

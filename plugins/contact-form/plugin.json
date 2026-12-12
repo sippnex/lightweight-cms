@@ -1,0 +1,8 @@
+{
+  "name": { "en": "Contact form", "de": "Kontaktformular" },
+  "description": {
+    "en": "Contact form for every page. Messages are stored and can be read in the admin.",
+    "de": "Kontaktformular für jede Seite. Nachrichten werden gespeichert und im Admin-Bereich gelesen."
+  },
+  "version": "1.0.0"
+}

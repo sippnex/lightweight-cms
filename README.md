@@ -12,7 +12,7 @@ It ships with a neutral `default` theme and generic demo content that you replac
 - **Themes** for look and feel (swap CSS, optionally override any view)
 - Quill WYSIWYG editor for pages, posts and free HTML sections, with server-side HTML sanitizing
 - Media library: images on disk in `public/uploads/YYYY/MM/`, metadata in MySQL, uploads straight from the editor
-- **Plugins** that add widgets to the homepage, pages and posts. Includes an event calendar (month view and upcoming list) with events edited in the admin
+- **Plugins** that add widgets to the homepage, pages and posts. They can also have their own URLs, admin pages and tables. Includes an event calendar and a contact form
 - Plain PHP, one stylesheet for the admin UI, no npm, no Composer
 
 ## Quick start (Docker, recommended)
@@ -144,7 +144,7 @@ Details: [docs/themes.md](docs/themes.md).
 
 Plugins live in `plugins/{slug}/`. Copy a plugin folder there and activate it under **Plugins** in the admin. Its widgets can then be added as homepage sections, or with **Insert widget** in the editor of pages and posts.
 
-The bundled **`calendar`** plugin is the reference for your own. Guide with a complete example: [docs/plugins.md](docs/plugins.md).
+Two plugins are bundled as references for your own: **`calendar`** (month view and event list) and **`contact-form`** (stores messages, which you read in the admin; not active by default). Guide with a complete example: [docs/plugins.md](docs/plugins.md).
 
 ## Project layout
 

@@ -67,6 +67,7 @@ if (is_admin_path($path)) {
         $path === '/admin/plugins' && $method === 'GET' => $plugins->index(),
         $path === '/admin/plugins/activate' && $method === 'POST' => $plugins->activate(),
         $path === '/admin/plugins/deactivate' && $method === 'POST' => $plugins->deactivate(),
+        ($route = PluginRouter::adminRoute($method, $path)) !== null => PluginRouter::run($route),
         preg_match($collection . '$#', $path, $m) === 1 && $method === 'GET' => $pluginItems($m)->index(),
         preg_match($collection . '/create$#', $path, $m) === 1 && $method === 'GET' => $pluginItems($m)->create(),
         preg_match($collection . '$#', $path, $m) === 1 && $method === 'POST' => $pluginItems($m)->store(),
@@ -88,6 +89,7 @@ match (true) {
     $path === '/news' => (new PostController())->index(),
     preg_match('#^/post/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PostController())->show($m[1]),
     preg_match('#^/page/([a-z0-9\-]+)$#', $path, $m) === 1 => (new PageController())->show($m[1]),
+    ($route = PluginRouter::publicRoute($method, $path)) !== null => PluginRouter::run($route),
 
     // German paths used before the routes were renamed: keep old links working.
     $path === '/aktuelles' => redirect('/news', 301),
