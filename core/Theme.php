@@ -94,8 +94,8 @@ final class Theme
     }
 
     /**
-     * Find a view file. The active theme wins, then "admin/..." comes from admin/views/
-     * and everything else from site/views/.
+     * Find a view file. The active theme wins, then "admin/..." comes from admin/views/,
+     * "plugins/{slug}/..." from that plugin's views/ folder and everything else from site/views/.
      */
     public static function viewPath(string $name): ?string
     {
@@ -103,30 +103,32 @@ final class Theme
         if (is_file($themeFile)) {
             return $themeFile;
         }
-        $coreFile = str_starts_with($name, 'admin/')
-            ? dirname(__DIR__) . '/admin/views/' . substr($name, strlen('admin/')) . '.php'
-            : dirname(__DIR__) . '/site/views/' . $name . '.php';
+        $root = dirname(__DIR__);
+        $parts = explode('/', $name, 3);
+        $coreFile = match (true) {
+            $parts[0] === 'admin' => $root . '/admin/views/' . substr($name, strlen('admin/')) . '.php',
+            $parts[0] === 'plugins' && count($parts) === 3 => $root . '/plugins/' . $parts[1] . '/views/' . $parts[2] . '.php',
+            default => $root . '/site/views/' . $name . '.php',
+        };
         return is_file($coreFile) ? $coreFile : null;
     }
 
     /**
-     * Resolve a request under /themes/{slug}/... to a file inside themes/.
+     * Resolve a request under /themes/{slug}/... or /plugins/{slug}/... to a file in that folder.
      * Blocks PHP/JSON and path traversal.
      */
     public static function resolvePublicAsset(string $requestPath): ?string
     {
-        if (!preg_match('#^/themes/([a-z0-9\-]+)/(css|js|images|fonts)/(.+)$#', $requestPath, $m)) {
+        if (!preg_match('#^/(themes|plugins)/([a-z0-9\-]+)/(css|js|images|fonts)/(.+)$#', $requestPath, $m)) {
             return null;
         }
 
-        $slug = $m[1];
-        $folder = $m[2];
-        $rest = $m[3];
+        [, $area, $slug, $folder, $rest] = $m;
         if (str_contains($rest, '..')) {
             return null;
         }
 
-        $file = self::rootPath($slug) . '/' . $folder . '/' . $rest;
+        $file = dirname(__DIR__) . '/' . $area . '/' . $slug . '/' . $folder . '/' . $rest;
         if (!is_file($file)) {
             return null;
         }

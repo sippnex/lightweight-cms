@@ -89,7 +89,7 @@ final class AdminPageController
         }
         $status = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
         $template = $_POST['template'] ?? 'default';
-        if (!in_array($template, ['default', 'calendar'], true)) {
+        if (!in_array($template, ['default'], true)) {
             $template = 'default';
         }
         if ($title === '') {

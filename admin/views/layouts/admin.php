@@ -25,6 +25,13 @@ $path = request_path();
           <a class="<?= str_starts_with($path, '/admin/posts') ? 'is-active' : '' ?>" href="/admin/posts"><?= e(t('posts.title')) ?></a>
           <a class="<?= str_starts_with($path, '/admin/nav') ? 'is-active' : '' ?>" href="/admin/nav"><?= e(t('nav.title')) ?></a>
           <a class="<?= str_starts_with($path, '/admin/media') ? 'is-active' : '' ?>" href="/admin/media"><?= e(t('media.title')) ?></a>
+          <?php foreach (Plugins::collections() as $pluginSlug => $collections): ?>
+            <?php foreach ($collections as $collectionName => $collection): ?>
+              <?php $href = '/admin/plugins/' . $pluginSlug . '/' . $collectionName; ?>
+              <a class="<?= $path === $href || str_starts_with($path, $href . '/') ? 'is-active' : '' ?>" href="<?= e($href) ?>"><?= e($collection['label']) ?></a>
+            <?php endforeach; ?>
+          <?php endforeach; ?>
+          <a class="<?= $path === '/admin/plugins' ? 'is-active' : '' ?>" href="/admin/plugins"><?= e(t('plugins.title')) ?></a>
           <a href="/" target="_blank" rel="noopener"><?= e(t('layout.view_site')) ?></a>
         </nav>
       </aside>
@@ -48,6 +55,9 @@ $path = request_path();
         <?= $content ?>
       </div>
     </div>
+    <?php if (Plugins::widgets()): ?>
+      <?php view('admin/partials/widget-dialog', ['widgets' => Plugins::widgets()]); ?>
+    <?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script
       src="/js/admin-editor.js"

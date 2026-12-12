@@ -88,6 +88,78 @@
     },
   };
 
+  // "Insert widget" dialog (admin/views/partials/widget-dialog.php). It writes a shortcode such as
+  // [widget calendar limit="3"], which Plugins::renderContent() replaces on the public site.
+  const widgetDialog = document.getElementById("widget-dialog");
+  let insertShortcode = null;
+
+  function addWidgetButton(host, quill) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-secondary editor-widget-button";
+    button.textContent = widgetDialog.dataset.button;
+    button.addEventListener("click", () => {
+      const range = quill.getSelection();
+      const index = range ? range.index : quill.getLength() - 1;
+      insertShortcode = (shortcode) => {
+        // Always on a line of its own, without the formatting of the text around it.
+        const [line, offset] = quill.getLine(index);
+        const isEmptyLine = line.length() <= 1;
+        const start = isEmptyLine ? index : index - offset + line.length();
+        quill.insertText(start, isEmptyLine ? shortcode : `${shortcode}\n`, "user");
+        quill.removeFormat(start, shortcode.length, "user");
+        quill.setSelection(start + shortcode.length, 0, "user");
+      };
+      widgetDialog.showModal();
+    });
+    host.insertAdjacentElement("beforebegin", button);
+  }
+
+  if (widgetDialog) {
+    const form = widgetDialog.querySelector("form");
+    const select = form.querySelector("[data-widget-select]");
+    let shortcode = "";
+
+    const syncFields = () => {
+      form.querySelectorAll("[data-widget]").forEach((fieldset) => {
+        fieldset.hidden = fieldset.dataset.widget !== select.value;
+        fieldset.disabled = fieldset.hidden;
+      });
+    };
+    // Disabled fieldsets are left out, so this reads the selected widget only.
+    const readValues = () => Object.fromEntries(new FormData(form));
+
+    form.querySelectorAll('input[type="text"]').forEach((input) => {
+      input.pattern = '[^"\\[\\]<>]*';
+      input.title = widgetDialog.dataset.noQuotes;
+    });
+    select.addEventListener("change", syncFields);
+    form.querySelector("[data-widget-cancel]").addEventListener("click", () => widgetDialog.close());
+
+    form.addEventListener("submit", () => {
+      const name = select.value;
+      const values = readValues();
+      form.reset();
+      select.value = name;
+      const defaults = readValues();
+      const attributes = Object.keys(values)
+        .filter((key) => values[key] !== defaults[key])
+        .map((key) => ` ${key}="${values[key]}"`)
+        .join("");
+      shortcode = `[widget ${name}${attributes}]`;
+    });
+    // Insert after closing, because the dialog first gives the focus back to its button.
+    widgetDialog.addEventListener("close", () => {
+      if (shortcode) {
+        insertShortcode(shortcode);
+        shortcode = "";
+      }
+      form.reset();
+      syncFields();
+    });
+    syncFields();
+  }
+
   const editors = [];
 
   mounts.forEach((textarea) => {
@@ -122,6 +194,9 @@
     quill.on("text-change", sync);
     sync();
 
+    if (widgetDialog) {
+      addWidgetButton(host, quill);
+    }
     editors.push({ textarea, quill, host });
   });
 

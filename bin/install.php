@@ -55,7 +55,7 @@ try {
 
     // Clean slate so re-running install does not duplicate seed rows.
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-    foreach (['media', 'home_sections', 'nav_items', 'posts', 'pages', 'users'] as $table) {
+    foreach (['plugin_items', 'plugins', 'media', 'home_sections', 'nav_items', 'posts', 'pages', 'users'] as $table) {
         $pdo->exec('TRUNCATE TABLE `' . $table . '`');
     }
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');

@@ -9,11 +9,22 @@ final class HomeController
         $sections = (new HomeSectionRepository())->active();
         $postsRepo = new PostRepository();
         $newsLimit = 3;
-        foreach ($sections as $section) {
+        foreach ($sections as &$section) {
+            $settings = $section['settings'];
             if ($section['type'] === 'news') {
-                $newsLimit = (int) ($section['settings']['limit'] ?? 3);
+                $newsLimit = (int) ($settings['limit'] ?? 3);
+            } elseif ($section['type'] === 'html') {
+                $section['settings']['html'] = Plugins::renderContent((string) ($settings['html'] ?? ''));
+            } elseif ($section['type'] === 'widget') {
+                $section['widget_html'] = Plugins::renderWidget(
+                    (string) ($settings['widget'] ?? ''),
+                    (array) ($settings['options'] ?? [])
+                );
             }
         }
+        unset($section);
+        // Widgets of missing or inactive plugins render nothing, so drop the whole section.
+        $sections = array_filter($sections, static fn (array $s): bool => ($s['widget_html'] ?? null) !== '');
 
         render('home/index', [
             'title' => site_name(),
@@ -21,7 +32,7 @@ final class HomeController
             'bodyClass' => 'content content--home',
             'sections' => $sections,
             'newsPosts' => $postsRepo->published($newsLimit),
-            'scripts' => ['/js/events.js', '/js/calendar.js', '/js/main.js'],
+            'scripts' => ['/js/main.js'],
         ]);
     }
 }
