@@ -11,7 +11,7 @@ declare(strict_types=1);
 return [
     'app_name' => 'Lightweight CMS',
     'site_name' => 'Demo Site',
-    'footer_text' => 'Demo Site. Alle Rechte vorbehalten.',
+    'footer_text' => 'Demo Site. All rights reserved.',
     'meta_description' => 'Demo Site', // homepage <meta name="description">
     'locale' => 'de', // <html lang> on public pages, fallback language of the admin UI
     'theme' => 'default', // folder in themes/

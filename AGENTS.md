@@ -83,6 +83,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - Meet WCAG 2.1 AA basics: contrast, labels on every form control, `alt` on images (`alt=""` for decorative ones), `aria-current="page"` for the active nav item.
 - **Admin UI text is translated** (German and English). Never hard-code it: add a key to **every** file in `app/lang/` and output it with `e(t('key'))`. JavaScript gets its strings through `data-*` attributes.
 - **Public UI text is German** and hard-coded in views and controllers.
+- **Demo content is English:** `sql/seed.sql`, `public/js/events.js` and the default texts in `config/config.example.php` and `bin/install.php`.
 - Write German strings with the formal "Sie". Code, comments and docs are in English.
 
 ## Common tasks: where to touch

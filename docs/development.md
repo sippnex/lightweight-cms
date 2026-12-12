@@ -12,7 +12,7 @@
    | `--db` | `lightweight_cms` |
    | `--admin-email` / `--admin-pass` / `--admin-name` | `admin@example.local` / `change-me` / `Administrator` |
    | `--theme` | `default` |
-   | `--site-name` | `Meine Website` |
+   | `--site-name` | `My Website` |
 
    Flags take the form `--key=value`.
 
@@ -43,7 +43,7 @@ The project has no automated tests yet. Before you call a change done:
 1. **Lint:** run `docker compose exec web php bin/lint.php` (or `php bin/lint.php` with local PHP), which must print `Lint OK`.
 2. **Smoke test** whatever you touched, with the dev server running:
    - [ ] `/` renders every active home section, with no PHP warnings (keep `debug` set to `true` locally)
-   - [ ] `/aktuelles`, one `/beitrag/{slug}`, one `/seite/{slug}`, `/seite/termine` (calendar)
+   - [ ] `/aktuelles`, one `/beitrag/{slug}`, one `/seite/{slug}`, `/seite/events` (calendar)
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
    - [ ] admin: log in, then create, edit and delete the entity you changed, check the flash messages, then log out

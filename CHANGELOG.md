@@ -14,8 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - Admin lists show readable labels for status, navigation location and section type instead of the raw database values.
+- Demo content for fresh installs is now in English, including page slugs (for example `/seite/about-us`), sample events and the default footer text.
 
 ### Fixed
+- Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
 - Uploads up to the configured 5 MB now work in Docker. PHP's 2 MB default used to reject them.
 - The web container now waits until the database has finished importing the demo content.
