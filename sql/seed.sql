@@ -1,48 +1,50 @@
 -- Neutral demo content for a fresh install. Replace or delete it in the admin.
 -- Admin user is created/updated by bin/install.php (do not rely on a seeded password here).
 
+SET NAMES utf8mb4;
+
 INSERT INTO pages (title, slug, meta_description, body_html, status, template) VALUES
 (
-  'Über uns',
-  'ueber-uns',
-  'Wer wir sind und was wir tun.',
-  '<h2>Wer wir sind</h2>
-<p>Dies ist eine Beispielseite. Beschreiben Sie hier, wer Sie sind und was Ihr Angebot ausmacht.</p>
-<h2>So bearbeiten Sie diese Seite</h2>
-<p>Melden Sie sich im Admin-Bereich an und öffnen Sie <strong>Seiten</strong>. Dort können Sie Titel, Adresse (Slug), Inhalt und Status jeder Seite ändern.</p>',
+  'About us',
+  'about-us',
+  'Who we are and what we do.',
+  '<h2>Who we are</h2>
+<p>This is a sample page. Use it to describe who you are and what makes your offer special.</p>
+<h2>How to edit this page</h2>
+<p>Log in to the admin area and open <strong>Pages</strong>. There you can change the title, address (slug), content and status of every page.</p>',
   'published',
   'default'
 ),
 (
-  'Termine',
-  'termine',
-  'Kommende Termine im Überblick.',
-  '<p>Alle kommenden Termine im Überblick. Die Termine werden in <code>public/js/events.js</code> gepflegt.</p>',
+  'Events',
+  'events',
+  'Upcoming events at a glance.',
+  '<p>All upcoming events at a glance. The events are maintained in <code>public/js/events.js</code>.</p>',
   'published',
   'calendar'
 ),
 (
-  'Kontakt',
-  'kontakt',
-  'So erreichen Sie uns.',
-  '<p>Beispiel-Organisation<br />Musterstraße 1<br />12345 Musterstadt</p>
-<p>E-Mail: <a href="mailto:info@example.org">info@example.org</a></p>',
+  'Contact',
+  'contact',
+  'How to reach us.',
+  '<p>Sample Organization<br />1 Sample Street<br />12345 Sampletown</p>
+<p>Email: <a href="mailto:info@example.org">info@example.org</a></p>',
   'published',
   'default'
 ),
 (
-  'Impressum',
-  'impressum',
-  'Impressum',
-  '<p>Bitte ergänzen Sie hier die gesetzlich vorgeschriebenen Angaben zum Anbieter dieser Website.</p>',
+  'Legal notice',
+  'legal-notice',
+  'Legal notice',
+  '<p>Please add the legally required information about the provider of this website here.</p>',
   'published',
   'default'
 ),
 (
-  'Datenschutz',
-  'datenschutz',
-  'Datenschutzerklärung',
-  '<p>Bitte ergänzen Sie hier Ihre Datenschutzerklärung.</p>',
+  'Privacy',
+  'privacy',
+  'Privacy policy',
+  '<p>Please add your privacy policy here.</p>',
   'published',
   'default'
 )
@@ -50,15 +52,15 @@ ON DUPLICATE KEY UPDATE title = VALUES(title);
 
 INSERT INTO posts (title, slug, teaser, body_html, image_path, image_alt, status, published_at) VALUES
 (
-  'Willkommen bei Lightweight CMS',
-  'willkommen',
-  'Ihre neue Website ist eingerichtet. Hier erfahren Sie, wie es weitergeht.',
-  '<p>Herzlichen Glückwunsch, die Installation war erfolgreich. Alle Inhalte dieser Website sind Beispiele und können im Admin-Bereich unter <code>/admin</code> bearbeitet oder gelöscht werden.</p>
+  'Welcome to Lightweight CMS',
+  'welcome',
+  'Your new website is set up. Here is what to do next.',
+  '<p>Congratulations, the installation was successful. All content on this website is sample content. You can edit or delete it in the admin area at <code>/admin</code>.</p>
 <ul>
-<li><strong>Startseite:</strong> Abschnitte anlegen, sortieren und ein- oder ausblenden.</li>
-<li><strong>Seiten und Beiträge:</strong> Inhalte mit dem Editor schreiben und veröffentlichen.</li>
-<li><strong>Navigation:</strong> Menüeinträge für Kopf- und Fußzeile pflegen.</li>
-<li><strong>Mediathek:</strong> Bilder hochladen und in Inhalte einfügen.</li>
+<li><strong>Homepage:</strong> create, sort, show and hide sections.</li>
+<li><strong>Pages and posts:</strong> write and publish content with the editor.</li>
+<li><strong>Navigation:</strong> manage the menu items in the header and footer.</li>
+<li><strong>Media library:</strong> upload images and insert them into your content.</li>
 </ul>',
   '/images/placeholder.svg',
   '',
@@ -66,21 +68,21 @@ INSERT INTO posts (title, slug, teaser, body_html, image_path, image_alt, status
   '2026-12-01 10:00:00'
 ),
 (
-  'Die Startseite gestalten',
-  'startseite-gestalten',
-  'Die Startseite besteht aus Abschnitten, die Sie frei anordnen können.',
-  '<p>Unter <strong>Startseite</strong> im Admin-Bereich stehen fünf Abschnittstypen zur Verfügung: Hero, Neuigkeiten, Kalender, Entdecken und freier Inhalt.</p>
-<p>Über die Reihenfolge legen Sie fest, wie die Abschnitte angeordnet werden. Inaktive Abschnitte bleiben gespeichert, werden aber nicht angezeigt.</p>',
+  'Design your homepage',
+  'design-your-homepage',
+  'The homepage is made up of sections that you can arrange freely.',
+  '<p>Five section types are available under <strong>Homepage</strong> in the admin area: hero, news, calendar, discover and free content.</p>
+<p>The order number determines how the sections are arranged. Inactive sections are kept but not displayed.</p>',
   '/images/placeholder.svg',
   '',
   'published',
   '2026-11-24 10:00:00'
 ),
 (
-  'Bilder hochladen',
-  'bilder-hochladen',
-  'Bilder landen in der Mediathek und lassen sich direkt im Editor einfügen.',
-  '<p>Laden Sie Bilder in der <strong>Mediathek</strong> hoch oder nutzen Sie die Bild-Schaltfläche im Editor. Vergeben Sie einen aussagekräftigen Alternativtext, damit Ihre Inhalte barrierefrei bleiben.</p>',
+  'Upload images',
+  'upload-images',
+  'Images are stored in the media library and can be inserted directly in the editor.',
+  '<p>Upload images in the <strong>Media library</strong> or use the image button in the editor. Add a meaningful alt text to keep your content accessible.</p>',
   '/images/placeholder.svg',
   '',
   'published',
@@ -89,14 +91,14 @@ INSERT INTO posts (title, slug, teaser, body_html, image_path, image_alt, status
 ON DUPLICATE KEY UPDATE title = VALUES(title);
 
 INSERT INTO nav_items (label, href, location, sort_order, is_active, exact_match, active_prefix) VALUES
-('Startseite', '/', 'main', 10, 1, 1, NULL),
-('Aktuelles', '/aktuelles', 'main', 20, 1, 0, '/beitrag'),
-('Über uns', '/seite/ueber-uns', 'main', 30, 1, 0, NULL),
-('Termine', '/seite/termine', 'main', 40, 1, 0, NULL),
-('Kontakt', '/seite/kontakt', 'main', 50, 1, 0, NULL),
-('Kontakt', '/seite/kontakt', 'footer', 10, 1, 0, NULL),
-('Impressum', '/seite/impressum', 'footer', 20, 1, 0, NULL),
-('Datenschutz', '/seite/datenschutz', 'footer', 30, 1, 0, NULL);
+('Home', '/', 'main', 10, 1, 1, NULL),
+('News', '/aktuelles', 'main', 20, 1, 0, '/beitrag'),
+('About us', '/seite/about-us', 'main', 30, 1, 0, NULL),
+('Events', '/seite/events', 'main', 40, 1, 0, NULL),
+('Contact', '/seite/contact', 'main', 50, 1, 0, NULL),
+('Contact', '/seite/contact', 'footer', 10, 1, 0, NULL),
+('Legal notice', '/seite/legal-notice', 'footer', 20, 1, 0, NULL),
+('Privacy', '/seite/privacy', 'footer', 30, 1, 0, NULL);
 
 INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VALUES
 (
@@ -104,24 +106,24 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
   'Hero',
   JSON_OBJECT(
     'brand', 'Lightweight CMS',
-    'heading', 'Ihre Website. Einfach gepflegt.',
-    'lead', 'Dies ist eine Beispiel-Startseite. Passen Sie Texte, Bilder und Abschnitte im Admin-Bereich an.',
+    'heading', 'Your website. Easy to maintain.',
+    'lead', 'This is a sample homepage. Customize the texts, images and sections in the admin area.',
     'image', '/images/banner-home.svg',
-    'primary_label', 'Aktuelles',
+    'primary_label', 'News',
     'primary_href', '/aktuelles',
-    'secondary_label', 'Über uns',
-    'secondary_href', '/seite/ueber-uns'
+    'secondary_label', 'About us',
+    'secondary_href', '/seite/about-us'
   ),
   10,
   1
 ),
 (
   'news',
-  'Aktuelles',
+  'News',
   JSON_OBJECT(
-    'subtitle', 'Die neuesten Beiträge',
+    'subtitle', 'The latest posts',
     'limit', 3,
-    'more_label', 'Alle Beiträge ansehen',
+    'more_label', 'View all posts',
     'more_href', '/aktuelles'
   ),
   20,
@@ -129,24 +131,24 @@ INSERT INTO home_sections (type, title, settings_json, sort_order, is_active) VA
 ),
 (
   'calendar',
-  'Termine',
+  'Events',
   JSON_OBJECT(
-    'subtitle', 'Kommende Termine',
+    'subtitle', 'Upcoming events',
     'upcoming_limit', 4,
-    'more_href', '/seite/termine'
+    'more_href', '/seite/events'
   ),
   30,
   1
 ),
 (
   'discover',
-  'Entdecken',
+  'Discover',
   JSON_OBJECT(
-    'subtitle', 'Mehr über uns',
+    'subtitle', 'More about us',
     'items', JSON_ARRAY(
-      JSON_OBJECT('title', 'Über uns', 'text', 'Wer wir sind und was wir tun.', 'href', '/seite/ueber-uns'),
-      JSON_OBJECT('title', 'Termine', 'text', 'Alle kommenden Termine im Kalender.', 'href', '/seite/termine'),
-      JSON_OBJECT('title', 'Kontakt', 'text', 'So erreichen Sie uns.', 'href', '/seite/kontakt')
+      JSON_OBJECT('title', 'About us', 'text', 'Who we are and what we do.', 'href', '/seite/about-us'),
+      JSON_OBJECT('title', 'Events', 'text', 'All upcoming events in the calendar.', 'href', '/seite/events'),
+      JSON_OBJECT('title', 'Contact', 'text', 'How to reach us.', 'href', '/seite/contact')
     )
   ),
   40,

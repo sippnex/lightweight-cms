@@ -13,7 +13,6 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 | B4 | Medium | Every calendar section on the homepage uses `id="home-calendar"`, so two of them produce duplicate IDs. | `app/Views/home/index.php` | Append the section ID: `home-calendar-<?= (int) $section['id'] ?>`. |
 | B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `app/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
 | B6 | Low | `str_starts_with($path, '/admin')` also captures paths like `/administration` and returns the admin 404. | `public/index.php` | Match `/admin` exactly, or `/admin/` as a prefix. |
-| B7 | Medium | Umlauts in the demo content are garbled on a fresh Docker database ("Ãœber uns"), because `seed.sql` is imported without a declared charset. | `sql/seed.sql` | Add `SET NAMES utf8mb4;` at the top, as in `schema.sql`. |
 
 ## Security hardening
 

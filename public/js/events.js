@@ -5,17 +5,17 @@
 window.CMS_EVENTS = [
   {
     date: "2027-01-15",
-    title: "Beispieltermin: Neujahrsempfang",
-    location: "Musterort",
+    title: "Sample event: New Year reception",
+    location: "Sampletown",
   },
   {
     date: "2027-02-05",
-    title: "Beispieltermin: Infoabend",
+    title: "Sample event: Info evening",
     location: "Online",
   },
   {
     date: "2027-03-12",
-    title: "Beispieltermin: Workshop",
-    location: "Musterort",
+    title: "Sample event: Workshop",
+    location: "Sampletown",
   },
 ];

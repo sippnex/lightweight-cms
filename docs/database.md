@@ -83,7 +83,7 @@ Ordered blocks of the homepage.
 { "subtitle": "", "limit": 3, "more_label": "Alle Beiträge", "more_href": "/aktuelles" }
 
 // calendar: events come from public/js/events.js
-{ "subtitle": "", "upcoming_limit": 4, "more_href": "/seite/termine" }  // more_href optional
+{ "subtitle": "", "upcoming_limit": 4, "more_href": "/seite/events" }  // more_href optional
 
 // discover: list of link cards (admin input: one "Title|Text|Link" per line)
 { "subtitle": "", "items": [ { "title": "", "text": "", "href": "" } ] }

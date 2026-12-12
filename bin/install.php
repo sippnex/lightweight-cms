@@ -40,7 +40,7 @@ $adminEmail = $opts['admin-email'] ?? ($nonInteractive ? 'admin@example.local' :
 $adminPassword = $opts['admin-pass'] ?? ($nonInteractive ? 'change-me' : ask('Admin password', 'change-me'));
 $adminName = $opts['admin-name'] ?? ($nonInteractive ? 'Administrator' : ask('Admin name', 'Administrator'));
 $theme = $opts['theme'] ?? ($nonInteractive ? 'default' : ask('Theme (folder in themes/)', 'default'));
-$siteName = $opts['site-name'] ?? ($nonInteractive ? 'Meine Website' : ask('Site name', 'Meine Website'));
+$siteName = $opts['site-name'] ?? ($nonInteractive ? 'My Website' : ask('Site name', 'My Website'));
 
 try {
     $dsn = "mysql:host={$host};port={$port};charset=utf8mb4";
@@ -72,7 +72,7 @@ try {
     $configData = [
         'app_name' => 'Lightweight CMS',
         'site_name' => $siteName,
-        'footer_text' => rtrim($siteName, '.') . '. Alle Rechte vorbehalten.',
+        'footer_text' => rtrim($siteName, '.') . '. All rights reserved.',
         'locale' => 'de',
         'theme' => $theme,
         'logo' => null,

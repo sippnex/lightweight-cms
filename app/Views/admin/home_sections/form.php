@@ -55,7 +55,7 @@ foreach (($settings['items'] ?? []) as $item) {
       <legend><?= e(t('home.type_calendar')) ?></legend>
       <label><?= e(t('field.subtitle')) ?> <input type="text" name="subtitle" value="<?= e($settings['subtitle'] ?? '') ?>" /></label>
       <label><?= e(t('home.calendar_limit')) ?> <input type="number" name="upcoming_limit" value="<?= e((string) ($settings['upcoming_limit'] ?? 4)) ?>" /></label>
-      <label><?= e(t('home.calendar_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '') ?>" placeholder="/seite/termine" /></label>
+      <label><?= e(t('home.calendar_more_link')) ?> <input type="text" name="more_href" value="<?= e($settings['more_href'] ?? '') ?>" placeholder="/seite/events" /></label>
     </fieldset>
 
     <fieldset class="form-grid" data-type-fields="discover">
