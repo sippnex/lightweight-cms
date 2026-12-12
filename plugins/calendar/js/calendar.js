@@ -122,6 +122,12 @@
       }
     }
 
+    // Rendering replaces all buttons, so give the focus back to the one that was used.
+    function renderAndFocus(selector) {
+      render();
+      root.querySelector(selector).focus();
+    }
+
     function render() {
       const first = startOfMonth(viewYear, viewMonth);
       const leading = mondayIndex(first);
@@ -151,7 +157,7 @@
           .filter(Boolean)
           .join(" ");
 
-        const dateLabel = formatDate(date, { day: "numeric", month: "long", year: "numeric" });
+        const dateLabel = formatLongDate(date);
         const label = hasEvents
           ? (dayEvents.length === 1 ? texts.dayOne : texts.dayMany)
               .replace(":date", dateLabel)
@@ -185,8 +191,8 @@
               </button>
             </div>
 
-            <div class="calendar-grid" role="grid" aria-labelledby="${root.id}-month">
-              ${WEEKDAYS.map((day) => `<div class="calendar-weekday" role="columnheader">${day}</div>`).join("")}
+            <div class="calendar-grid" role="group" aria-labelledby="${root.id}-month">
+              ${WEEKDAYS.map((day) => `<div class="calendar-weekday">${day}</div>`).join("")}
               ${cells.join("")}
             </div>
           </section>
@@ -221,7 +227,7 @@
         viewYear = previous.getFullYear();
         viewMonth = previous.getMonth();
         selected = startOfMonth(viewYear, viewMonth);
-        render();
+        renderAndFocus('[data-nav="prev"]');
       });
 
       root.querySelector('[data-nav="next"]').addEventListener("click", () => {
@@ -229,13 +235,13 @@
         viewYear = next.getFullYear();
         viewMonth = next.getMonth();
         selected = startOfMonth(viewYear, viewMonth);
-        render();
+        renderAndFocus('[data-nav="next"]');
       });
 
       root.querySelectorAll(".calendar-day").forEach((button) => {
         button.addEventListener("click", () => {
           selected = new Date(viewYear, viewMonth, Number(button.dataset.day), 12);
-          render();
+          renderAndFocus(`[data-day="${button.dataset.day}"]`);
         });
       });
     }

@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Paths that only start with "admin", such as `/administration`, now show the normal 404 page.
 - The mobile menu of the default theme is now closed until the menu button is pressed.
 - Several calendars on one page no longer share the same HTML ID.
+- Calendar accessibility: the keyboard focus stays in place when you change the month or pick a day, screen readers announce days with their weekday, and weekday names and event dates have enough contrast.
 - The homepage section form now only shows the fields of the selected type.
 
 ### Security

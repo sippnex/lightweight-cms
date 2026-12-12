@@ -72,7 +72,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-subtle, #7a8694);
+  color: var(--color-subtle, #637080);
 }
 
 .calendar-cell.is-empty {
@@ -158,7 +158,7 @@
 }
 
 .calendar-event-list time {
-  color: var(--color-subtle, #7a8694);
+  color: var(--color-subtle, #637080);
   font-size: 0.9rem;
 }
 
@@ -177,7 +177,7 @@
 
 .calendar-empty {
   margin: 0;
-  color: var(--color-subtle, #7a8694);
+  color: var(--color-subtle, #637080);
 }
 
 .calendar-more {
