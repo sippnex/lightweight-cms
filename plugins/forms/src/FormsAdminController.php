@@ -95,8 +95,8 @@ final class FormsAdminController
     }
 
     /**
-     * Forms that this form can repeat: all others without repeated forms, because there is only one
-     * level. A form that is repeated itself cannot repeat others. @return array<int, string>
+     * Forms that this form can insert: all others that do not insert a form, because there is only one
+     * level. A form that is inserted itself cannot insert others. @return array<int, string>
      */
     private function repeatable(?int $id): array
     {
@@ -135,8 +135,11 @@ final class FormsAdminController
                 'type' => $type,
                 'label' => $label,
                 'required' => isset($input['required']),
+                'key_field' => $type !== 'form' && isset($input['key_field']),
                 'options' => array_values(array_unique(array_filter($options, static fn (string $o): bool => $o !== ''))),
                 'form_id' => (int) ($input['form_id'] ?? 0),
+                // Unchecked: the other form is inserted once, and entry_label, min and max are not used.
+                'multiple' => isset($input['multiple']),
                 'entry_label' => trim($input['entry_label'] ?? ''),
                 'min' => $min,
                 'max' => min(FormsValidator::MAX_ENTRIES, max(1, $min, (int) ($input['max'] ?? 20))),

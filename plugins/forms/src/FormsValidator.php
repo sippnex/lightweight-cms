@@ -35,12 +35,19 @@ final class FormsValidator
                 }
             }
             $count = count($values[$key]);
+            $min = self::minEntries($field);
             $max = self::maxEntries($form, $field, $repeated);
-            if ($count < $field['min'] || $count > $max) {
-                $errors[$key] = t('forms.error_count', ['min' => $field['min'], 'max' => $max]);
+            if ($count < $min || $count > $max) {
+                $errors[$key] = t('forms.error_count', ['min' => $min, 'max' => $max]);
             }
         }
         return ['values' => $values, 'errors' => array_filter($errors)];
+    }
+
+    /** How many entries a visitor must add. A form that is inserted once has exactly one. */
+    public static function minEntries(array $field): int
+    {
+        return $field['multiple'] ? $field['min'] : 1;
     }
 
     /**
@@ -49,9 +56,12 @@ final class FormsValidator
      */
     public static function maxEntries(array $form, array $field, array $repeated): int
     {
+        if (!$field['multiple']) {
+            return 1;
+        }
         $blocks = count(array_filter($form['fields'], static fn (array $f): bool => $f['type'] === 'form'));
         $inputs = (int) (ini_get('max_input_vars') ?: 1000) - count($form['fields']) - 10;
-        $perEntry = max(1, count($repeated[$field['form_id']]['fields'] ?? []));
+        $perEntry = count($repeated[$field['form_id']]['fields'] ?? []) + 1; // + the hidden "_entry" input
         return max(1, min($field['max'], intdiv(intdiv($inputs, $blocks), $perEntry)));
     }
 

@@ -104,16 +104,20 @@ Activate it in the admin. **Questions** now appears in the sidebar, and `[widget
 
 Activate **Forms** under **Plugins**. Then build a form under **Forms** in the sidebar and add it to a page with **Insert widget**. Submissions are listed per form in the admin.
 
-**Register one person or a whole group with the same form.** A form can repeat another form:
+**Register one person or a whole group with the same form.** A form can insert another form, once or repeatable:
 
 1. Create the form *Participant* with the fields for one person, such as name and date of birth. Put it on a page for people who register themselves.
-2. Create the form *Club registration* with the fields for the club. Add a field of the type **Repeat another form**, choose *Participant* and set the minimum and maximum number. Put this form on a second page.
+2. Create the form *Club registration* with the fields for the club. Add a field of the type **Insert another form**, choose *Participant*, tick **Repeatable** and set the minimum and maximum number. Put this form on a second page.
 
 Visitors of the second page add as many participants as they need and send everything at once. Every participant appears in the submissions of *Participant*, no matter how they registered. Entries from a club link to the club's submission. When you change the fields of *Participant*, both pages change.
 
+Leave **Repeatable** unticked to insert the other form exactly once, for example a shared *Address* form in several forms.
+
+**Key fields.** Tick **Key field** for the fields that identify an entry, such as the name. Visitors can collapse the entries of a repeated form, and a collapsed entry shows only its key fields (or its first field, if there are none). The list of submissions in the admin shows the key fields as columns (or the first five fields).
+
 Good to know:
 
-- There is one level: a form that repeats another form cannot be repeated itself.
+- There is one level: a form that inserts another form cannot be inserted itself.
 - One submission can hold at most 100 entries per repeated form. Forms with many fields allow fewer, because PHP accepts a limited number of inputs (`max_input_vars`, 1000 by default).
 - Deleting a submission also deletes the entries that were sent with it.
 - Submissions keep the labels they were sent with, so they stay readable after you change a form.

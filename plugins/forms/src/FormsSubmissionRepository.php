@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Submissions. "data" is a list of key, label, type and value. The labels are stored too, so that old
- * submissions stay readable after a form was changed. "values" is the same list with the keys as index.
+ * Submissions. "data" is a list of key, label, type and value (for inserted forms: the number of entries,
+ * and "multiple"). The labels are stored too, so that old submissions stay readable after a form was
+ * changed. "values" is the same list with the keys as index.
  */
 final class FormsSubmissionRepository
 {
@@ -104,12 +105,13 @@ final class FormsSubmissionRepository
         $data = [];
         foreach ($form['fields'] as $field) {
             $value = $values[$field['key']];
-            $data[] = [
+            $item = [
                 'key' => $field['key'],
                 'label' => $field['label'],
                 'type' => $field['type'],
                 'value' => $field['type'] === 'form' ? count($value) : $value,
             ];
+            $data[] = $field['type'] === 'form' ? $item + ['multiple' => $field['multiple']] : $item;
         }
         $stmt = Database::pdo()->prepare(
             'INSERT INTO forms_submissions (form_id, parent_id, parent_field, data_json, page) VALUES (?, ?, ?, ?, ?)'

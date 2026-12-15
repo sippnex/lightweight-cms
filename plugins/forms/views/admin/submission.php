@@ -19,6 +19,13 @@
       <?php continue; ?>
     <?php endif; ?>
     <?php $rows = $entries[$item['key']] ?? []; ?>
+    <?php if (!($item['multiple'] ?? true)): ?>
+      <h2><?= e($item['label']) ?></h2>
+      <?php foreach ($rows[0]['data'] ?? [] as $cell): ?>
+        <p><strong><?= e($cell['label']) ?></strong><br /><?= nl2br(e($text($cell))) ?: '–' ?></p>
+      <?php endforeach; ?>
+      <?php continue; ?>
+    <?php endif; ?>
     <h2><?= e($item['label']) ?> (<?= count($rows) ?>)</h2>
     <?php if ($rows): ?>
       <div style="overflow-x: auto">

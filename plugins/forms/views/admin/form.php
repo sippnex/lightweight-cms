@@ -1,8 +1,8 @@
 <?php
 plugin_assets('forms', css: ['css/admin.css'], js: ['js/admin.js']);
 $newField = [
-    'key' => '', 'type' => 'text', 'label' => '', 'required' => false, 'options' => [],
-    'form_id' => 0, 'entry_label' => '', 'min' => 1, 'max' => 20,
+    'key' => '', 'type' => 'text', 'label' => '', 'required' => false, 'key_field' => false, 'options' => [],
+    'form_id' => 0, 'multiple' => true, 'entry_label' => '', 'min' => 1, 'max' => 20,
 ];
 ?>
 <div class="admin-card">

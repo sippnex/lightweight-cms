@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /**
  * The forms built in the admin. Each field is an array with: key (never changes), type, label,
- * required, options (select), and for the type "form": form_id, entry_label, min and max.
+ * required, key_field (shown in lists and collapsed entries), options (select), and for the type
+ * "form": form_id, multiple (repeatable or inserted once), entry_label, min and max.
  */
 final class FormsRepository
 {
@@ -30,7 +31,7 @@ final class FormsRepository
         return $row ? $this->decode($row) : null;
     }
 
-    /** The forms that a form repeats: id => form. */
+    /** The forms that a form inserts (once or repeated): id => form. */
     public function repeated(array $form): array
     {
         $forms = [];
@@ -42,7 +43,7 @@ final class FormsRepository
         return array_filter($forms);
     }
 
-    /** Names of the forms that repeat this form. @return list<string> */
+    /** Names of the forms that insert this form. @return list<string> */
     public function usedBy(int $id): array
     {
         $names = [];
@@ -90,7 +91,9 @@ final class FormsRepository
     private function decode(array $row): array
     {
         $row['id'] = (int) $row['id'];
-        $row['fields'] = json_decode((string) $row['fields_json'], true) ?: [];
+        $fields = json_decode((string) $row['fields_json'], true) ?: [];
+        // Forms saved before these settings existed repeated other forms and had no key fields.
+        $row['fields'] = array_map(static fn (array $field): array => $field + ['multiple' => true, 'key_field' => false], $fields);
         return $row;
     }
 }

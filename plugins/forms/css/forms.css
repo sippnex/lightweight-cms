@@ -6,8 +6,9 @@
   max-width: 640px;
 }
 
+/* Wins over the display of every rule below, for example of icon buttons that wait for JavaScript. */
 .forms [hidden] {
-  display: none;
+  display: none !important;
 }
 
 .forms-field {
@@ -95,13 +96,224 @@
   font-weight: 700;
 }
 
-.forms-entries {
-  display: grid;
-  gap: 1rem;
+/* Repeated forms: a table whose rows open into the fields of one entry. */
+
+.forms-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.forms-entry {
+.forms-group-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  margin-bottom: -0.5rem;
+}
+
+.forms .forms-link {
+  min-height: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand, #0f6b4c);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.forms .forms-link:hover {
+  background: none;
+  color: var(--color-brand-dark, #0a4d37);
+  text-decoration: underline;
+}
+
+.forms-table {
+  border: 1px solid var(--color-surface-strong, #e4ece7);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+/* Header and rows share the columns: toggle, number, cells, remove. */
+.forms-table-head,
+.forms-entry-head {
+  display: grid;
+  grid-template-columns: 2.5rem 1.75rem minmax(0, 1fr) 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3rem 0.5rem;
+}
+
+.forms-table-head {
+  border-radius: 0.6rem 0.6rem 0 0;
   background: var(--color-surface, #f4f7f5);
+  color: var(--color-muted, #5b6775);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.forms-table-labels,
+.forms-entry-cells {
+  display: grid;
+  grid-column: 3;
+  grid-template-columns: repeat(var(--forms-columns, 1), minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.forms-table-labels > span,
+.forms-entry-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.forms .forms-entry {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--color-surface-strong, #e4ece7);
+  border-radius: 0;
+}
+
+.forms-entry-head {
+  min-height: 3rem;
+  cursor: pointer;
+}
+
+.forms-entry-head:hover,
+.forms-entry:not(.is-collapsed) > .forms-entry-head {
+  background: var(--color-surface, #f4f7f5);
+}
+
+.forms-entry-toggle {
+  grid-column: 1;
+}
+
+.forms-entry-number {
+  display: grid;
+  grid-column: 2;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--color-surface-strong, #e4ece7);
+  color: var(--color-brand-dark, #0a4d37);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.forms-entry-cell [data-forms-cell]:empty::before {
+  content: "–";
+  color: var(--color-muted, #5b6775);
+}
+
+.forms-entry-remove {
+  grid-column: 4;
+}
+
+/* Entries with errors are marked in their row, also when they are collapsed. */
+.forms-entry:has([aria-invalid="true"]) .forms-entry-number {
+  background: #a12828;
+  color: #fff;
+}
+
+.forms-entry-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem 1.25rem;
+  padding: 1rem 1rem 1.25rem 3.5rem;
+}
+
+.forms-entry-body .forms-field:has(textarea, .forms-check) {
+  grid-column: 1 / -1;
+}
+
+.forms .forms-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--color-muted, #5b6775);
+}
+
+.forms .forms-icon:hover {
+  background: var(--color-surface-strong, #e4ece7);
+  color: var(--color-ink, #1b2430);
+}
+
+.forms .forms-entry-remove:hover {
+  background: #fde8e8;
+  color: #a12828;
+}
+
+.forms-entry-toggle svg {
+  transition: transform 0.15s ease;
+}
+
+.forms-entry-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.forms .forms-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-top: 1px dashed var(--color-surface-strong, #e4ece7);
+  border-radius: 0 0 0.6rem 0.6rem;
+  background: #fff;
+  color: var(--color-brand, #0f6b4c);
+}
+
+.forms .forms-add:hover {
+  background: var(--color-surface, #f4f7f5);
+  color: var(--color-brand-dark, #0a4d37);
+}
+
+.forms .forms-icon:focus-visible,
+.forms .forms-add:focus-visible,
+.forms .forms-link:focus-visible {
+  outline: 2px solid var(--color-brand, #0f6b4c);
+  outline-offset: -2px;
+}
+
+@media (max-width: 32rem) {
+  .forms-table-head {
+    display: none;
+  }
+
+  .forms-entry-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forms-entry-cell:nth-child(n + 2) {
+    display: none;
+  }
+
+  .forms-entry-body {
+    padding-left: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forms-entry-toggle svg {
+    transition: none;
+  }
 }
 
 /* Trap for bots, see FormsController. */

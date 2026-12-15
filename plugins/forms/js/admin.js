@@ -13,11 +13,16 @@
   function update() {
     [...rows.children].forEach((row, i, all) => {
       const type = row.querySelector("[data-forms-type]").value;
+      const multiple = type === "form" && row.querySelector("[data-forms-multiple]").checked;
       row.querySelector("[data-forms-number]").textContent = i + 1;
       row.querySelector("[data-forms-up]").disabled = i === 0;
       row.querySelector("[data-forms-down]").disabled = i === all.length - 1;
-      row.querySelectorAll("[data-forms-if], [data-forms-unless]").forEach((el) => {
-        el.hidden = el.dataset.formsIf ? el.dataset.formsIf !== type : el.dataset.formsUnless === type;
+      row.querySelectorAll("[data-forms-if], [data-forms-unless], [data-forms-if-multiple]").forEach((el) => {
+        if (el.hasAttribute("data-forms-if-multiple")) {
+          el.hidden = !multiple;
+        } else {
+          el.hidden = el.dataset.formsIf ? el.dataset.formsIf !== type : el.dataset.formsUnless === type;
+        }
         // Disabled inputs are not sent and cannot block saving with a value nobody sees.
         el.querySelectorAll("input, select, textarea").forEach((input) => {
           input.disabled = el.hidden;

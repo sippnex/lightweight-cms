@@ -28,6 +28,10 @@ $types = array_filter(
     <input type="checkbox" name="<?= e($name) ?>[required]" value="1" <?= $field['required'] ? 'checked' : '' ?> />
     <?= e(t('forms.required')) ?>
   </label>
+  <label class="form-check" data-forms-unless="form">
+    <input type="checkbox" name="<?= e($name) ?>[key_field]" value="1" <?= $field['key_field'] ? 'checked' : '' ?> />
+    <?= e(t('forms.key_field')) ?>
+  </label>
   <label data-forms-if="select">
     <?= e(t('forms.options')) ?>
     <textarea name="<?= e($name) ?>[options]" rows="4"><?= e(implode("\n", $field['options'])) ?></textarea>
@@ -44,6 +48,12 @@ $types = array_filter(
           <?php endforeach; ?>
         </select>
       </label>
+    </div>
+    <label class="form-check">
+      <input type="checkbox" name="<?= e($name) ?>[multiple]" value="1" <?= $field['multiple'] ? 'checked' : '' ?> data-forms-multiple />
+      <?= e(t('forms.multiple')) ?>
+    </label>
+    <div class="forms-row-main" data-forms-if-multiple>
       <label>
         <?= e(t('forms.entry_label')) ?>
         <input type="text" name="<?= e($name) ?>[entry_label]" value="<?= e($field['entry_label']) ?>" maxlength="100" placeholder="<?= e(t('forms.entry_label_example')) ?>" />
