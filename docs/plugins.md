@@ -115,6 +115,25 @@ Leave **Repeatable** unticked to insert the other form exactly once, for example
 
 **Key fields.** Tick **Key field** for the fields that identify an entry, such as the name. Visitors can collapse the entries of a repeated form, and a collapsed entry shows only its key fields (or its first field, if there are none). The list of submissions in the admin shows the key fields as columns (or the first five fields).
 
+**Validation.** Every field has a **Validation** section with **Required** (the default, which rules under **Logic** can change) and, depending on the type, limits:
+
+| Type | Limits |
+|------|--------|
+| Text, several lines of text | minimum and maximum length |
+| Number | smallest and largest number, whole numbers only |
+| Date | earliest and latest date |
+| Repeatable inserted form | minimum and maximum number of entries |
+
+**Logic.** The form editor has two tabs: **Fields** and **Logic**. Under Logic you add rules for the whole form: **If** *condition* **then** *action*, for example "if *Category* is *Child*, then show *Date of birth* and make it required".
+
+- **Conditions** compare a field with a value. The choice depends on that field: texts can be equal to a value, not equal or contain it; numbers and dates can also be less or greater (before or after); a checkbox can be checked or not; every field can be filled in or empty. A rule combines its conditions with **all apply** (AND), **at least one applies** (OR) or **none applies** (NOT), and can contain groups with their own choice, for example "*Guests* is greater than 10 and none of (*Member* is checked)".
+- **Actions** are *Show* / *Hide*, *Make required* / *Make optional* and *Activate* / *Deactivate* a field. An inserted form can be shown, hidden, activated and deactivated as a whole. A rule can have several actions.
+- **The "else" is automatic.** You only set what happens when the condition is met; otherwise the opposite applies. A field with a *Show* rule is hidden until the rule matches, a field with a *Hide* rule is visible until it matches, and so on. *Required* starts from the setting under Fields. If rules disagree, *Hide*, *Make optional* and *Deactivate* win.
+- **Hidden and deactivated fields** are not checked, are sent empty and count as empty in other conditions. A deactivated field stays visible, greyed out.
+- The rules of an inserted form apply inside each of its entries. Rules of the outer form can refer to its own fields only.
+
+`FormsRules` and `FormsCondition` decide on the server, `js/forms.js` in the same way in the browser, while visitors type. Rules can depend on each other; both sides repeat the evaluation until nothing changes (at most 10 rounds), so avoid rules that switch each other back and forth.
+
 **Checking the input.** Required fields are marked with *. When visitors send a form with mistakes, a list above the form names every field to correct and links to it. The fields show their message, and entries of a repeated form with mistakes are marked red, also when they are collapsed. The browser checks the input first, the server checks it again in `FormsValidator`. Errors that only the server finds appear in the same list.
 
 Good to know:

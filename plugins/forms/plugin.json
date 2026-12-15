@@ -4,5 +4,5 @@
     "en": "Build your own forms and read the submissions in the admin. A form can insert another form, once or repeatable, for example to register several participants at once.",
     "de": "Eigene Formulare erstellen und die Einsendungen im Admin-Bereich lesen. Ein Formular kann ein anderes einfügen, einmal oder wiederholbar, zum Beispiel um mehrere Teilnehmende auf einmal anzumelden."
   },
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

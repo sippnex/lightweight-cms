@@ -5,9 +5,135 @@
 
   const INVALID = '[aria-invalid="true"]';
 
+  // Rules "if <condition> then <actions>" (see ../src/FormsRules.php and FormsCondition.php, which decide
+  // in the same way on the server). Each scope has its own rules: the form, an inserted form, one entry.
+  const scopeOf = (el) => el.parentElement.closest("[data-forms-scope]");
+  const control = (field) => field.querySelector("input, select, textarea");
+  const STATES = { visible: ["show", "hide"], required: ["require", "optional"], enabled: ["enable", "disable"] };
+  const ROUNDS = 10;
+
+  function compare(type, a, b) {
+    if (type === "number") {
+      const [x, y] = [a, b].map((v) => (v.trim() === "" ? NaN : Number(v)));
+      return Number.isNaN(x) || Number.isNaN(y) ? null : Math.sign(x - y);
+    }
+    const [x, y] = type === "date" ? [a, b] : [a.toLowerCase(), b.toLowerCase()];
+    return x === y ? 0 : x < y ? -1 : 1;
+  }
+
+  // A group (all = AND, any = OR, none = NOT) or a single check.
+  function met(condition, values, types) {
+    if (condition.match) {
+      const results = condition.items.map((item) => met(item, values, types));
+      if (condition.match === "all") return results.every(Boolean);
+      if (condition.match === "any") return results.some(Boolean);
+      return !results.some(Boolean);
+    }
+    const type = types[condition.field];
+    if (!type || type === "form") {
+      return false;
+    }
+    const value = values[condition.field] ?? "";
+    const expected = String(condition.value ?? "");
+    const order = compare(type, value, expected);
+    switch (condition.op) {
+      case "filled": return value !== "";
+      case "empty": return value === "";
+      case "eq": return order === 0;
+      case "neq": return order !== 0;
+      case "contains": return expected !== "" && value.toLowerCase().includes(expected.toLowerCase());
+      case "lt": return value !== "" && order === -1;
+      case "gt": return value !== "" && order === 1;
+      default: return false;
+    }
+  }
+
+  // The "if" wins over the "else". Without a matching rule, the "else" follows from which rules exist.
+  function decide(base, hasOn, hasOff, on, off) {
+    if (off) return false;
+    if (on) return true;
+    if (hasOn && !hasOff) return false;
+    if (hasOff && !hasOn) return true;
+    return base;
+  }
+
+  // visible, required and enabled of every field in the scope.
+  function statesOf(scope) {
+    const rules = JSON.parse(scope.dataset.formsRules || "[]");
+    const fields = [...scope.querySelectorAll("[data-forms-field]")].filter((field) => scopeOf(field) === scope);
+    const types = {};
+    const raw = {};
+    const base = {};
+    fields.forEach((field) => {
+      const key = field.dataset.formsKey;
+      types[key] = field.dataset.formsType;
+      base[key] = { visible: true, required: field.dataset.formsRequired === "1", enabled: true };
+      if (types[key] !== "form") {
+        const input = control(field);
+        raw[key] = types[key] === "checkbox" ? (input.checked ? "1" : "") : input.value.trim();
+      }
+    });
+
+    let states = base;
+    // Rules can depend on each other: repeat until nothing changes, as on the server.
+    for (let round = 0; round < ROUNDS; round += 1) {
+      // Hidden and deactivated fields count as empty.
+      const values = {};
+      Object.keys(raw).forEach((key) => {
+        values[key] = states[key].visible && states[key].enabled ? raw[key] : "";
+      });
+      const has = {};
+      const matched = {};
+      rules.forEach((rule) => {
+        const isMet = met(rule.when, values, types);
+        rule.then.forEach(({ action, field }) => {
+          (has[field] ||= {})[action] = true;
+          if (isMet) {
+            (matched[field] ||= {})[action] = true;
+          }
+        });
+      });
+      const next = {};
+      Object.keys(base).forEach((key) => {
+        next[key] = {};
+        Object.entries(STATES).forEach(([state, [on, off]]) => {
+          next[key][state] = decide(base[key][state], !!has[key]?.[on], !!has[key]?.[off], !!matched[key]?.[on], !!matched[key]?.[off]);
+        });
+      });
+      if (JSON.stringify(next) === JSON.stringify(states)) {
+        break;
+      }
+      states = next;
+    }
+    return { fields, states };
+  }
+
+  // Show, hide, require and (de)activate fields and inserted forms. Inactive inputs are disabled: the
+  // browser neither checks nor sends them. Outer scopes come first in the page, so an inserted form is
+  // up to date before its own rules run.
+  function applyRules(form) {
+    [form, ...form.querySelectorAll("[data-forms-scope]")].forEach((scope) => {
+      const { fields, states } = statesOf(scope);
+      fields.forEach((field) => {
+        const state = states[field.dataset.formsKey];
+        const isActive = state.visible && state.enabled;
+        field.hidden = !state.visible;
+        if (field.dataset.formsType === "form") {
+          field.disabled = !isActive; // a disabled fieldset disables everything inside
+          return;
+        }
+        const input = control(field);
+        field.classList.toggle("is-disabled", !state.enabled);
+        input.disabled = !isActive;
+        input.required = state.required && isActive;
+        field.querySelector("[data-forms-star]").hidden = !state.required;
+      });
+    });
+  }
+
   // Text of one input for its cell in the row of the entry.
   function cellText(input) {
-    if (!input) {
+    if (!input || input.disabled) {
       return "";
     }
     if (input.type === "checkbox") {
@@ -37,10 +163,16 @@
     toggle.setAttribute("aria-label", collapsed ? group.dataset.labelExpand : group.dataset.labelCollapse);
   }
 
+  // Browsers report a too short text only after typing, not for values that were already there.
+  function isTooShort(input) {
+    const length = [...input.value.trim()].length;
+    return input.minLength > 0 && length > 0 && length < input.minLength;
+  }
+
   // True if the browser has nothing to complain about. validity does not fire "invalid" events.
   function isValid(entry) {
     return [...entry.querySelectorAll("[data-forms-body] input, [data-forms-body] select, [data-forms-body] textarea")]
-      .every((input) => input.validity.valid);
+      .every((input) => !input.willValidate || (input.validity.valid && !isTooShort(input)));
   }
 
   function mountGroup(group) {
@@ -134,15 +266,23 @@
       summary.focus();
     }
 
-    const fields = () => [...form.querySelectorAll("[data-forms-field]")];
-    const control = (field) => field.querySelector("input, select, textarea");
+    // Fields with an input: inserted forms are fields too, but their inputs are checked one by one.
+    const fields = () => [...form.querySelectorAll('[data-forms-field]:not([data-forms-type="form"])')];
 
+    // The message for the first problem: required, a limit from the admin (data-forms-messages), or a
+    // wrong format for the type.
     function errorOf(field) {
-      const validity = control(field).validity;
-      if (validity.valid) {
+      const input = control(field);
+      const tooShort = isTooShort(input);
+      if (!input.willValidate || (input.validity.valid && !tooShort)) {
         return null;
       }
-      return validity.valueMissing ? messages.required : messages[field.dataset.formsType] || messages.text;
+      if (input.validity.valueMissing) {
+        return messages.required;
+      }
+      const limits = JSON.parse(field.dataset.formsMessages || "{}");
+      const broken = Object.keys(limits).find((check) => (check === "tooShort" ? tooShort : input.validity[check]));
+      return broken ? limits[broken] : messages[field.dataset.formsType] || messages.text;
     }
 
     // "Participant 2 – First name", as built by views/forms.php.
@@ -205,6 +345,7 @@
     });
 
     form.addEventListener("submit", (event) => {
+      applyRules(form);
       checked = true;
       // Errors that only the server can find (number of entries, too many inputs) are checked there again.
       form.querySelectorAll("[data-forms-static]").forEach((item) => item.remove());
@@ -231,26 +372,31 @@
       }
     });
 
-    // While typing, only remove errors. New errors appear when the visitor leaves the field.
-    form.addEventListener("input", (event) => {
-      const field = event.target.closest("[data-forms-field]");
-      if (checked && field && control(field).matches(INVALID) && errorOf(field) === null) {
-        showError(field, null);
-        renderSummary();
+    // A field that a rule hid, deactivated or made optional loses its error.
+    function update() {
+      applyRules(form);
+      if (!checked) {
+        return;
       }
-    });
+      fields().forEach((field) => {
+        if (control(field).matches(INVALID) && errorOf(field) === null) {
+          showError(field, null);
+        }
+      });
+      renderSummary();
+    }
+
+    // While typing, only remove errors. New errors appear when the visitor leaves the field.
+    form.addEventListener("input", update);
     form.addEventListener("change", (event) => {
-      const field = event.target.closest("[data-forms-field]");
+      const field = event.target.closest('[data-forms-field]:not([data-forms-type="form"])');
       if (checked && field) {
         showError(field, errorOf(field));
-        renderSummary();
       }
+      update();
     });
-    form.addEventListener("forms:changed", () => {
-      if (checked) {
-        renderSummary();
-      }
-    });
+    form.addEventListener("forms:changed", update);
+    applyRules(form);
   }
 
   document.querySelectorAll("[data-forms-group]").forEach(mountGroup);

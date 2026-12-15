@@ -136,7 +136,7 @@ SQL files of plugins that have already run. The table is created by `PluginMigra
 | `applied_at` | DATETIME | |
 
 ### Tables of plugins
-Plugins can create their own tables, see [plugins.md](plugins.md#database-tables). The bundled `forms` plugin creates `forms_definitions` (the forms, with their fields as JSON) and `forms_submissions` (one row per submission; entries of a repeated form are rows of their own with a `parent_id`). `bin/install.php` does not empty these tables.
+Plugins can create their own tables, see [plugins.md](plugins.md#database-tables). The bundled `forms` plugin creates `forms_definitions` (the forms, with their fields in `fields_json` and their rules in `rules_json`; the keys are described in `FormsRepository` and `FormsRules`) and `forms_submissions` (one row per submission; entries of a repeated form are rows of their own with a `parent_id`). `bin/install.php` does not empty these tables.
 
 ## Schema changes and migrations
 

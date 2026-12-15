@@ -32,3 +32,164 @@
 .forms-row .hint {
   margin: 0;
 }
+
+/* Validation and visibility of a field: folded until something is set. */
+.forms-section {
+  border-top: 1px solid var(--admin-border);
+  padding-top: 0.6rem;
+}
+
+.forms-section > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.forms-section > .form-grid {
+  margin-top: 0.75rem;
+}
+
+/* Tabs: fields and logic. */
+.forms-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.forms-tabs [role="tab"] {
+  margin-bottom: -1px;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: none;
+  color: var(--admin-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forms-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--admin-border);
+  border-bottom-color: var(--admin-surface);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.forms-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: -2px;
+}
+
+.forms-tab-count {
+  display: inline-block;
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--admin-bg);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Rules: "if" a group of conditions, "then" actions. */
+.forms-rules {
+  display: grid;
+  gap: 1rem;
+}
+
+.forms-rule {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+}
+
+.forms-rule.is-invalid {
+  border-color: var(--admin-danger);
+  box-shadow: inset 3px 0 0 var(--admin-danger);
+}
+
+.forms-rule legend {
+  font-weight: 700;
+}
+
+.forms-rule-part {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.forms-rule-keyword {
+  padding-top: 0.5rem;
+  color: var(--admin-accent);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.forms-condition-group {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--admin-bg);
+}
+
+.forms-condition-group.depth-2 {
+  border: 1px dashed var(--admin-border);
+  background: var(--admin-surface);
+}
+
+.forms-group-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.forms-group-head select {
+  width: auto;
+  max-width: 100%;
+}
+
+.forms-group-items {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.forms-check-row,
+.forms-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.forms-rule select,
+.forms-rule input {
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.4rem;
+  background: #fff;
+  font: inherit;
+}
+
+.forms-else {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.forms-icon-btn {
+  width: 2.2rem;
+  padding-inline: 0;
+}
+
+@media (max-width: 700px) {
+  .forms-rule-part,
+  .forms-check-row,
+  .forms-action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

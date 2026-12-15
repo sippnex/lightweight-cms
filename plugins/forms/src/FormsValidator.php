@@ -2,45 +2,23 @@
 
 declare(strict_types=1);
 
-/** Checks the input of a visitor against the fields of a form. */
+/** Checks the input of a visitor against the fields of a form. js/forms.js checks the same in the browser. */
 final class FormsValidator
 {
     public const TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'date', 'select', 'checkbox', 'form'];
     public const MAX_ENTRIES = 100;
+    /** The longest text a field accepts, also when no maximum is set in the admin. */
+    public const MAX_LENGTH = ['text' => 500, 'textarea' => 5000, 'email' => 190, 'phone' => 40];
 
     /**
-     * Returns "values" (field key => value, for repeated forms a list of such arrays) and "errors"
-     * (path => message, where a path is "key" or "key.entry.key").
+     * Returns "values" (field key => value, for inserted forms a list of such arrays) and "errors"
+     * (path => message, where a path is "key" or "key.entry.key"). Hidden and deactivated fields
+     * (see FormsRules) are not checked, and their value is empty.
      */
     public static function check(array $form, array $repeated, array $input): array
     {
-        $values = [];
         $errors = [];
-        foreach ($form['fields'] as $field) {
-            $key = $field['key'];
-            $raw = $input[$key] ?? null;
-            if ($field['type'] !== 'form') {
-                $values[$key] = self::value($field, $raw);
-                $errors[$key] = self::error($field, $values[$key]);
-                continue;
-            }
-
-            $values[$key] = [];
-            $entryFields = $repeated[$field['form_id']]['fields'] ?? [];
-            foreach (is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [] as $i => $entry) {
-                foreach ($entryFields as $entryField) {
-                    $value = self::value($entryField, $entry[$entryField['key']] ?? null);
-                    $values[$key][$i][$entryField['key']] = $value;
-                    $errors["{$key}.{$i}.{$entryField['key']}"] = self::error($entryField, $value);
-                }
-            }
-            $count = count($values[$key]);
-            $min = self::minEntries($field);
-            $max = self::maxEntries($form, $field, $repeated);
-            if ($count < $min || $count > $max) {
-                $errors[$key] = t('forms.error_count', ['min' => $min, 'max' => $max]);
-            }
-        }
+        $values = self::checkFields($form, $form['fields'], $form['rules'], $repeated, $input, '', $errors);
         return ['values' => $values, 'errors' => array_filter($errors)];
     }
 
@@ -65,6 +43,51 @@ final class FormsValidator
         return max(1, min($field['max'], intdiv(intdiv($inputs, $blocks), $perEntry)));
     }
 
+    /**
+     * The fields of a form or of one entry. The rules of that form decide which fields are visible,
+     * required and active; hidden and deactivated fields are empty and not checked.
+     */
+    private static function checkFields(array $form, array $fields, array $rules, array $repeated, array $input, string $path, array &$errors): array
+    {
+        $raw = [];
+        foreach ($fields as $field) {
+            if ($field['type'] !== 'form') {
+                $raw[$field['key']] = self::value($field, $input[$field['key']] ?? null);
+            }
+        }
+        $states = FormsRules::states($rules, $fields, $raw);
+        $values = FormsRules::effectiveValues($raw, $states, array_column($fields, null, 'key'));
+        foreach ($fields as $field) {
+            $key = $field['key'];
+            $state = $states[$key];
+            $isActive = $state['visible'] && $state['enabled'];
+            if ($field['type'] === 'form') {
+                $values[$key] = $isActive ? self::entries($form, $field, $repeated, $input[$key] ?? null, $errors) : [];
+            } elseif ($isActive) {
+                $errors[$path . $key] = self::error($field, $values[$key], $state['required']);
+            }
+        }
+        // In the order of the fields, as before.
+        return array_merge(array_flip(array_column($fields, 'key')), $values);
+    }
+
+    /** The entries of an inserted form. Each entry is checked like a form of its own. */
+    private static function entries(array $form, array $field, array $repeated, mixed $raw, array &$errors): array
+    {
+        $key = $field['key'];
+        $entryFields = $repeated[$field['form_id']]['fields'] ?? [];
+        $entries = [];
+        foreach (is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [] as $i => $entry) {
+            $entries[] = self::checkFields($form, $entryFields, $repeated[$field['form_id']]['rules'] ?? [], $repeated, $entry, "{$key}.{$i}.", $errors);
+        }
+        $min = self::minEntries($field);
+        $max = self::maxEntries($form, $field, $repeated);
+        if (count($entries) < $min || count($entries) > $max) {
+            $errors[$key] = t('forms.error_count', ['min' => $min, 'max' => $max]);
+        }
+        return $entries;
+    }
+
     private static function value(array $field, mixed $raw): string|bool
     {
         if ($field['type'] === 'checkbox') {
@@ -74,22 +97,61 @@ final class FormsValidator
         return preg_match('//u', $text) === 1 ? $text : ''; // drop invalid UTF-8
     }
 
-    private static function error(array $field, string|bool $value): ?string
+    private static function error(array $field, string|bool $value, bool $required): ?string
     {
         if ($value === '' || $value === false) {
-            return $field['required'] ? t('forms.error_required') : null;
+            return $required ? t('forms.error_required') : null;
+        }
+        if ($value === true) {
+            return null;
         }
         $isValid = match ($field['type']) {
-            'checkbox' => true,
-            'textarea' => preg_match('/^.{1,5000}$/Dsu', $value) === 1,
-            'email' => strlen($value) <= 190 && filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
+            'email' => filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
             'phone' => preg_match('~^[0-9+()/ .\-]{3,40}$~D', $value) === 1,
             'number' => strlen($value) <= 30 && is_numeric($value),
-            'date' => preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $value, $m) === 1
-                && checkdate((int) $m[2], (int) $m[3], (int) $m[1]),
+            'date' => self::isDate($value),
             'select' => in_array($value, $field['options'], true),
-            default => preg_match('/^.{1,500}$/Du', $value) === 1,
+            'text' => !str_contains($value, "\n"),
+            default => true,
         };
-        return $isValid ? null : t('forms.error_' . $field['type']);
+        if (!$isValid || mb_strlen($value) > (self::MAX_LENGTH[$field['type']] ?? 500)) {
+            return t('forms.error_' . $field['type']);
+        }
+        return self::limitError($field, $value);
+    }
+
+    /** The limits set under "Validation" in the admin. */
+    private static function limitError(array $field, string $value): ?string
+    {
+        ['min' => $min, 'max' => $max, 'integer' => $integer] = $field['validation'];
+        switch ($field['type']) {
+            case 'text':
+            case 'textarea':
+                $length = mb_strlen($value);
+                return match (true) {
+                    $min !== '' && $length < (int) $min => t('forms.error_min_length', ['min' => $min]),
+                    $max !== '' && $length > (int) $max => t('forms.error_max_length', ['max' => $max]),
+                    default => null,
+                };
+            case 'number':
+                return match (true) {
+                    $integer && preg_match('/^[+-]?\d+$/D', $value) !== 1 => t('forms.error_integer'),
+                    $min !== '' && (float) $value < (float) $min => t('forms.error_min_number', ['min' => $min]),
+                    $max !== '' && (float) $value > (float) $max => t('forms.error_max_number', ['max' => $max]),
+                    default => null,
+                };
+            case 'date':
+                return match (true) {
+                    $min !== '' && $value < $min => t('forms.error_min_date', ['min' => format_date($min)]),
+                    $max !== '' && $value > $max => t('forms.error_max_date', ['max' => format_date($max)]),
+                    default => null,
+                };
+        }
+        return null;
+    }
+
+    public static function isDate(string $value): bool
+    {
+        return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $value, $m) === 1 && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
     }
 }
