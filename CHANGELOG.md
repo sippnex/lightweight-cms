@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Plugins can have their own public URLs, admin pages and database tables. Tables are created and updated automatically, without running SQL by hand.
 - Forms plugin: build your own forms in the admin, add them to any page and read the submissions. A form can repeat another form, for example to register one participant or a whole club with the same fields. Activate it under **Plugins**.
 - Forms plugin: a form can insert another form once or repeatable. Visitors can collapse and expand the entries of a repeated form. Fields marked as **Key field** are shown in collapsed entries and as columns in the list of submissions.
+- Forms plugin: required fields are marked with *. A form with mistakes shows a list of all errors above it, with links to the fields, and marks the fields and the entries of repeated forms that need to be corrected.
 
 ### Changed
 - **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).

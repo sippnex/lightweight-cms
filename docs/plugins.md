@@ -115,6 +115,8 @@ Leave **Repeatable** unticked to insert the other form exactly once, for example
 
 **Key fields.** Tick **Key field** for the fields that identify an entry, such as the name. Visitors can collapse the entries of a repeated form, and a collapsed entry shows only its key fields (or its first field, if there are none). The list of submissions in the admin shows the key fields as columns (or the first five fields).
 
+**Checking the input.** Required fields are marked with *. When visitors send a form with mistakes, a list above the form names every field to correct and links to it. The fields show their message, and entries of a repeated form with mistakes are marked red, also when they are collapsed. The browser checks the input first, the server checks it again in `FormsValidator`. Errors that only the server finds appear in the same list.
+
 Good to know:
 
 - There is one level: a form that inserts another form cannot be inserted itself.

@@ -11,15 +11,54 @@ $state = json_decode((string) flash('forms.' . $widgetId), true) ?: [];
 $state = ($state['form'] ?? null) === $form['id'] ? $state : [];
 $values = $state['values'] ?? [];
 $errors = $state['errors'] ?? [];
+
+// The list of errors above the form, in the order of the fields: [link target, name, message, group].
+// js/forms.js builds the same list in the browser; names must match (see fieldName() there).
+$summary = [];
+$hasRequired = false;
+foreach ($form['fields'] as $field) {
+    $key = $field['key'];
+    $hasRequired = $hasRequired || $field['required'];
+    if (isset($errors[$key])) {
+        $summary[] = ["{$widgetId}-{$key}", $field['label'], $errors[$key], $field['type'] === 'form'];
+    }
+    $entryForm = $field['type'] === 'form' ? ($repeated[$field['form_id']] ?? null) : null;
+    if ($entryForm === null) {
+        continue;
+    }
+    $hasRequired = $hasRequired || in_array(true, array_column($entryForm['fields'], 'required'), true);
+    foreach (array_keys($values[$key] ?? []) as $i) {
+        $prefix = $field['multiple'] ? ($field['entry_label'] ?: $entryForm['name']) . ' ' . ($i + 1) : $field['label'];
+        foreach ($entryForm['fields'] as $entryField) {
+            $path = "{$key}.{$i}.{$entryField['key']}";
+            if (isset($errors[$path])) {
+                $summary[] = ["{$widgetId}-{$key}-{$i}-{$entryField['key']}", "{$prefix} – {$entryField['label']}", $errors[$path], false];
+            }
+        }
+    }
+}
+// Messages for the checks in the browser: one per field type, as in FormsValidator.
+$messages = ['summary' => t('forms.invalid'), 'required' => t('forms.error_required'), 'entry' => t('forms.entry_invalid')];
+foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $type) {
+    $messages[$type] = t('forms.error_' . $type);
+}
 ?>
 <div id="<?= e($widgetId) ?>" class="forms">
   <?php if (!empty($state['sent'])): ?>
     <p class="forms-success" role="status"><?= e($form['success_message'] ?: t('forms.sent')) ?></p>
   <?php else: ?>
-    <?php if ($errors): ?>
-      <p class="forms-alert" role="alert"><?= e($errors[''] ?? t('forms.invalid')) ?></p>
-    <?php endif; ?>
-    <form method="post" action="/plugin/forms/<?= (int) $form['id'] ?>" data-forms>
+    <form method="post" action="/plugin/forms/<?= (int) $form['id'] ?>" data-forms data-forms-messages="<?= e(json_encode($messages, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
+      <div class="forms-summary" role="alert" tabindex="-1" data-forms-summary <?= $errors ? '' : 'hidden' ?>>
+        <p class="forms-summary-title"><?= e($errors[''] ?? t('forms.invalid')) ?></p>
+        <ul data-forms-summary-list>
+          <?php foreach ($summary as [$target, $name, $message, $isGroup]): ?>
+            <li <?= $isGroup ? 'data-forms-static' : '' ?>><a href="#<?= e($target) ?>"><?= e($name) ?>: <?= e($message) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+      <?php if ($hasRequired): ?>
+        <p class="forms-hint"><?= e(t('forms.required_hint')) ?></p>
+      <?php endif; ?>
       <?= csrf_field() ?>
       <input type="hidden" name="page" value="<?= e(request_path()) ?>" />
       <input type="hidden" name="widget" value="<?= e($widgetId) ?>" />
@@ -48,10 +87,10 @@ $errors = $state['errors'] ?? [];
         ?>
         <?php if (!$field['multiple']): ?>
           <?php // Inserted once: the fields of the other form, sent as its only entry. ?>
-          <fieldset class="forms-group">
+          <fieldset class="forms-group" id="<?= e("{$widgetId}-{$key}") ?>">
             <legend><?= e($field['label']) ?></legend>
             <?php if (isset($errors[$key])): ?>
-              <p class="forms-error"><?= e($errors[$key]) ?></p>
+              <p class="forms-error" data-forms-group-error><?= e($errors[$key]) ?></p>
             <?php endif; ?>
             <input type="hidden" name="fields[<?= e($key) ?>][0][_entry]" value="1" />
             <?php foreach ($entryForm['fields'] as $entryField): ?>
@@ -76,6 +115,7 @@ $errors = $state['errors'] ?? [];
         ?>
         <fieldset
           class="forms-group"
+          id="<?= e("{$widgetId}-{$key}") ?>"
           data-forms-group
           data-min="<?= (int) $field['min'] ?>"
           data-max="<?= $max ?>"
@@ -84,7 +124,7 @@ $errors = $state['errors'] ?? [];
         >
           <legend><?= e($field['label']) ?></legend>
           <?php if (isset($errors[$key])): ?>
-            <p class="forms-error"><?= e($errors[$key]) ?></p>
+            <p class="forms-error" data-forms-group-error><?= e($errors[$key]) ?></p>
           <?php endif; ?>
           <div class="forms-group-tools" data-forms-tools hidden>
             <button type="button" class="forms-link" data-forms-expand-all><?= e(t('forms.expand_all')) ?></button>

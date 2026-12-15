@@ -6,7 +6,7 @@ return [
     // Public site
     'forms.send' => 'Absenden',
     'forms.sent' => 'Vielen Dank. Ihre Angaben wurden gesendet.',
-    'forms.optional' => '(optional)',
+    'forms.required_hint' => 'Mit * markierte Felder sind Pflichtfelder.',
     'forms.choose' => 'Bitte wählen',
     'forms.add_entry' => 'Hinzufügen: :entry',
     'forms.remove_entry' => 'Entfernen',
@@ -15,7 +15,8 @@ return [
     'forms.collapse_all' => 'Alle einklappen',
     'forms.expand_all' => 'Alle ausklappen',
     'forms.entries_full' => 'Die Höchstzahl von :max ist erreicht.',
-    'forms.invalid' => 'Das Formular wurde noch nicht gesendet. Bitte prüfen Sie die markierten Felder.',
+    'forms.invalid' => 'Das Formular wurde noch nicht gesendet. Bitte prüfen Sie diese Angaben:',
+    'forms.entry_invalid' => 'Bitte prüfen Sie diesen Eintrag.',
     'forms.error_incomplete' => 'Das Formular wurde nicht gesendet, weil es zu viele Einträge enthält. Bitte senden Sie es in mehreren Teilen.',
     'forms.error_required' => 'Bitte füllen Sie dieses Feld aus.',
     'forms.error_count' => 'Bitte fügen Sie mindestens :min und höchstens :max Einträge hinzu.',
