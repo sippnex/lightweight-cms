@@ -4,6 +4,7 @@
 // and keeps the cells up to date.
 $prefix = "{$widgetId}-{$field['key']}-{$index}";
 $entryName = $field['entry_label'] ?: $entryForm['name'];
+$hasErrors = array_filter(array_keys($errors), static fn (string $path): bool => str_starts_with($path, "{$field['key']}.{$index}.")) !== [];
 ?>
 <fieldset class="forms-entry" data-forms-entry>
   <legend class="forms-sr"><?= e($entryName) ?> <span data-forms-number><?= e((string) $number) ?></span></legend>
@@ -14,6 +15,8 @@ $entryName = $field['entry_label'] ?: $entryForm['name'];
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
     <span class="forms-entry-number" aria-hidden="true" data-forms-number><?= e((string) $number) ?></span>
+    <?php // The row of an entry with errors is red. This tells screen readers. ?>
+    <span class="forms-sr" data-forms-entry-status><?= $hasErrors ? e(t('forms.entry_invalid')) : '' ?></span>
     <span class="forms-entry-cells">
       <?php foreach ($columns as $column): ?>
         <?php

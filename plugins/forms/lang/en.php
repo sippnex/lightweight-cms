@@ -6,7 +6,7 @@ return [
     // Public site
     'forms.send' => 'Send',
     'forms.sent' => 'Thank you. Your entries have been sent.',
-    'forms.optional' => '(optional)',
+    'forms.required_hint' => 'Fields marked with * are required.',
     'forms.choose' => 'Please choose',
     'forms.add_entry' => 'Add: :entry',
     'forms.remove_entry' => 'Remove',
@@ -15,7 +15,8 @@ return [
     'forms.collapse_all' => 'Collapse all',
     'forms.expand_all' => 'Expand all',
     'forms.entries_full' => 'You have reached the maximum of :max.',
-    'forms.invalid' => 'The form has not been sent yet. Please check the marked fields.',
+    'forms.invalid' => 'The form has not been sent yet. Please check these entries:',
+    'forms.entry_invalid' => 'Please check this entry.',
     'forms.error_incomplete' => 'The form has not been sent, because it contains too many entries. Please send it in several parts.',
     'forms.error_required' => 'Please fill in this field.',
     'forms.error_count' => 'Please add at least :min and at most :max entries.',
