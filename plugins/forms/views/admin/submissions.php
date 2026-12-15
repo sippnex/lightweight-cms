@@ -1,7 +1,12 @@
 <?php
 $text = FormsSubmissionRepository::text(...);
-// Long texts are only shown in the detail view.
-$columns = array_slice(array_filter($form['fields'], static fn (array $f): bool => $f['type'] !== 'textarea'), 0, 5);
+// The key fields, or else the first five. Long texts and forms inserted once are only shown in the detail view.
+$columns = array_filter(
+    $form['fields'],
+    static fn (array $f): bool => $f['type'] !== 'textarea' && ($f['type'] !== 'form' || $f['multiple'])
+);
+$keyColumns = array_filter($columns, static fn (array $f): bool => $f['key_field']);
+$columns = $keyColumns ?: array_slice($columns, 0, 5);
 $hasParents = array_filter(array_column($submissions, 'parent_id')) !== [];
 ?>
 <div class="admin-actions" style="margin-bottom: 1rem">
