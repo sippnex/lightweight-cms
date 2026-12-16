@@ -1,23 +1,74 @@
 <?php
-// One input with label and error message. Expects $field, $inputName, $inputId, $value and $error.
-// js/forms.js checks the input in the browser and fills the error message (data-forms-error) itself.
+// One input with label and error message. Expects $field, $inputName, $inputId, $value, $error and
+// $state (visible, required, enabled: the result of the form's rules, see FormsRules).
+// js/forms.js applies the rules again while the visitor types, checks the input and fills the error
+// message (data-forms-error) itself. data-forms-required is the field's own setting, the rules start from it.
+$isActive = $state['visible'] && $state['enabled'];
 $attributes = 'id="' . e($inputId) . '" name="' . e($inputName) . '"'
-    . ($field['required'] ? ' required' : '')
+    . ($state['required'] && $isActive ? ' required' : '')
+    . ($isActive ? '' : ' disabled')
     . ($error !== null ? ' aria-invalid="true" aria-describedby="' . e($inputId) . '-error"' : '');
 $inputTypes = ['email' => 'email', 'phone' => 'tel', 'number' => 'number', 'date' => 'date'];
 $autocomplete = ['email' => 'email', 'phone' => 'tel'][$field['type']] ?? null;
+
 // The same rules as in FormsValidator, so that the browser can tell the visitor before sending.
-$limits = match ($field['type']) {
-    'text' => 'maxlength="500"',
-    'email' => 'maxlength="190"',
-    'phone' => 'maxlength="40" pattern="[0-9+\(\)\/ .\-]{3,40}"',
-    'number' => 'step="any"',
-    default => '',
-};
-// Required fields are marked with a star. Screen readers announce "required" from the input instead.
-$star = $field['required'] ? ' <span class="forms-required" aria-hidden="true">*</span>' : '';
+// $messages are the texts for the limits, by the name of the browser's check (ValidityState).
+['min' => $min, 'max' => $max, 'integer' => $integer] = $field['validation'];
+$limits = [];
+$messages = [];
+$cap = FormsValidator::MAX_LENGTH[$field['type']] ?? null;
+if ($cap !== null) {
+    $limits['maxlength'] = $max !== '' ? min((int) $max, $cap) : $cap;
+}
+if (in_array($field['type'], ['text', 'textarea'], true)) {
+    if ($min !== '') {
+        $limits['minlength'] = $min;
+        $messages['tooShort'] = t('forms.error_min_length', ['min' => $min]);
+    }
+    if ($max !== '') {
+        $messages['tooLong'] = t('forms.error_max_length', ['max' => $max]);
+    }
+} elseif ($field['type'] === 'number' || $field['type'] === 'date') {
+    $suffix = $field['type'] === 'number' ? 'number' : 'date';
+    $show = $field['type'] === 'date' ? format_date(...) : static fn (string $v): string => $v;
+    // In the order of FormsValidator: the first broken rule gives the message.
+    if ($field['type'] === 'number') {
+        $limits['step'] = $integer ? '1' : 'any';
+        $messages['stepMismatch'] = t('forms.error_integer');
+    }
+    if ($min !== '') {
+        $limits['min'] = $min;
+        $messages['rangeUnderflow'] = t("forms.error_min_{$suffix}", ['min' => $show($min)]);
+    }
+    if ($max !== '') {
+        $limits['max'] = $max;
+        $messages['rangeOverflow'] = t("forms.error_max_{$suffix}", ['max' => $show($max)]);
+    }
+}
+if ($field['type'] === 'phone') {
+    $limits['pattern'] = '[0-9+\(\)\/ .\-]{3,40}';
+}
+$limitAttributes = implode(' ', array_map(
+    static fn (string $name, string|int $value): string => $name . '="' . e((string) $value) . '"',
+    array_keys($limits),
+    $limits
+));
+
+// Required fields are marked with a star, which js/forms.js shows and hides. Screen readers announce
+// "required" from the input instead.
+$star = ' <span class="forms-required" aria-hidden="true" data-forms-star ' . ($state['required'] ? '' : 'hidden') . '>*</span>';
+$json = static fn (array $data): string => e(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 ?>
-<div class="forms-field" data-forms-field data-forms-type="<?= e($field['type']) ?>" data-forms-label="<?= e($field['label']) ?>">
+<div
+  class="forms-field<?= $state['enabled'] ? '' : ' is-disabled' ?>"
+  data-forms-field
+  data-forms-required="<?= $field['required'] ? '1' : '0' ?>"
+  <?= $state['visible'] ? '' : 'hidden' ?>
+  data-forms-key="<?= e($field['key']) ?>"
+  data-forms-type="<?= e($field['type']) ?>"
+  data-forms-label="<?= e($field['label']) ?>"
+  <?= $messages ? 'data-forms-messages="' . $json($messages) . '"' : '' ?>
+>
   <?php if ($field['type'] === 'checkbox'): ?>
     <label class="forms-check">
       <input type="checkbox" value="1" <?= $attributes ?> <?= $value === true ? 'checked' : '' ?> />
@@ -26,7 +77,7 @@ $star = $field['required'] ? ' <span class="forms-required" aria-hidden="true">*
   <?php else: ?>
     <label for="<?= e($inputId) ?>"><?= e($field['label']) ?><?= $star ?></label>
     <?php if ($field['type'] === 'textarea'): ?>
-      <textarea rows="5" maxlength="5000" <?= $attributes ?>><?= e($value) ?></textarea>
+      <textarea rows="5" <?= $limitAttributes ?> <?= $attributes ?>><?= e($value) ?></textarea>
     <?php elseif ($field['type'] === 'select'): ?>
       <select <?= $attributes ?>>
         <option value=""><?= e(t('forms.choose')) ?></option>
@@ -38,7 +89,7 @@ $star = $field['required'] ? ' <span class="forms-required" aria-hidden="true">*
       <input
         type="<?= $inputTypes[$field['type']] ?? 'text' ?>"
         value="<?= e($value) ?>"
-        <?= $limits ?>
+        <?= $limitAttributes ?>
         <?= $autocomplete !== null ? 'autocomplete="' . $autocomplete . '"' : '' ?>
         <?= $attributes ?>
       />

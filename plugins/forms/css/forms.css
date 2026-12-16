@@ -17,6 +17,11 @@
   gap: 0.35rem;
 }
 
+/* Deactivated by a rule: visible, but cannot be filled in. */
+.forms-field.is-disabled {
+  opacity: 0.6;
+}
+
 .forms label {
   font-weight: 600;
 }

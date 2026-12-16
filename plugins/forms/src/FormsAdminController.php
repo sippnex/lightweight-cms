@@ -28,7 +28,7 @@ final class FormsAdminController
 
     public function create(): void
     {
-        $this->form(null, ['name' => '', 'fields' => [], 'submit_label' => '', 'success_message' => '']);
+        $this->form(null, ['name' => '', 'fields' => [], 'rules' => [], 'submit_label' => '', 'success_message' => '']);
     }
 
     public function store(): void
@@ -115,12 +115,14 @@ final class FormsAdminController
     /** @return array{0: array, 1: ?string} the cleaned input and an error message */
     private function validated(?array $form): array
     {
-        $knownKeys = array_column($form['fields'] ?? [], 'key');
         $repeatable = $this->repeatable($form['id'] ?? null);
         $error = null;
         $fields = [];
-        foreach ((array) ($_POST['fields'] ?? []) as $input) {
-            $input = array_filter((array) $input, 'is_string');
+        $keys = [];
+        $knownKeys = array_column($form['fields'] ?? [], 'key');
+        foreach ((array) ($_POST['fields'] ?? []) as $raw) {
+            $raw = (array) $raw;
+            $input = array_filter($raw, 'is_string');
             $type = $input['type'] ?? '';
             $label = trim($input['label'] ?? '');
             $key = $input['key'] ?? '';
@@ -129,14 +131,21 @@ final class FormsAdminController
             }
             $min = min(FormsValidator::MAX_ENTRIES, max(0, (int) ($input['min'] ?? 1)));
             $options = array_map('trim', explode("\n", $input['options'] ?? ''));
+            $options = array_values(array_unique(array_filter($options, static fn (string $o): bool => $o !== '')));
+            [$validation, $limitError] = $this->limits($type, $raw['validation'] ?? null);
             $field = [
-                // Submissions refer to the key, so it stays the same when the label changes.
-                'key' => in_array($key, $knownKeys, true) ? $key : 'f' . bin2hex(random_bytes(5)),
+                // Submissions refer to the key, so it stays the same when the label changes. The builder
+                // makes keys for new fields, so that rules can refer to them before they are saved.
+                'key' => (preg_match('/^f[0-9a-f]{10}$/D', $key) === 1 || in_array($key, $knownKeys, true)) && !isset($keys[$key])
+                    ? $key
+                    : 'f' . bin2hex(random_bytes(5)),
                 'type' => $type,
                 'label' => $label,
-                'required' => isset($input['required']),
+                // The default. Rules under "Logic" can change it.
+                'required' => $type !== 'form' && isset($input['required']),
+                'validation' => $validation,
                 'key_field' => $type !== 'form' && isset($input['key_field']),
-                'options' => array_values(array_unique(array_filter($options, static fn (string $o): bool => $o !== ''))),
+                'options' => $options,
                 'form_id' => (int) ($input['form_id'] ?? 0),
                 // Unchecked: the other form is inserted once, and entry_label, min and max are not used.
                 'multiple' => isset($input['multiple']),
@@ -144,27 +153,64 @@ final class FormsAdminController
                 'min' => $min,
                 'max' => min(FormsValidator::MAX_ENTRIES, max(1, $min, (int) ($input['max'] ?? 20))),
             ];
-            $knownKeys = array_diff($knownKeys, [$key]);
+            $keys[$field['key']] = true;
             $fields[] = $field;
             $error ??= match (true) {
                 $label === '' => t('forms.error_label'),
                 $type === 'select' && !$field['options'] => t('forms.error_options', ['field' => $label]),
                 $type === 'form' && !isset($repeatable[$field['form_id']]) => t('forms.error_repeat', ['field' => $label]),
+                $limitError => t('forms.error_limits', ['field' => $label]),
                 default => null,
             };
         }
 
+        // Rules come as JSON from the editor under "Logic" (js/admin.js).
+        [$rules, $invalidRule] = FormsRules::clean($_POST['rules'] ?? null, $fields);
+        $error ??= $invalidRule !== null ? t('forms.error_rule', ['rule' => $invalidRule]) : null;
         $data = [
             'name' => trim((string) ($_POST['name'] ?? '')),
             'fields' => $fields,
+            'rules' => $rules,
             'submit_label' => trim((string) ($_POST['submit_label'] ?? '')),
             'success_message' => trim((string) ($_POST['success_message'] ?? '')),
         ];
+        if ($invalidRule !== null) {
+            $data['invalid_rule'] = $invalidRule; // only shown in the editor, never saved
+        }
         $error = match (true) {
             $data['name'] === '' => t('forms.error_name'),
             $fields === [] => t('forms.error_no_fields'),
             default => $error,
         };
         return [$data, $error];
+    }
+
+    /**
+     * The limits under "Validation", which depend on the type: length of a text, number, or date.
+     * @return array{0: array, 1: bool} the limits and whether they are invalid
+     */
+    private function limits(string $type, mixed $input): array
+    {
+        $input = array_filter(is_array($input) ? $input : [], 'is_string');
+        $limits = [
+            'min' => trim($input['min'] ?? ''),
+            'max' => trim($input['max'] ?? ''),
+            'integer' => $type === 'number' && isset($input['integer']),
+        ];
+        $isLimit = match ($type) {
+            'text', 'textarea' => static fn (string $v): bool => ctype_digit($v) && (int) $v <= FormsValidator::MAX_LENGTH[$type],
+            'number' => static fn (string $v): bool => is_numeric($v) && strlen($v) <= 30,
+            'date' => FormsValidator::isDate(...),
+            default => null,
+        };
+        if ($isLimit === null) {
+            return [FormsRepository::NO_LIMITS, false];
+        }
+        $isInvalid = ($limits['min'] !== '' && !$isLimit($limits['min']))
+            || ($limits['max'] !== '' && !$isLimit($limits['max']));
+        if (!$isInvalid && $limits['min'] !== '' && $limits['max'] !== '') {
+            $isInvalid = $type === 'date' ? $limits['min'] > $limits['max'] : (float) $limits['min'] > (float) $limits['max'];
+        }
+        return [$limits, $isInvalid];
     }
 }

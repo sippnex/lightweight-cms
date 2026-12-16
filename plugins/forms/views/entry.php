@@ -1,9 +1,10 @@
 <?php
 // One entry of a repeated form: a row with the values of the key fields ($columns) that opens to show
 // all fields. js/forms.js copies it with the index "__index__" from a <template>, shows the toggle
-// and keeps the cells up to date.
+// and keeps the cells up to date. The rules of the inserted form work inside each entry (data-forms-scope).
 $prefix = "{$widgetId}-{$field['key']}-{$index}";
 $entryName = $field['entry_label'] ?: $entryForm['name'];
+$states = FormsRules::states($entryForm['rules'], $entryForm['fields'], $values);
 $hasErrors = array_filter(array_keys($errors), static fn (string $path): bool => str_starts_with($path, "{$field['key']}.{$index}.")) !== [];
 ?>
 <fieldset class="forms-entry" data-forms-entry>
@@ -34,7 +35,7 @@ $hasErrors = array_filter(array_keys($errors), static fn (string $path): bool =>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
   </div>
-  <div class="forms-entry-body" id="<?= e($prefix) ?>-body" data-forms-body>
+  <div class="forms-entry-body" id="<?= e($prefix) ?>-body" data-forms-body data-forms-scope data-forms-rules="<?= e(json_encode($entryForm['rules'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
     <?php foreach ($entryForm['fields'] as $entryField): ?>
       <?php view('plugins/forms/field', [
           'field' => $entryField,
@@ -42,6 +43,7 @@ $hasErrors = array_filter(array_keys($errors), static fn (string $path): bool =>
           'inputId' => "{$prefix}-{$entryField['key']}",
           'value' => $values[$entryField['key']] ?? '',
           'error' => $errors["{$field['key']}.{$index}.{$entryField['key']}"] ?? null,
+          'state' => $states[$entryField['key']],
       ]); ?>
     <?php endforeach; ?>
   </div>

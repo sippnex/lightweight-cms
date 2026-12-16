@@ -7,15 +7,20 @@ if ($form === null) {
 $repeated = $repository->repeated($form);
 
 // Result of the last submit, stored by FormsController::back().
-$state = json_decode((string) flash('forms.' . $widgetId), true) ?: [];
-$state = ($state['form'] ?? null) === $form['id'] ? $state : [];
-$values = $state['values'] ?? [];
-$errors = $state['errors'] ?? [];
+$result = json_decode((string) flash('forms.' . $widgetId), true) ?: [];
+$result = ($result['form'] ?? null) === $form['id'] ? $result : [];
+$values = $result['values'] ?? [];
+$errors = $result['errors'] ?? [];
+// Which fields are visible, required and active (see FormsRules). js/forms.js updates this while typing.
+$states = FormsRules::states($form['rules'], $form['fields'], $values);
+$rulesJson = static fn (array $rules): string => e(json_encode($rules, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+// A rule can make a field required.
+$requires = static fn (array $rules): bool => in_array('require', array_column(array_merge(...array_column($rules, 'then') ?: [[]]), 'action'), true);
 
 // The list of errors above the form, in the order of the fields: [link target, name, message, group].
 // js/forms.js builds the same list in the browser; names must match (see fieldName() there).
 $summary = [];
-$hasRequired = false;
+$hasRequired = $requires($form['rules']);
 foreach ($form['fields'] as $field) {
     $key = $field['key'];
     $hasRequired = $hasRequired || $field['required'];
@@ -26,7 +31,7 @@ foreach ($form['fields'] as $field) {
     if ($entryForm === null) {
         continue;
     }
-    $hasRequired = $hasRequired || in_array(true, array_column($entryForm['fields'], 'required'), true);
+    $hasRequired = $hasRequired || $requires($entryForm['rules']) || in_array(true, array_column($entryForm['fields'], 'required'), true);
     foreach (array_keys($values[$key] ?? []) as $i) {
         $prefix = $field['multiple'] ? ($field['entry_label'] ?: $entryForm['name']) . ' ' . ($i + 1) : $field['label'];
         foreach ($entryForm['fields'] as $entryField) {
@@ -44,10 +49,10 @@ foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $
 }
 ?>
 <div id="<?= e($widgetId) ?>" class="forms">
-  <?php if (!empty($state['sent'])): ?>
+  <?php if (!empty($result['sent'])): ?>
     <p class="forms-success" role="status"><?= e($form['success_message'] ?: t('forms.sent')) ?></p>
   <?php else: ?>
-    <form method="post" action="/plugin/forms/<?= (int) $form['id'] ?>" data-forms data-forms-messages="<?= e(json_encode($messages, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
+    <form method="post" action="/plugin/forms/<?= (int) $form['id'] ?>" data-forms data-forms-scope data-forms-rules="<?= $rulesJson($form['rules']) ?>" data-forms-messages="<?= e(json_encode($messages, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
       <div class="forms-summary" role="alert" tabindex="-1" data-forms-summary <?= $errors ? '' : 'hidden' ?>>
         <p class="forms-summary-title"><?= e($errors[''] ?? t('forms.invalid')) ?></p>
         <ul data-forms-summary-list>
@@ -76,6 +81,7 @@ foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $
               'inputId' => "{$widgetId}-{$key}",
               'value' => $values[$key] ?? '',
               'error' => $errors[$key] ?? null,
+              'state' => $states[$key],
           ]); ?>
           <?php continue; ?>
         <?php endif; ?>
@@ -84,10 +90,15 @@ foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $
         if ($entryForm === null) {
             continue;
         }
+        // Rules can hide or deactivate an inserted form as a whole, like a field (see js/forms.js).
+        $groupAttributes = 'id="' . e("{$widgetId}-{$key}") . '" data-forms-field data-forms-key="' . e($key) . '" data-forms-type="form" data-forms-label="' . e($field['label']) . '"'
+            . ($states[$key]['visible'] ? '' : ' hidden')
+            . ($states[$key]['enabled'] ? '' : ' disabled');
+        $entryStates = FormsRules::states($entryForm['rules'], $entryForm['fields'], $values[$key][0] ?? []);
         ?>
         <?php if (!$field['multiple']): ?>
           <?php // Inserted once: the fields of the other form, sent as its only entry. ?>
-          <fieldset class="forms-group" id="<?= e("{$widgetId}-{$key}") ?>">
+          <fieldset class="forms-group" <?= $groupAttributes ?> data-forms-scope data-forms-rules="<?= $rulesJson($entryForm['rules']) ?>">
             <legend><?= e($field['label']) ?></legend>
             <?php if (isset($errors[$key])): ?>
               <p class="forms-error" data-forms-group-error><?= e($errors[$key]) ?></p>
@@ -100,6 +111,7 @@ foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $
                   'inputId' => "{$widgetId}-{$key}-0-{$entryField['key']}",
                   'value' => $values[$key][0][$entryField['key']] ?? '',
                   'error' => $errors["{$key}.0.{$entryField['key']}"] ?? null,
+                  'state' => $entryStates[$entryField['key']],
               ]); ?>
             <?php endforeach; ?>
           </fieldset>
@@ -115,7 +127,7 @@ foreach (['text', 'textarea', 'email', 'phone', 'number', 'date', 'select'] as $
         ?>
         <fieldset
           class="forms-group"
-          id="<?= e("{$widgetId}-{$key}") ?>"
+          <?= $groupAttributes ?>
           data-forms-group
           data-min="<?= (int) $field['min'] ?>"
           data-max="<?= $max ?>"
