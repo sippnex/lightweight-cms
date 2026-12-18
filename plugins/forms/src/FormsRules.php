@@ -59,7 +59,11 @@ final class FormsRules
                 continue;
             }
             $active = ($states[$key]['visible'] ?? true) && ($states[$key]['enabled'] ?? true);
-            $values[$key] = $active ? ($raw[$key] ?? '') : ($field['type'] === 'checkbox' ? false : '');
+            $values[$key] = $active ? ($raw[$key] ?? '') : match ($field['type']) {
+                'checkbox' => false,
+                'checkboxes' => [],
+                default => '',
+            };
         }
         return $values;
     }
@@ -163,7 +167,7 @@ final class FormsRules
             && in_array($cleaned['op'], FormsCondition::OPERATORS[$field['type']] ?? [], true)
             && match (true) {
                 $value === '' => !in_array($cleaned['op'], FormsCondition::WITH_VALUE, true),
-                $field['type'] === 'select' => in_array($value, $field['options'], true),
+                in_array($field['type'], ['select', 'checkboxes'], true) => in_array($value, $field['options'], true),
                 $field['type'] === 'number' => is_numeric($value),
                 $field['type'] === 'date' => FormsValidator::isDate($value),
                 default => mb_strlen($value) <= 500,

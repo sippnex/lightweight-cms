@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Forms plugin: required fields are marked with *. A form with mistakes shows a list of all errors above it, with links to the fields, and marks the fields and the entries of repeated forms that need to be corrected.
 - Forms plugin: validation limits that fit the field type (length of a text, smallest and largest number, whole numbers, earliest and latest date).
 - Forms plugin: a **Logic** tab in the form editor with rules "if *condition* then *action*". Conditions can be combined with AND, OR and NOT, also in groups. Actions show or hide, require or make optional, and activate or deactivate fields and inserted forms; the opposite applies automatically while the condition is not met. The browser and the server evaluate the same rules (migration `003-add-rules.sql` adds `forms_definitions.rules_json`).
+- Forms plugin: a **Checkbox group** field type, where visitors can tick several options. Its validation sets the minimum and maximum number of ticked boxes, and rules can check whether a given option, any option or no option is ticked.
 
 ### Changed
 - **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).

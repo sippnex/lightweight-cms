@@ -95,6 +95,7 @@ final class FormsSubmissionRepository
         return match ($item['type'] ?? null) {
             null => '',
             'checkbox' => $item['value'] ? t('common.yes') : t('common.no'),
+            'checkboxes' => implode(', ', (array) $item['value']),
             'date' => format_date($item['value']),
             default => (string) $item['value'],
         };

@@ -27,7 +27,7 @@ $hasValidation = $field['required'] || $limits['min'] !== '' || $limits['max'] !
       </select>
     </label>
   </div>
-  <label data-forms-if="select">
+  <label data-forms-if="select checkboxes">
     <?= e(t('forms.options')) ?>
     <textarea name="<?= e($name) ?>[options]" rows="4" data-forms-options><?= e(implode("\n", $field['options'])) ?></textarea>
   </label>
@@ -98,6 +98,16 @@ $hasValidation = $field['required'] || $limits['min'] !== '' || $limits['max'] !
           <input type="date" name="<?= e($name) ?>[validation][max]" value="<?= e($limits['max']) ?>" />
         </label>
       </div>
+      <div class="forms-row-main" data-forms-if="checkboxes">
+        <label>
+          <?= e(t('forms.min_checked')) ?>
+          <input type="number" name="<?= e($name) ?>[validation][min]" value="<?= e($limits['min']) ?>" min="0" />
+        </label>
+        <label>
+          <?= e(t('forms.max_checked')) ?>
+          <input type="number" name="<?= e($name) ?>[validation][max]" value="<?= e($limits['max']) ?>" min="1" />
+        </label>
+      </div>
       <div class="forms-row-main" data-forms-if-multiple>
         <label>
           <?= e(t('forms.min')) ?>
@@ -108,7 +118,7 @@ $hasValidation = $field['required'] || $limits['min'] !== '' || $limits['max'] !
           <input type="number" name="<?= e($name) ?>[max]" value="<?= (int) $field['max'] ?>" min="1" max="<?= FormsValidator::MAX_ENTRIES ?>" />
         </label>
       </div>
-      <p class="hint" data-forms-if="text textarea number date"><?= e(t('forms.limits_hint')) ?></p>
+      <p class="hint" data-forms-if="text textarea number date checkboxes"><?= e(t('forms.limits_hint')) ?></p>
     </div>
   </details>
 

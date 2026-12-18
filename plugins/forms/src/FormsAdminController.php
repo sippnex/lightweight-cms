@@ -132,7 +132,7 @@ final class FormsAdminController
             $min = min(FormsValidator::MAX_ENTRIES, max(0, (int) ($input['min'] ?? 1)));
             $options = array_map('trim', explode("\n", $input['options'] ?? ''));
             $options = array_values(array_unique(array_filter($options, static fn (string $o): bool => $o !== '')));
-            [$validation, $limitError] = $this->limits($type, $raw['validation'] ?? null);
+            [$validation, $limitError] = $this->limits($type, $raw['validation'] ?? null, count($options));
             $field = [
                 // Submissions refer to the key, so it stays the same when the label changes. The builder
                 // makes keys for new fields, so that rules can refer to them before they are saved.
@@ -157,7 +157,7 @@ final class FormsAdminController
             $fields[] = $field;
             $error ??= match (true) {
                 $label === '' => t('forms.error_label'),
-                $type === 'select' && !$field['options'] => t('forms.error_options', ['field' => $label]),
+                in_array($type, ['select', 'checkboxes'], true) && !$field['options'] => t('forms.error_options', ['field' => $label]),
                 $type === 'form' && !isset($repeatable[$field['form_id']]) => t('forms.error_repeat', ['field' => $label]),
                 $limitError => t('forms.error_limits', ['field' => $label]),
                 default => null,
@@ -186,10 +186,10 @@ final class FormsAdminController
     }
 
     /**
-     * The limits under "Validation", which depend on the type: length of a text, number, or date.
-     * @return array{0: array, 1: bool} the limits and whether they are invalid
+     * The limits under "Validation", which depend on the type: length of a text, number, date, or number
+     * of checked boxes (at most the number of options). @return array{0: array, 1: bool} the limits and whether they are invalid
      */
-    private function limits(string $type, mixed $input): array
+    private function limits(string $type, mixed $input, int $options): array
     {
         $input = array_filter(is_array($input) ? $input : [], 'is_string');
         $limits = [
@@ -201,6 +201,7 @@ final class FormsAdminController
             'text', 'textarea' => static fn (string $v): bool => ctype_digit($v) && (int) $v <= FormsValidator::MAX_LENGTH[$type],
             'number' => static fn (string $v): bool => is_numeric($v) && strlen($v) <= 30,
             'date' => FormsValidator::isDate(...),
+            'checkboxes' => static fn (string $v): bool => ctype_digit($v) && (int) $v <= $options,
             default => null,
         };
         if ($isLimit === null) {

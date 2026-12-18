@@ -64,6 +64,24 @@
   width: auto;
 }
 
+/* Checkbox group: looks like one field, with a box per option. */
+.forms .forms-choices {
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.forms .forms-choices legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.forms .forms-choices .forms-check {
+  font-weight: 400;
+}
+
 .forms button {
   justify-self: start;
   min-height: 44px;
