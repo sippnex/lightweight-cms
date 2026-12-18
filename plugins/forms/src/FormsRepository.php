@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * The forms built in the admin. Each field is an array with: key (never changes), type, label,
  * required (the default, rules can change it), validation (limits: min, max and integer, see
- * FormsValidator), key_field (shown in lists and collapsed entries), options (select), and for the type
+ * FormsValidator), key_field (shown in lists and collapsed entries), options (select, checkboxes), and for the type
  * "form": form_id, multiple (repeatable or inserted once), entry_label, min and max (number of entries).
  * "rules" is the logic of the form, see FormsRules.
  */

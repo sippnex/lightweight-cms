@@ -24,6 +24,7 @@ $hasErrors = array_filter(array_keys($errors), static fn (string $path): bool =>
         $value = $values[$column['key']] ?? '';
         $text = match (true) {
             $column['type'] === 'checkbox' => $value === true ? '✓' : '',
+            $column['type'] === 'checkboxes' => is_array($value) ? implode(', ', $value) : '',
             $column['type'] === 'date' && $value !== '' => format_date((string) $value),
             default => (string) $value,
         };

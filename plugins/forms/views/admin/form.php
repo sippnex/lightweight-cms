@@ -10,7 +10,7 @@ $labelKeys = [
     'rule', 'if', 'then', 'match_all', 'match_any', 'match_none', 'add_check', 'add_group', 'add_action',
     'remove_rule', 'remove_check', 'remove_group', 'remove_action', 'move_up', 'move_down', 'condition_choose',
     'condition_missing', 'field', 'op_eq', 'op_neq', 'op_contains', 'op_lt', 'op_gt', 'op_before', 'op_after',
-    'op_filled', 'op_empty', 'op_checked', 'op_unchecked', 'action_show', 'action_hide', 'action_require',
+    'op_filled', 'op_empty', 'op_checked', 'op_unchecked', 'op_includes', 'op_some_checked', 'op_none_checked', 'action_show', 'action_hide', 'action_require',
     'action_optional', 'action_enable', 'action_disable', 'else_show', 'else_hide', 'else_require',
     'else_optional', 'else_enable', 'else_disable', 'condition_field', 'condition_op', 'condition_value',
     'action', 'action_field', 'group', 'no_rules',

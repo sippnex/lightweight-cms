@@ -1,5 +1,5 @@
 <?php
-// One input with label and error message. Expects $field, $inputName, $inputId, $value, $error and
+// One input with label and error message (a checkbox group: a fieldset with one box per option). Expects $field, $inputName, $inputId, $value, $error and
 // $state (visible, required, enabled: the result of the form's rules, see FormsRules).
 // js/forms.js applies the rules again while the visitor types, checks the input and fills the error
 // message (data-forms-error) itself. data-forms-required is the field's own setting, the rules start from it.
@@ -48,6 +48,19 @@ if (in_array($field['type'], ['text', 'textarea'], true)) {
 if ($field['type'] === 'phone') {
     $limits['pattern'] = '[0-9+\(\)\/ .\-]{3,40}';
 }
+// A checkbox group has no check in the browser for its number of checked boxes. js/forms.js checks it
+// with data-forms-min and data-forms-max and shows these messages.
+$counts = '';
+if ($field['type'] === 'checkboxes') {
+    $messages['valueMissing'] = t('forms.error_required');
+    if ($min !== '') {
+        $messages['tooFew'] = t('forms.error_min_checked', ['min' => $min]);
+    }
+    if ($max !== '') {
+        $messages['tooMany'] = t('forms.error_max_checked', ['max' => $max]);
+    }
+    $counts = 'data-forms-min="' . e($min) . '" data-forms-max="' . e($max) . '"';
+}
 $limitAttributes = implode(' ', array_map(
     static fn (string $name, string|int $value): string => $name . '="' . e((string) $value) . '"',
     array_keys($limits),
@@ -57,6 +70,11 @@ $limitAttributes = implode(' ', array_map(
 // Required fields are marked with a star, which js/forms.js shows and hides. Screen readers announce
 // "required" from the input instead.
 $star = ' <span class="forms-required" aria-hidden="true" data-forms-star ' . ($state['required'] ? '' : 'hidden') . '>*</span>';
+if ($field['type'] === 'checkboxes') {
+    // A group of checkboxes cannot be "required" for screen readers, so its legend says it.
+    $star = ' <span data-forms-star ' . ($state['required'] ? '' : 'hidden') . '><span class="forms-required" aria-hidden="true">*</span>'
+        . '<span class="forms-sr"> (' . e(t('forms.required')) . ')</span></span>';
+}
 $json = static fn (array $data): string => e(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 ?>
 <div
@@ -68,12 +86,29 @@ $json = static fn (array $data): string => e(json_encode($data, JSON_UNESCAPED_U
   data-forms-type="<?= e($field['type']) ?>"
   data-forms-label="<?= e($field['label']) ?>"
   <?= $messages ? 'data-forms-messages="' . $json($messages) . '"' : '' ?>
+  <?= $counts ?>
 >
   <?php if ($field['type'] === 'checkbox'): ?>
     <label class="forms-check">
       <input type="checkbox" value="1" <?= $attributes ?> <?= $value === true ? 'checked' : '' ?> />
       <span><?= e($field['label']) ?><?= $star ?></span>
     </label>
+  <?php elseif ($field['type'] === 'checkboxes'): ?>
+    <?php
+    // The first box has the id of the field, so that links in the list of errors lead to it.
+    $checked = is_array($value) ? $value : [];
+    $boxAttributes = ($isActive ? '' : ' disabled')
+        . ($error !== null ? ' aria-invalid="true" aria-describedby="' . e($inputId) . '-error"' : '');
+    ?>
+    <fieldset class="forms-choices">
+      <legend><?= e($field['label']) ?><?= $star ?></legend>
+      <?php foreach ($field['options'] as $n => $option): ?>
+        <label class="forms-check">
+          <input type="checkbox" id="<?= e($n === 0 ? $inputId : "{$inputId}-{$n}") ?>" name="<?= e($inputName) ?>[]" value="<?= e($option) ?>" <?= in_array($option, $checked, true) ? 'checked' : '' ?><?= $boxAttributes ?> />
+          <span><?= e($option) ?></span>
+        </label>
+      <?php endforeach; ?>
+    </fieldset>
   <?php else: ?>
     <label for="<?= e($inputId) ?>"><?= e($field['label']) ?><?= $star ?></label>
     <?php if ($field['type'] === 'textarea'): ?>

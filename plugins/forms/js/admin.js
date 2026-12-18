@@ -179,9 +179,19 @@
   }
 
   function operatorLabel(type, op) {
-    const special = { date_lt: "op_before", date_gt: "op_after", checkbox_filled: "op_checked", checkbox_empty: "op_unchecked" };
+    const special = {
+      date_lt: "op_before",
+      date_gt: "op_after",
+      checkbox_filled: "op_checked",
+      checkbox_empty: "op_unchecked",
+      checkboxes_contains: "op_includes",
+      checkboxes_filled: "op_some_checked",
+      checkboxes_empty: "op_none_checked",
+    };
     return t(special[`${type}_${op}`] || `op_${op}`);
   }
+
+  const hasOptions = (field) => field.type === "select" || field.type === "checkboxes";
 
   // One check: field, operator and value, with an input for the value that fits the field.
   function renderCheck(check, path, fields, onRemove) {
@@ -193,12 +203,12 @@
     const needsValue = field && config.withValue.includes(check.op);
     if (!needsValue) {
       check.value = "";
-    } else if (field.type === "select" && !field.options.includes(check.value)) {
+    } else if (hasOptions(field) && !field.options.includes(check.value)) {
       check.value = field.options[0] || "";
     }
 
     let valueInput = null;
-    if (needsValue && field.type === "select") {
+    if (needsValue && hasOptions(field)) {
       valueInput = select(`${path}.value`, t("condition_value"), field.options.map((o) => [o, o]), check.value, (v) => {
         check.value = v;
       });

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** Checks the input of a visitor against the fields of a form. js/forms.js checks the same in the browser. */
 final class FormsValidator
 {
-    public const TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'date', 'select', 'checkbox', 'form'];
+    public const TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'date', 'select', 'checkbox', 'checkboxes', 'form'];
     public const MAX_ENTRIES = 100;
     /** The longest text a field accepts, also when no maximum is set in the admin. */
     public const MAX_LENGTH = ['text' => 500, 'textarea' => 5000, 'email' => 190, 'phone' => 40];
@@ -38,9 +38,19 @@ final class FormsValidator
             return 1;
         }
         $blocks = count(array_filter($form['fields'], static fn (array $f): bool => $f['type'] === 'form'));
-        $inputs = (int) (ini_get('max_input_vars') ?: 1000) - count($form['fields']) - 10;
-        $perEntry = count($repeated[$field['form_id']]['fields'] ?? []) + 1; // + the hidden "_entry" input
+        $inputs = (int) (ini_get('max_input_vars') ?: 1000) - self::inputCount($form['fields']) - 10;
+        $perEntry = self::inputCount($repeated[$field['form_id']]['fields'] ?? []) + 1; // + the hidden "_entry" input
         return max(1, min($field['max'], intdiv(intdiv($inputs, $blocks), $perEntry)));
+    }
+
+    /** How many inputs the fields send at most: a checkbox group sends one per option. */
+    private static function inputCount(array $fields): int
+    {
+        $count = 0;
+        foreach ($fields as $field) {
+            $count += $field['type'] === 'checkboxes' ? max(1, count($field['options'])) : 1;
+        }
+        return $count;
     }
 
     /**
@@ -88,22 +98,30 @@ final class FormsValidator
         return $entries;
     }
 
-    private static function value(array $field, mixed $raw): string|bool
+    /** A text, true or false for a checkbox, or the checked options of a checkbox group (in their order). */
+    private static function value(array $field, mixed $raw): string|bool|array
     {
         if ($field['type'] === 'checkbox') {
             return $raw === '1';
+        }
+        if ($field['type'] === 'checkboxes') {
+            $checked = is_array($raw) ? array_filter($raw, 'is_string') : [];
+            return array_values(array_intersect($field['options'], $checked));
         }
         $text = is_string($raw) ? trim(str_replace("\r\n", "\n", $raw)) : '';
         return preg_match('//u', $text) === 1 ? $text : ''; // drop invalid UTF-8
     }
 
-    private static function error(array $field, string|bool $value, bool $required): ?string
+    private static function error(array $field, string|bool|array $value, bool $required): ?string
     {
-        if ($value === '' || $value === false) {
+        if ($value === '' || $value === false || $value === []) {
             return $required ? t('forms.error_required') : null;
         }
         if ($value === true) {
             return null;
+        }
+        if (is_array($value)) {
+            return self::countError($field, count($value));
         }
         $isValid = match ($field['type']) {
             'email' => filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
@@ -148,6 +166,17 @@ final class FormsValidator
                 };
         }
         return null;
+    }
+
+    /** The number of checked boxes of a checkbox group, as set under "Validation". */
+    private static function countError(array $field, int $count): ?string
+    {
+        ['min' => $min, 'max' => $max] = $field['validation'];
+        return match (true) {
+            $min !== '' && $count < (int) $min => t('forms.error_min_checked', ['min' => $min]),
+            $max !== '' && $count > (int) $max => t('forms.error_max_checked', ['max' => $max]),
+            default => null,
+        };
     }
 
     public static function isDate(string $value): bool

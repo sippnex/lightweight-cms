@@ -9,6 +9,8 @@
   // in the same way on the server). Each scope has its own rules: the form, an inserted form, one entry.
   const scopeOf = (el) => el.parentElement.closest("[data-forms-scope]");
   const control = (field) => field.querySelector("input, select, textarea");
+  // All inputs of a field: one, or one checkbox per option of a checkbox group.
+  const controls = (field) => [...field.querySelectorAll("input, select, textarea")];
   const STATES = { visible: ["show", "hide"], required: ["require", "optional"], enabled: ["enable", "disable"] };
   const ROUNDS = 10;
 
@@ -35,6 +37,12 @@
     }
     const value = values[condition.field] ?? "";
     const expected = String(condition.value ?? "");
+    if (Array.isArray(value)) {
+      // The checked options of a checkbox group.
+      if (condition.op === "filled") return value.length > 0;
+      if (condition.op === "empty") return value.length === 0;
+      return condition.op === "contains" && value.includes(expected);
+    }
     const order = compare(type, value, expected);
     switch (condition.op) {
       case "filled": return value !== "";
@@ -68,7 +76,9 @@
       const key = field.dataset.formsKey;
       types[key] = field.dataset.formsType;
       base[key] = { visible: true, required: field.dataset.formsRequired === "1", enabled: true };
-      if (types[key] !== "form") {
+      if (types[key] === "checkboxes") {
+        raw[key] = controls(field).filter((input) => input.checked).map((input) => input.value);
+      } else if (types[key] !== "form") {
         const input = control(field);
         raw[key] = types[key] === "checkbox" ? (input.checked ? "1" : "") : input.value.trim();
       }
@@ -80,7 +90,8 @@
       // Hidden and deactivated fields count as empty.
       const values = {};
       Object.keys(raw).forEach((key) => {
-        values[key] = states[key].visible && states[key].enabled ? raw[key] : "";
+        const empty = Array.isArray(raw[key]) ? [] : "";
+        values[key] = states[key].visible && states[key].enabled ? raw[key] : empty;
       });
       const has = {};
       const matched = {};
@@ -122,17 +133,47 @@
           field.disabled = !isActive; // a disabled fieldset disables everything inside
           return;
         }
-        const input = control(field);
         field.classList.toggle("is-disabled", !state.enabled);
-        input.disabled = !isActive;
-        input.required = state.required && isActive;
         field.querySelector("[data-forms-star]").hidden = !state.required;
+        controls(field).forEach((input) => {
+          input.disabled = !isActive;
+        });
+        if (field.dataset.formsType === "checkboxes") {
+          // "required" on a checkbox would require that very box. checkGroup() checks the group instead.
+          field.toggleAttribute("data-forms-is-required", state.required && isActive);
+          checkGroup(field);
+        } else {
+          control(field).required = state.required && isActive;
+        }
       });
     });
   }
 
-  // Text of one input for its cell in the row of the entry.
-  function cellText(input) {
+  // A checkbox group: at least one box if required, and the number of boxes set in the admin. The
+  // browser has no such check, so the first box carries the message as its own (setCustomValidity).
+  function checkGroup(field) {
+    const inputs = controls(field);
+    const count = inputs.filter((input) => input.checked).length;
+    const messages = JSON.parse(field.dataset.formsMessages || "{}");
+    const min = Number(field.dataset.formsMin || 0);
+    const max = field.dataset.formsMax ? Number(field.dataset.formsMax) : Infinity;
+    let message = "";
+    if (count === 0) {
+      message = field.hasAttribute("data-forms-is-required") ? messages.valueMissing : "";
+    } else if (count < min) {
+      message = messages.tooFew;
+    } else if (count > max) {
+      message = messages.tooMany;
+    }
+    inputs[0]?.setCustomValidity(message || "");
+  }
+
+  // Text of one field for its cell in the row of the entry.
+  function cellText(field) {
+    if (field.dataset.formsType === "checkboxes") {
+      return controls(field).filter((box) => box.checked && !box.disabled).map((box) => box.value).join(", ");
+    }
+    const input = control(field);
     if (!input || input.disabled) {
       return "";
     }
@@ -149,8 +190,8 @@
 
   function updateCells(entry) {
     entry.querySelectorAll("[data-forms-cell]").forEach((cell) => {
-      const key = cell.dataset.formsCell;
-      cell.textContent = cellText(entry.querySelector(`[data-forms-body] [name$="[${key}]"]:not([type="hidden"])`));
+      const field = entry.querySelector(`[data-forms-body] [data-forms-field][data-forms-key="${cell.dataset.formsCell}"]`);
+      cell.textContent = field ? cellText(field) : "";
     });
   }
 
@@ -272,10 +313,16 @@
     // The message for the first problem: required, a limit from the admin (data-forms-messages), or a
     // wrong format for the type.
     function errorOf(field) {
+      if (field.dataset.formsType === "checkboxes") {
+        checkGroup(field);
+      }
       const input = control(field);
       const tooShort = isTooShort(input);
       if (!input.willValidate || (input.validity.valid && !tooShort)) {
         return null;
+      }
+      if (input.validity.customError) {
+        return input.validationMessage;
       }
       if (input.validity.valueMissing) {
         return messages.required;
@@ -295,17 +342,18 @@
     }
 
     function showError(field, message) {
-      const input = control(field);
       const output = field.querySelector("[data-forms-error]");
       output.textContent = message || "";
       output.hidden = !message;
-      if (message) {
-        input.setAttribute("aria-invalid", "true");
-        input.setAttribute("aria-describedby", output.id);
-      } else {
-        input.removeAttribute("aria-invalid");
-        input.removeAttribute("aria-describedby");
-      }
+      controls(field).forEach((input) => {
+        if (message) {
+          input.setAttribute("aria-invalid", "true");
+          input.setAttribute("aria-describedby", output.id);
+        } else {
+          input.removeAttribute("aria-invalid");
+          input.removeAttribute("aria-describedby");
+        }
+      });
       const entry = field.closest("[data-forms-entry]");
       if (entry) {
         entry.querySelector("[data-forms-entry-status]").textContent = entry.querySelector(INVALID) ? messages.entry : "";

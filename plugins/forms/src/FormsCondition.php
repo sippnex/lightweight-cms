@@ -23,6 +23,8 @@ final class FormsCondition
         'date' => ['eq', 'neq', 'lt', 'gt', 'filled', 'empty'],
         'select' => ['eq', 'neq', 'filled', 'empty'],
         'checkbox' => ['filled', 'empty'],
+        // "contains": this option is checked; filled and empty: at least one or no box is checked.
+        'checkboxes' => ['contains', 'filled', 'empty'],
     ];
 
     /** Operators that compare with a value. The others only look whether the field is filled in. */
@@ -45,8 +47,16 @@ final class FormsCondition
 
         $type = $fields[$condition['field']]['type'] ?? null;
         $value = $values[$condition['field']] ?? '';
-        if ($type === null || is_array($value)) {
+        if ($type === null) {
             return false;
+        }
+        if (is_array($value)) { // the checked options of a checkbox group
+            return match ($condition['op']) {
+                'filled' => $value !== [],
+                'empty' => $value === [],
+                'contains' => in_array((string) $condition['value'], $value, true),
+                default => false,
+            };
         }
         $value = $value === true ? '1' : ($value === false ? '' : $value);
         $expected = (string) $condition['value'];
