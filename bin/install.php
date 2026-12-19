@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+// Command line only: never run this script through the web server.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 /**
  * Interactive installer:
  *   php bin/install.php
@@ -11,6 +17,7 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 require $root . '/core/Database.php';
+require $root . '/core/Auth.php';
 $configPath = $root . '/config/config.php';
 $opts = getopt('', [
     'host::',
@@ -38,7 +45,15 @@ $pass = array_key_exists('pass', $opts)
     : ($nonInteractive ? '' : ask('MySQL password', ''));
 $dbName = $opts['db'] ?? ($nonInteractive ? 'lightweight_cms' : ask('Database name', 'lightweight_cms'));
 $adminEmail = $opts['admin-email'] ?? ($nonInteractive ? 'admin@example.local' : ask('Admin e-mail', 'admin@example.local'));
-$adminPassword = $opts['admin-pass'] ?? ($nonInteractive ? 'change-me' : ask('Admin password', 'change-me'));
+// Empty: a random password is generated and shown at the end.
+$adminPassword = $opts['admin-pass'] ?? ($nonInteractive ? '' : askPassword());
+$generatedPassword = $adminPassword === '';
+if ($generatedPassword) {
+    $adminPassword = generatePassword();
+} elseif (($problem = passwordProblem($adminPassword, (string) $adminEmail)) !== null) {
+    fwrite(STDERR, "Admin password: {$problem}\n");
+    exit(1);
+}
 $adminName = $opts['admin-name'] ?? ($nonInteractive ? 'Administrator' : ask('Admin name', 'Administrator'));
 $theme = $opts['theme'] ?? ($nonInteractive ? 'default' : ask('Theme (folder in themes/)', 'default'));
 $siteName = $opts['site-name'] ?? ($nonInteractive ? 'My Website' : ask('Site name', 'My Website'));
@@ -56,7 +71,7 @@ try {
 
     // Clean slate so re-running install does not duplicate seed rows.
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-    foreach (['plugin_items', 'plugins', 'media', 'home_sections', 'nav_items', 'posts', 'pages', 'users'] as $table) {
+    foreach (['login_attempts', 'plugin_items', 'plugins', 'media', 'home_sections', 'nav_items', 'posts', 'pages', 'users'] as $table) {
         $pdo->exec('TRUNCATE TABLE `' . $table . '`');
     }
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -79,7 +94,7 @@ try {
         'logo' => null,
         'meta_description' => $siteName,
         'base_url' => '',
-        'debug' => true,
+        'debug' => false, // true shows PHP errors: only while developing
         'db' => [
             'host' => $host,
             'port' => (int) $port,
@@ -103,6 +118,10 @@ try {
     echo "\nInstallation complete.\n";
     echo "Config written to config/config.php\n";
     echo "Admin login: {$adminEmail}\n";
+    if ($generatedPassword) {
+        echo "Admin password (generated, shown only now): {$adminPassword}\n";
+    }
+    echo "Debug output is off. Set 'debug' => true in config/config.php while developing.\n";
     echo "Start server: php -S localhost:8080 -t public public/router.php\n";
     echo "Open: http://localhost:8080/ and http://localhost:8080/admin/login\n";
 } catch (Throwable $e) {
@@ -135,4 +154,41 @@ function runSqlFile(PDO $pdo, string $path): void
         $pdo->exec($statement);
     }
     echo 'Applied ' . basename($path) . "\n";
+}
+
+/** Asks until the password is empty (generate one) or long enough. */
+function askPassword(): string
+{
+    while (true) {
+        $password = ask('Admin password (at least ' . Auth::PASSWORD_MIN_LENGTH . ' characters, empty: generate one)');
+        if ($password === '' || passwordProblem($password, '') === null) {
+            return $password;
+        }
+        echo passwordProblem($password, '') . "\n";
+    }
+}
+
+function passwordProblem(string $password, string $email): ?string
+{
+    if (strlen($password) < Auth::PASSWORD_MIN_LENGTH) {
+        return 'use at least ' . Auth::PASSWORD_MIN_LENGTH . ' characters.';
+    }
+    // bcrypt only uses the first 72 bytes.
+    if (strlen($password) > 72) {
+        return 'use at most 72 bytes.';
+    }
+    if ($email !== '' && strcasecmp($password, $email) === 0) {
+        return 'must not be the e-mail address.';
+    }
+    return null;
+}
+
+function generatePassword(): string
+{
+    $alphabet = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $password = '';
+    for ($i = 0; $i < 20; $i++) {
+        $password .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    }
+    return $password;
 }

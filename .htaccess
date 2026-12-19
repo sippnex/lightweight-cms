@@ -1,0 +1,7 @@
+# Only public/ should be reachable by browsers: point the document root at public/ (see README).
+# If the document root is this folder by mistake, refuse everything outside public/, such as
+# config/, .git/, sql/ and bin/. With the correct document root, Apache uses public/.htaccess instead.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule !^public/ - [F,L]
+</IfModule>
