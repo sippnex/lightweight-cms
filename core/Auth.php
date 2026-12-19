@@ -13,6 +13,9 @@ final class Auth
     /** An admin session ends after this many seconds without a request. */
     public const IDLE_TIMEOUT = 2 * 60 * 60;
 
+    /** Time to enter the two-factor code after the password, in seconds. */
+    public const PENDING_TIMEOUT = 5 * 60;
+
     /**
      * Checked when the email is unknown, so that a wrong email takes as long as a wrong password
      * and the response time does not tell which emails have an account.
@@ -22,6 +25,10 @@ final class Auth
     /** The logged-in user of this request, loaded once (false: not loaded yet). */
     private static array|null|false $user = false;
 
+    /**
+     * Checks email and password. If they are right, the user is logged in, or, with two-factor
+     * authentication, the login waits for the code (see pendingLogin()). Returns whether they were right.
+     */
     public static function attempt(string $email, string $password): bool
     {
         $users = new UserRepository();
@@ -36,15 +43,58 @@ final class Auth
         // Stronger hashing in a newer PHP version applies at the next login.
         $hash = $user['password_hash'];
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $users->updatePasswordHash((int) $user['id'], $hash);
+            $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+            $users->updatePasswordHash((int) $user['id'], $user['password_hash']);
         }
         session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $user['id'];
-        $_SESSION['last_seen'] = time();
-        $_SESSION['password_fingerprint'] = self::fingerprint($hash);
-        self::$user = false;
+        if (TwoFactor::enabled($user)) {
+            $_SESSION['pending_login'] = [
+                'user_id' => (int) $user['id'],
+                'email' => (string) $user['email'],
+                'since' => time(),
+                'fingerprint' => self::fingerprint($user),
+            ];
+            return true;
+        }
+        self::logIn($user);
         return true;
+    }
+
+    /**
+     * The login waiting for the two-factor code: user id and email, or null if there is none or it took
+     * longer than PENDING_TIMEOUT.
+     *
+     * @return array{user_id:int, email:string}|null
+     */
+    public static function pendingLogin(): ?array
+    {
+        $pending = $_SESSION['pending_login'] ?? null;
+        if (!is_array($pending)) {
+            return null;
+        }
+        if (time() - (int) $pending['since'] > self::PENDING_TIMEOUT) {
+            unset($_SESSION['pending_login']);
+            return null;
+        }
+        return ['user_id' => (int) $pending['user_id'], 'email' => (string) $pending['email']];
+    }
+
+    /** Finishes the pending login once the code was right. False if the account changed meanwhile. */
+    public static function completePendingLogin(): bool
+    {
+        $pending = $_SESSION['pending_login'] ?? null;
+        unset($_SESSION['pending_login']);
+        $user = is_array($pending) ? (new UserRepository())->find((int) $pending['user_id']) : null;
+        if ($user === null || !hash_equals(self::fingerprint($user), (string) $pending['fingerprint'])) {
+            return false;
+        }
+        self::logIn($user);
+        return true;
+    }
+
+    public static function cancelPendingLogin(): void
+    {
+        unset($_SESSION['pending_login']);
     }
 
     /**
@@ -66,18 +116,43 @@ final class Auth
     /** Sets a new password for the logged-in user. Other sessions of this user end, this one stays. */
     public static function changePassword(int $id, string $password): void
     {
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        (new UserRepository())->updatePasswordHash($id, $hash);
+        (new UserRepository())->updatePasswordHash($id, password_hash($password, PASSWORD_DEFAULT));
+        self::refreshSession($id);
+    }
+
+    /**
+     * Call after a change to the password or to two-factor authentication: the current session stays
+     * logged in (with a new ID), other sessions of this user end.
+     */
+    public static function refreshSession(int $id): void
+    {
+        $user = (new UserRepository())->find($id);
+        if ($user === null) {
+            return;
+        }
         session_regenerate_id(true);
-        $_SESSION['password_fingerprint'] = self::fingerprint($hash);
+        $_SESSION['auth_fingerprint'] = self::fingerprint($user);
         self::$user = false;
     }
 
-    /** Whether $password is the current password of the user. */
-    public static function verifyPassword(int $id, string $password): bool
+    /**
+     * Checks the current password of the logged-in user before a sensitive change, with the rate limit
+     * of the login: wrong passwords count as failed logins. Returns null if it is right, else an error message.
+     *
+     * @param array{id:int, email:string} $user
+     */
+    public static function confirmPassword(array $user, string $password): ?string
     {
-        $user = (new UserRepository())->find($id);
-        return $user !== null && password_verify($password, $user['password_hash']);
+        $throttle = new LoginThrottle();
+        if (!$throttle->allows($user['email'])) {
+            return t('login.throttled', ['minutes' => LoginThrottle::WINDOW]);
+        }
+        $row = (new UserRepository())->find($user['id']);
+        if ($row === null || !password_verify($password, $row['password_hash'])) {
+            $throttle->failed($user['email']);
+            return t('account.current_password_wrong');
+        }
+        return null;
     }
 
     /**
@@ -131,8 +206,8 @@ final class Auth
             return null;
         }
         $user = (new UserRepository())->find($id);
-        // Gone, or the password was changed in another session: log out.
-        if (!$user || !hash_equals(self::fingerprint($user['password_hash']), (string) ($_SESSION['password_fingerprint'] ?? ''))) {
+        // Gone, or the password or two-factor setting was changed in another session: log out.
+        if (!$user || !hash_equals(self::fingerprint($user), (string) ($_SESSION['auth_fingerprint'] ?? ''))) {
             self::forget();
             return null;
         }
@@ -144,16 +219,25 @@ final class Auth
     /** Ends the login but keeps the session, for example for the flash message on the login page. */
     private static function forget(): void
     {
-        unset($_SESSION['user_id'], $_SESSION['last_seen'], $_SESSION['password_fingerprint']);
+        unset($_SESSION['user_id'], $_SESSION['last_seen'], $_SESSION['auth_fingerprint'], $_SESSION['pending_login']);
         session_regenerate_id(true);
     }
 
-    /**
-     * Short value derived from the password hash, kept in the session. When the password changes, the
-     * hash changes, and sessions with the old value end (see user()).
-     */
-    private static function fingerprint(string $hash): string
+    private static function logIn(array $user): void
     {
-        return substr(hash('sha256', $hash), 0, 32);
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['last_seen'] = time();
+        $_SESSION['auth_fingerprint'] = self::fingerprint($user);
+        self::$user = false;
+    }
+
+    /**
+     * Short value derived from the password hash and the two-factor secret, kept in the session. When
+     * either changes, sessions with the old value end (see user()).
+     */
+    private static function fingerprint(array $user): string
+    {
+        return substr(hash('sha256', $user['password_hash'] . "\0" . ($user['totp_secret'] ?? '')), 0, 32);
     }
 }

@@ -7,6 +7,10 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(190) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   name VARCHAR(120) NOT NULL,
+  -- Two-factor authentication (TwoFactor): NULL while it is off.
+  totp_secret VARCHAR(64) NULL,
+  totp_last_step BIGINT UNSIGNED NULL,
+  recovery_codes TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

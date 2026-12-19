@@ -80,7 +80,7 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 - **No inline JavaScript in the admin:** the admin's Content Security Policy (`core/SecurityHeaders.php`) blocks `<script>` blocks and `on…=""` attributes. Put behaviour in `public/js/admin.js` or a plugin's `js/` file. Forms that need a confirmation get `data-confirm="…"`.
 - **SQL:** use prepared statements only. Never interpolate request data into SQL.
 - **Admin actions:** the login check for all `/admin` routes is in one place, at the top of the admin block in `public/index.php`. Never add an admin route outside that block, and never widen the exception for `/admin/login`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
-- **Authentication:** keep the login rate limit (`LoginThrottle`) and `Auth::PASSWORD_MIN_LENGTH` for every new way to log in or set a password.
+- **Authentication:** keep the login rate limit (`LoginThrottle`) and `Auth::PASSWORD_MIN_LENGTH` for every new way to log in or set a password. A new way to log in with a password must also respect two-factor authentication (`Auth::attempt()` starts the pending login, `TwoFactor::verify()` checks the code). Sensitive account changes need the current password (`Auth::confirmPassword()`).
 - **Plugin routes:** `PluginRouter` checks CSRF for every POST, and admin pages are behind the login check. Use `'csrf' => false` only for webhooks that verify the sender themselves.
 - **Routing:** state-changing routes must be POST only. Delete actions use `POST /admin/{entity}/{id}/delete`.
 - **Uploads:** go through `MediaUploader` (MIME sniffing via `getimagesize`, random file names, size limit).

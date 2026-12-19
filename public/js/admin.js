@@ -27,11 +27,11 @@
     sync();
   }
 
-  // Media library: buttons that copy the URL of a file.
-  document.querySelectorAll("[data-copy-url]").forEach((button) => {
+  // Copy buttons: data-copy-url (media library) or data-copy-text (recovery codes), with data-copied-label.
+  document.querySelectorAll("[data-copy-url], [data-copy-text]").forEach((button) => {
     const label = button.textContent;
     button.addEventListener("click", async () => {
-      const url = button.getAttribute("data-copy-url") || "";
+      const url = button.getAttribute("data-copy-url") ?? button.getAttribute("data-copy-text") ?? "";
       try {
         await navigator.clipboard.writeText(url);
         button.textContent = button.dataset.copiedLabel;
@@ -42,5 +42,10 @@
         window.prompt(`${label}:`, url);
       }
     });
+  });
+
+  // Buttons with data-print print the page (recovery codes).
+  document.querySelectorAll("[data-print]").forEach((button) => {
+    button.addEventListener("click", () => window.print());
   });
 })();

@@ -153,6 +153,148 @@ a {
   font-size: 1.15rem;
 }
 
+/* Two-factor authentication: account card, setup, recovery codes and the login step. */
+.status-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.status-badge.is-on {
+  background: #dcf3e8;
+  color: #0b4f38;
+}
+
+.status-badge.is-off {
+  background: #eef1f4;
+  color: var(--admin-muted);
+}
+
+.two-factor-warning {
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid #b7791f;
+  background: #fdf6e3;
+  color: #5c3d0a;
+}
+
+.account-details {
+  border-top: 1px solid var(--admin-border);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.account-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--admin-accent);
+}
+
+.account-details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.two-factor-setup {
+  max-width: 44rem;
+}
+
+.two-factor-steps {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.two-factor-steps p {
+  margin: 0 0 0.6rem;
+}
+
+.two-factor-steps .account-details {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.recovery-intro {
+  margin-top: 0;
+}
+
+.two-factor-qr svg {
+  display: block;
+  width: min(100%, 14rem);
+  height: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+}
+
+.two-factor-secret {
+  display: inline-block;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--admin-bg);
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  word-break: break-all;
+}
+
+.two-factor-code {
+  max-width: 10rem;
+  font-size: 1.25rem;
+  letter-spacing: 0.2em;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--admin-bg);
+}
+
+.recovery-codes code {
+  font-size: 1.05rem;
+}
+
+.two-factor-recovery {
+  margin-top: 1rem;
+}
+
+.two-factor-recovery > summary {
+  cursor: pointer;
+  color: var(--admin-accent);
+}
+
+.two-factor-recovery[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.two-factor-cancel {
+  margin-top: 1rem;
+}
+
+.btn-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--admin-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-topbar .admin-actions,
+  .admin-actions {
+    display: none !important;
+  }
+}
+
 .admin-actions {
   display: flex;
   flex-wrap: wrap;

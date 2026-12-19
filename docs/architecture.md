@@ -22,7 +22,10 @@ core/                    # shared by both areas
   bootstrap.php          # requires helpers, autoloader, session, error display
   helpers.php            # e(), config(), render(), view(), csrf_*, flash(), clean_html(), slugify(), …
   Database.php           # lazy PDO singleton (exceptions, assoc fetch, native prepares)
-  Auth.php               # session login against the users table
+  Auth.php               # session login against the users table, pending two-factor step
+  TwoFactor.php          # two-factor authentication: app codes and recovery codes
+  Totp.php               # time-based one-time passwords (RFC 6238)
+  QrCode.php             # QR code as SVG, for the setup of the authenticator app
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
   Plugins.php            # finds and loads plugins, renders widgets and shortcodes
   PluginRouter.php       # endpoints and admin pages of plugins
@@ -43,7 +46,7 @@ public/
 themes/{slug}/           # theme.json, css/, optional views/, js/, images/, fonts/
 plugins/{slug}/          # plugin.json, plugin.php, src/, views/, migrations/, css/, js/, lang/ (see plugins.md)
 sql/                     # schema.sql, seed.sql, migrate-*.sql
-bin/                     # install.php, migrate-media.php, lint.php
+bin/                     # install.php, migrate-media.php, reset-two-factor.php, lint.php
 config/                  # config.example.php (committed defaults), config.php (local, ignored)
 docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sql (dev admin)
 ```
@@ -102,6 +105,11 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | POST | `/admin/logout` | `AdminAuthController::logout` |
 | GET/POST | `/admin/account` | `AdminAccountController::edit` / `updateProfile` (name and email of the logged-in admin) |
 | POST | `/admin/account/password` | `AdminAccountController::updatePassword` |
+| POST | `/admin/account/two-factor/start` | `AdminTwoFactorController::start` (new secret in the session) |
+| GET | `/admin/account/two-factor` | `AdminTwoFactorController::setup` (QR code and confirmation) |
+| POST | `/admin/account/two-factor/enable` | `AdminTwoFactorController::enable` |
+| GET/POST | `/admin/account/two-factor/recovery-codes` | `AdminTwoFactorController::recoveryCodes` (shown once) / `regenerate` |
+| POST | `/admin/account/two-factor/disable` | `AdminTwoFactorController::disable` |
 | GET | `/admin` | `AdminDashboardController::index` |
 | GET | `/admin/media` | `AdminMediaController::index` |
 | POST | `/admin/media/upload` | `upload` (HTML redirect, or JSON if `Accept: application/json` or `response=json`) |
@@ -176,7 +184,8 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | XSS (defence in depth) | The admin sends a strict Content Security Policy (`core/SecurityHeaders.php`): scripts only from the site and jsDelivr, no inline scripts or `on…=""` attributes. Admin behaviour lives in `public/js/admin.js` (for example `data-confirm` on forms). |
 | CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. Every state-changing admin route, including logout, checks it. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. The session cookie is `SameSite=Lax`. |
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
-| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, when the user is deleted, and when the password is changed in another session (the session keeps a fingerprint of the password hash). Changing the email or password on the account page needs the current password, and wrong ones count towards the rate limit. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
+| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, when the user is deleted, and when the password or two-factor setting is changed in another session (the session keeps a fingerprint of the password hash and the two-factor secret). Changing the email or password on the account page needs the current password, and wrong ones count towards the rate limit. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
+| Two-factor authentication | Optional per admin (TOTP app plus 10 recovery codes, `TwoFactor`). After a correct password the session only holds a pending login (`Auth::pendingLogin()`, 5 minutes); `/admin/login` then asks for the code, so the exception to the login check stays the same. Wrong codes count towards `LoginThrottle`, and a correct password alone does not clear earlier failures. App codes work once (`totp_last_step`), recovery codes are stored as SHA-256 hashes and deleted when used. Setting up, turning off and new recovery codes need the current password (and a code). The QR code is generated on the server (`QrCode`), so the secret is never sent to another service. `bin/reset-two-factor.php` turns it off for an admin who lost phone and codes. |
 | Sessions | Cookie with `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. `session.use_strict_mode` refuses session IDs the server did not create. |
 | HTTP headers | Every page: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, a basic CSP (`object-src`, `base-uri`, `frame-ancestors`) and HSTS over HTTPS. The admin adds its strict CSP, `X-Frame-Options: DENY` and `Cache-Control: no-store`. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB. `public/uploads/.htaccess` refuses scripts and pages in that folder. |

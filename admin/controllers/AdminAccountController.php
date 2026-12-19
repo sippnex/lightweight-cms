@@ -5,6 +5,7 @@ declare(strict_types=1);
 /**
  * The account of the logged-in admin: name, email and password. Changing the email or the password needs
  * the current password. Wrong current passwords count towards the login rate limit (LoginThrottle).
+ * Two-factor authentication is set up in AdminTwoFactorController.
  */
 final class AdminAccountController
 {
@@ -17,9 +18,13 @@ final class AdminAccountController
 
     public function edit(): void
     {
+        $user = Auth::user();
+        $row = $this->users->find($user['id']) ?? [];
         render('admin/account/edit', [
             'title' => t('account.title'),
-            'user' => Auth::user(),
+            'user' => $user,
+            'twoFactorEnabled' => TwoFactor::enabled($row),
+            'recoveryCodesLeft' => TwoFactor::remainingRecoveryCodes($row),
             'success' => flash('success'),
             'error' => flash('error'),
         ], 'admin/layouts/admin');
@@ -102,19 +107,13 @@ final class AdminAccountController
         return $new;
     }
 
-    /** Checks the field "current password", with the rate limit of the login. Sets the error message. */
+    /** Checks the field "current password" (see Auth::confirmPassword()). Sets the error message. */
     private function currentPasswordOk(array $user): bool
     {
-        $throttle = new LoginThrottle();
-        if (!$throttle->allows($user['email'])) {
-            flash('error', t('login.throttled', ['minutes' => LoginThrottle::WINDOW]));
-            return false;
+        $error = Auth::confirmPassword($user, (string) ($_POST['current_password'] ?? ''));
+        if ($error !== null) {
+            flash('error', $error);
         }
-        if (!Auth::verifyPassword($user['id'], (string) ($_POST['current_password'] ?? ''))) {
-            $throttle->failed($user['email']);
-            flash('error', t('account.current_password_wrong'));
-            return false;
-        }
-        return true;
+        return $error === null;
     }
 }
