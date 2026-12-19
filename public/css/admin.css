@@ -31,7 +31,8 @@ a {
 
 .admin-shell {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  /* minmax(0, …): wide content (menu, tables) cannot make the page wider than the screen. */
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -377,15 +378,33 @@ a {
 
 @media (max-width: 800px) {
   .admin-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-sidebar {
-    padding-bottom: 0.75rem;
+    padding: 1rem 1rem 0.75rem;
   }
 
+  .admin-brand {
+    margin-bottom: 0.75rem;
+  }
+
+  /* The links wrap onto several lines, so all of them stay visible. */
   .admin-nav {
-    grid-auto-flow: column;
-    overflow-x: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .admin-nav a {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .admin-main {
+    padding: 1rem;
+  }
+
+  .admin-topbar {
+    flex-wrap: wrap;
   }
 }

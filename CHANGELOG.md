@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Neutral default logo, showing page blocks instead of letters. The bundled images have English descriptions.
 
 ### Fixed
+- Admin on phones: the menu wraps onto several lines instead of making the whole page scroll sideways.
 - Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
 - Uploads up to the configured 5 MB now work in Docker. PHP's 2 MB default used to reject them.
