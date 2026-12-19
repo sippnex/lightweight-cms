@@ -47,23 +47,28 @@ $invalidRule = $form['invalid_rule'] ?? null;
     </div>
 
     <div class="form-grid" role="tabpanel" id="forms-panel-fields" aria-labelledby="forms-tab-fields" data-forms-panel="fields">
+      <p class="hint"><?= e(t('forms.logic_field_hint')) ?></p>
       <div class="forms-builder" data-forms-rows>
         <?php foreach ($form['fields'] ?: [$newField] as $i => $field): ?>
           <?php view('plugins/forms/admin/field', ['field' => $field, 'index' => (string) $i, 'repeatable' => $repeatable]); ?>
         <?php endforeach; ?>
       </div>
       <template data-forms-template><?php view('plugins/forms/admin/field', ['field' => $newField, 'index' => '__index__', 'repeatable' => $repeatable]); ?></template>
-      <div><button class="btn btn-secondary" type="button" data-forms-add>+ <?= e(t('forms.add_field')) ?></button></div>
+      <button class="forms-add-field" type="button" data-forms-add>+ <?= e(t('forms.add_field')) ?></button>
 
-      <h2><?= e(t('forms.texts')) ?></h2>
-      <label>
-        <?= e(t('forms.submit_label')) ?>
-        <input type="text" name="submit_label" value="<?= e($form['submit_label']) ?>" maxlength="190" placeholder="<?= e(t('forms.send')) ?>" />
-      </label>
-      <label>
-        <?= e(t('forms.success_message')) ?>
-        <input type="text" name="success_message" value="<?= e($form['success_message']) ?>" maxlength="500" placeholder="<?= e(t('forms.sent')) ?>" />
-      </label>
+      <section class="forms-texts" aria-labelledby="forms-texts-heading">
+        <h2 id="forms-texts-heading"><?= e(t('forms.texts')) ?></h2>
+        <div class="forms-row-main">
+          <label>
+            <?= e(t('forms.submit_label')) ?>
+            <input type="text" name="submit_label" value="<?= e($form['submit_label']) ?>" maxlength="190" placeholder="<?= e(t('forms.send')) ?>" />
+          </label>
+          <label>
+            <?= e(t('forms.success_message')) ?>
+            <input type="text" name="success_message" value="<?= e($form['success_message']) ?>" maxlength="500" placeholder="<?= e(t('forms.sent')) ?>" />
+          </label>
+        </div>
+      </section>
     </div>
 
     <div class="form-grid" role="tabpanel" id="forms-panel-logic" aria-labelledby="forms-tab-logic" data-forms-panel="logic" hidden>

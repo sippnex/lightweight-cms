@@ -5,24 +5,89 @@
   gap: 1rem;
 }
 
+/* One field: a card with a header bar (name and buttons) and the settings below. */
 .forms-row {
-  display: grid;
-  gap: 0.9rem;
+  position: relative;
   min-width: 0;
   margin: 0;
+  padding: 0;
   border: 1px solid var(--admin-border);
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--admin-surface);
 }
 
-.forms-row legend {
+/* Floats so that it sits inside the card like a normal header. */
+.forms-row > legend {
+  float: left;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--admin-border);
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: var(--admin-bg);
   font-weight: 700;
+}
+
+.forms-row-tools {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.6rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.forms-tool {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.forms-tool:hover:not(:disabled) {
+  border-color: var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.forms-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.forms-tool-danger:hover:not(:disabled) {
+  border-color: #f0c4c4;
+  background: #fdf0f0;
+  color: var(--admin-danger);
+}
+
+.forms-tool:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 1px;
+}
+
+.forms-row-body {
+  clear: both;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
 }
 
 .forms-row-main {
   display: grid;
   gap: 0.9rem;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* Label wider than type. */
+.forms-row-body > .forms-row-main:first-child {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
 .forms-row textarea {
@@ -33,19 +98,139 @@
   margin: 0;
 }
 
-/* Validation and visibility of a field: folded until something is set. */
+/* Options of a field (Required, Key field, …): checkboxes in boxes side by side. */
+.forms-flags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.forms-row .forms-flag {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forms-row .forms-flag:hover {
+  background: var(--admin-bg);
+}
+
+.forms-row .forms-flag:has(input:checked) {
+  border-color: var(--admin-accent);
+  background: #eef7f2;
+}
+
+.forms-row .forms-flag input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--admin-accent);
+}
+
+.forms-flag .hint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.forms-insert {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.forms-insert > .forms-flag {
+  justify-self: start;
+}
+
+/* Limits of a field: folded until something is set. */
 .forms-section {
-  border-top: 1px solid var(--admin-border);
-  padding-top: 0.6rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
 }
 
 .forms-section > summary {
-  cursor: pointer;
+  padding: 0.65rem 0.8rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.forms-section > .form-grid {
-  margin-top: 0.75rem;
+.forms-section > summary:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: -2px;
+  border-radius: 0.5rem;
+}
+
+.forms-section[open] > summary {
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.forms-section-body {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem 0.8rem;
+}
+
+.forms-section-body > .forms-flag {
+  justify-self: start;
+}
+
+.forms-add-field {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px dashed var(--admin-border);
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--admin-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forms-add-field:hover {
+  border-color: var(--admin-accent);
+  background: #eef7f2;
+}
+
+.forms-add-field:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 2px;
+}
+
+.forms-texts {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--admin-border);
+}
+
+.forms-texts h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+@media (max-width: 700px) {
+  .forms-row-body > .forms-row-main:first-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The buttons move below the name. */
+  .forms-row-tools {
+    position: static;
+    justify-content: flex-end;
+    padding: 0.4rem 0.6rem 0;
+    clear: both;
+  }
+
+  .forms-row-body {
+    clear: none;
+  }
 }
 
 /* Tabs: fields and logic. */
