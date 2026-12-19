@@ -46,7 +46,7 @@ The project has no automated tests yet. Before you call a change done:
    - [ ] `/news`, one `/post/{slug}`, one `/page/{slug}`, `/page/events` (calendar)
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
-   - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out
+   - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out. After auth changes, also test **My account** (wrong current password, password change logs out other sessions)
    - [ ] UI text: check the admin with the browser language set to German and to English, and the public site with `locale` set to `de` and to `en`
    - [ ] plugins: deactivate and activate `calendar`, add an event, insert a widget into a page with the editor
    - [ ] Quill editor loads, saves formatting and uploads an image

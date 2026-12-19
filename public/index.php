@@ -16,6 +16,7 @@ if (is_admin_path($path)) {
     }
 
     $admin = new AdminAuthController();
+    $account = new AdminAccountController();
     $dashboard = new AdminDashboardController();
     $pages = new AdminPageController();
     $posts = new AdminPostController();
@@ -31,6 +32,10 @@ if (is_admin_path($path)) {
         $path === '/admin/login' && $method === 'POST' => $admin->login(),
         $path === '/admin/logout' && $method === 'POST' => $admin->logout(),
         $path === '/admin' || $path === '/admin/' => $dashboard->index(),
+
+        $path === '/admin/account' && $method === 'GET' => $account->edit(),
+        $path === '/admin/account' && $method === 'POST' => $account->updateProfile(),
+        $path === '/admin/account/password' && $method === 'POST' => $account->updatePassword(),
 
         $path === '/admin/media' && $method === 'GET' => $media->index(),
         $path === '/admin/media/upload' && $method === 'POST' => $media->upload(),

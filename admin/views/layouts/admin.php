@@ -56,7 +56,7 @@ $path = request_path();
         <div class="admin-topbar">
           <h1><?= e($title ?? 'Admin') ?></h1>
           <div class="admin-actions">
-            <span><?= e($user['name'] ?? '') ?></span>
+            <a class="admin-account-link" href="/admin/account"<?= $path === '/admin/account' ? ' aria-current="page"' : '' ?> title="<?= e(t('account.title')) ?>"><?= e($user['name'] ?? '') ?></a>
             <form method="post" action="/admin/logout">
               <?= csrf_field() ?>
               <button class="btn btn-secondary" type="submit"><?= e(t('layout.logout')) ?></button>

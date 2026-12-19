@@ -170,17 +170,12 @@ function askPassword(): string
 
 function passwordProblem(string $password, string $email): ?string
 {
-    if (strlen($password) < Auth::PASSWORD_MIN_LENGTH) {
-        return 'use at least ' . Auth::PASSWORD_MIN_LENGTH . ' characters.';
-    }
-    // bcrypt only uses the first 72 bytes.
-    if (strlen($password) > 72) {
-        return 'use at most 72 bytes.';
-    }
-    if ($email !== '' && strcasecmp($password, $email) === 0) {
-        return 'must not be the e-mail address.';
-    }
-    return null;
+    return match (Auth::passwordProblem($password, $email)) {
+        'too_short' => 'use at least ' . Auth::PASSWORD_MIN_LENGTH . ' characters.',
+        'too_long' => 'use at most ' . Auth::PASSWORD_MAX_BYTES . ' bytes.',
+        'is_email' => 'must not be the e-mail address.',
+        default => null,
+    };
 }
 
 function generatePassword(): string
