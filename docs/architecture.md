@@ -26,6 +26,8 @@ core/                    # shared by both areas
   TwoFactor.php          # two-factor authentication: app codes and recovery codes
   Totp.php               # time-based one-time passwords (RFC 6238)
   QrCode.php             # QR code as SVG, for the setup of the authenticator app
+  Oidc.php               # single sign-on with one OpenID Connect provider (PKCE, discovery, code exchange)
+  OidcIdToken.php        # checks the signed ID token (RS256, issuer, audience, expiry, nonce)
   Theme.php              # active theme, manifest, asset URLs, view resolution, asset file resolution
   Plugins.php            # finds and loads plugins, renders widgets and shortcodes
   PluginRouter.php       # endpoints and admin pages of plugins
@@ -103,6 +105,8 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 |--------|------|---------|
 | GET/POST | `/admin/login` | `AdminAuthController::loginForm` / `login` |
 | POST | `/admin/logout` | `AdminAuthController::logout` |
+| POST | `/admin/login` with `sso` | `AdminSsoController::startLogin` (redirect to the provider) |
+| GET | `/admin/login?state=…` | `AdminSsoController::callback` (the provider sends the browser back) |
 | GET/POST | `/admin/account` | `AdminAccountController::edit` / `updateProfile` (name and email of the logged-in admin) |
 | POST | `/admin/account/password` | `AdminAccountController::updatePassword` |
 | POST | `/admin/account/two-factor/start` | `AdminTwoFactorController::start` (new secret in the session) |
@@ -110,6 +114,8 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 | POST | `/admin/account/two-factor/enable` | `AdminTwoFactorController::enable` |
 | GET/POST | `/admin/account/two-factor/recovery-codes` | `AdminTwoFactorController::recoveryCodes` (shown once) / `regenerate` |
 | POST | `/admin/account/two-factor/disable` | `AdminTwoFactorController::disable` |
+| POST | `/admin/account/sso/connect` | `AdminSsoController::connect` (current password, and code with 2FA; then off to the provider) |
+| POST | `/admin/account/sso/disconnect` | `AdminSsoController::disconnect` |
 | GET | `/admin` | `AdminDashboardController::index` |
 | GET | `/admin/media` | `AdminMediaController::index` |
 | POST | `/admin/media/upload` | `upload` (HTML redirect, or JSON if `Accept: application/json` or `response=json`) |
@@ -184,8 +190,9 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | XSS (defence in depth) | The admin sends a strict Content Security Policy (`core/SecurityHeaders.php`): scripts only from the site and jsDelivr, no inline scripts or `on…=""` attributes. Admin behaviour lives in `public/js/admin.js` (for example `data-confirm` on forms). |
 | CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. Every state-changing admin route, including logout, checks it. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. The session cookie is `SameSite=Lax`. |
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
-| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, when the user is deleted, and when the password or two-factor setting is changed in another session (the session keeps a fingerprint of the password hash and the two-factor secret). Changing the email or password on the account page needs the current password, and wrong ones count towards the rate limit. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
+| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, when the user is deleted, and when the password, two-factor setting or linked single sign-on account is changed in another session (the session keeps a fingerprint of them). Changing the email or password on the account page needs the current password, and wrong ones count towards the rate limit. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
 | Two-factor authentication | Optional per admin (TOTP app plus 10 recovery codes, `TwoFactor`). After a correct password the session only holds a pending login (`Auth::pendingLogin()`, 5 minutes); `/admin/login` then asks for the code, so the exception to the login check stays the same. Wrong codes count towards `LoginThrottle`, and a correct password alone does not clear earlier failures. App codes work once (`totp_last_step`), recovery codes are stored as SHA-256 hashes and deleted when used. Setting up, turning off and new recovery codes need the current password (and a code). The QR code is generated on the server (`QrCode`), so the secret is never sent to another service. `bin/reset-two-factor.php` turns it off for an admin who lost phone and codes. |
+| Single sign-on | Optional, one OpenID Connect provider (`Oidc`, config `oidc`). Authorization code flow with PKCE (S256), `state` and `nonce`, kept in the session for one use and 10 minutes. The provider returns to `/admin/login`, so the exception to the login check stays the same. The ID token is checked in `OidcIdToken`: RS256/384/512 signature with a key from the provider's JWKS (no `none` or HMAC), issuer, audience (`azp` with several), `exp`/`iat`/`nbf` with 2 minutes of leeway, nonce. Accounts are matched by `oidc_issuer` + `oidc_subject` (binary collation), which an admin links under My account after the current password (and a code with 2FA); never by email. SSO logins skip the CMS's two-factor step. Provider requests use HTTPS only (HTTP only with `debug` on, for a local test provider), with certificate checks and no redirects. The admin CSP allows the issuer's origin in `form-action`, so the browser may follow the redirect to the provider. |
 | Sessions | Cookie with `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. `session.use_strict_mode` refuses session IDs the server did not create. |
 | HTTP headers | Every page: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, a basic CSP (`object-src`, `base-uri`, `frame-ancestors`) and HSTS over HTTPS. The admin adds its strict CSP, `X-Frame-Options: DENY` and `Cache-Control: no-store`. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB. `public/uploads/.htaccess` refuses scripts and pages in that folder. |

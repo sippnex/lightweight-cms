@@ -19,7 +19,7 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
-| S8 | Low | No single sign-on (OIDC/SAML) for the admin. Two-factor authentication (TOTP) is optional per admin and cannot be required for all. | `Auth`, `AdminAuthController` | Add OpenID Connect (e.g. Microsoft Entra ID), and a config key that requires two-factor authentication. |
+| S8 | Low | Two-factor authentication is optional per admin and cannot be required for all, and password logins cannot be turned off when single sign-on is used. Single sign-on supports one OpenID Connect provider (no SAML, no multi-tenant issuers, no automatic creation of users). | `Auth`, `AdminAuthController`, `Oidc` | Add config keys that require two-factor authentication or single sign-on. |
 | S14 | Low | Two-factor secrets are stored unencrypted in `users.totp_secret`. Someone who can read the database could create codes, but would still need the password. | `TwoFactor`, `UserRepository` | Encrypt the secret with a key from the config (sodium). |
 | S10 | Low | The public forms endpoint has no rate limit. Its only spam protection is a hidden field, so bots can fill the submissions table. | `FormsController::submit` | Limit submissions per IP (like `LoginThrottle`) or add a challenge. |
 | S11 | Low | Behind a reverse proxy, `LoginThrottle` sees the proxy's address for every visitor, so one attacker can trigger the per-IP limit for everyone. | `LoginThrottle::ip()` | Add a config key with trusted proxies and read `X-Forwarded-For` only from them. |

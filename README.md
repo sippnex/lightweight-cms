@@ -82,7 +82,7 @@ php -S localhost:8080 -t public public/router.php
 ```
 
 - Site: http://localhost:8080/
-- Admin: http://localhost:8080/admin/login (credentials as entered in the installer; without a password, it generates one and shows it once). Change name, email and password later under **My account**, where you can also turn on two-factor authentication with an authenticator app.
+- Admin: http://localhost:8080/admin/login (credentials as entered in the installer; without a password, it generates one and shows it once). Change name, email and password later under **My account**, where you can also turn on two-factor authentication with an authenticator app and connect a single sign-on account.
 
 > ⚠️ `bin/install.php` **empties all CMS tables** before seeding. Run it only on a fresh database.
 
@@ -114,15 +114,40 @@ The app stops with a clear error if neither `config.php` nor any `CMS_*` variabl
 | `locale` | | Language of the public site: `en` (default) or `de`. Set it to the language of your content. Also the admin language when the browser asks for neither German nor English |
 | `theme` | `CMS_THEME` | Active theme slug (folder in `themes/`, default `default`) |
 | `logo` | | Optional logo URL that overrides the theme's logo |
-| `base_url` | | Reserved, currently unused |
+| `base_url` | `CMS_BASE_URL` | Public address without a trailing slash (`https://example.org`). Used for the single sign-on redirect URI; empty means it is taken from the request. Set it behind a reverse proxy |
 | `debug` | `CMS_DEBUG` (`true`/`false`) | `true` shows PHP errors. Off by default and in `bin/install.php`; Docker turns it on. **Keep it `false` in production.** |
 | `db.host`, `db.port`, `db.name`, `db.user`, `db.pass` | `CMS_DB_HOST`, `CMS_DB_PORT`, `CMS_DB_NAME`, `CMS_DB_USER`, `CMS_DB_PASS` | MySQL connection (`db.charset` defaults to `utf8mb4`) |
 | `session_name` | | Session cookie name |
 | `uploads.max_bytes` | | Upload size limit (PHP's `upload_max_filesize` / `post_max_size` must also allow it) |
+| `oidc.enabled`, `oidc.issuer`, `oidc.client_id`, `oidc.client_secret`, `oidc.label` | `CMS_OIDC_ENABLED`, `CMS_OIDC_ISSUER`, `CMS_OIDC_CLIENT_ID`, `CMS_OIDC_CLIENT_SECRET`, `CMS_OIDC_LABEL` | Single sign-on with one OpenID Connect provider, off by default. See [Single sign-on](#single-sign-on-openid-connect) |
+
+### Single sign-on (OpenID Connect)
+
+Admins can log in with an account at one OpenID Connect provider, such as Microsoft Entra ID (Microsoft 365), Google, Keycloak or Authentik. Every admin keeps a password, and links the provider account once under **My account** (with the current password). After that, **Log in with …** on the login page opens the account. Accounts are matched by the provider's fixed user ID, never by email, so nobody gets into the CMS just because the provider shows a matching address. New admins are still created as before. A login through the provider skips the CMS's own two-factor code: set up MFA at the provider.
+
+Setup for **Microsoft Entra ID**:
+
+1. In the [Entra admin center](https://entra.microsoft.com), open **App registrations → New registration**. Choose "Accounts in this organizational directory only", platform **Web**, and as redirect URI the address of your site plus `/admin/login`, e.g. `https://example.org/admin/login`.
+2. Under **Certificates & secrets**, create a client secret and copy its **value**.
+3. From **Overview**, copy the **Application (client) ID** and the **Directory (tenant) ID**.
+4. Configure the CMS (in `config/config.php`, or with the `CMS_OIDC_*` variables):
+
+```php
+'base_url' => 'https://example.org',
+'oidc' => [
+    'enabled' => true,
+    'issuer' => 'https://login.microsoftonline.com/<tenant-id>/v2.0',
+    'client_id' => '<application-id>',
+    'client_secret' => '<secret value>',
+    'label' => 'Microsoft',
+],
+```
+
+Other providers: the issuer is the address whose `/.well-known/openid-configuration` describes the provider, for example `https://accounts.google.com` for Google or `https://keycloak.example.org/realms/<realm>` for Keycloak. Register the same redirect URI there. Requirements: the PHP extensions `curl` and `openssl`, HTTPS for the provider, RS256 signed ID tokens, and a login page on the issuer's host. Multi-tenant issuers such as Microsoft's `common` endpoint are not supported, because their issuer changes per tenant. Errors are written to the PHP error log with their reason; the login page only says that the login did not work.
 
 ### Production requirements
 
-- PHP 8.2+ with `pdo_mysql` and `dom` (both usually built in), and MySQL 5.7+ / 8.x
+- PHP 8.2+ with `pdo_mysql` and `dom` (both usually built in), and MySQL 5.7+ / 8.x. Single sign-on also needs `curl` and `openssl`
 - Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` and `/plugins/*` to `public/theme-asset.php`
 - Deployment notes: [docs/development.md](docs/development.md#deployment-notes)
 

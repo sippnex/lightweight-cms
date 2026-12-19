@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 /**
  * Login and logout. With two-factor authentication, the login has a second step on the same URL:
- * after the password, /admin/login asks for the code (see Auth::pendingLogin()).
+ * after the password, /admin/login asks for the code (see Auth::pendingLogin()). Single sign-on also
+ * uses this URL: the button posts "sso", and the provider sends the browser back with ?state=…
+ * (AdminSsoController). So the only admin URL without the login check stays /admin/login.
  */
 final class AdminAuthController
 {
     public function loginForm(): void
     {
+        if (isset($_GET['state'])) {
+            (new AdminSsoController())->callback();
+        }
         if (Auth::check()) {
             redirect('/admin');
         }
@@ -17,12 +22,16 @@ final class AdminAuthController
         render($pending ? 'admin/auth/two-factor' : 'admin/auth/login', [
             'title' => t($pending ? 'two_factor.login_title' : 'login.title'),
             'error' => flash('error'),
+            'ssoLabel' => Oidc::enabled() ? Oidc::label() : null,
         ], 'admin/layouts/admin-guest');
     }
 
     public function login(): void
     {
         verify_csrf();
+        if (isset($_POST['sso'])) {
+            (new AdminSsoController())->startLogin();
+        }
         if (isset($_POST['cancel'])) {
             Auth::cancelPendingLogin();
             redirect('/admin/login');

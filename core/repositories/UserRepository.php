@@ -71,4 +71,19 @@ final class UserRepository
         $stmt->execute([$new, $id, $old]);
         return $stmt->rowCount() === 1;
     }
+
+    /** The user linked to this account at the single sign-on provider. */
+    public function findBySso(string $issuer, string $subject): ?array
+    {
+        $stmt = Database::pdo()->prepare('SELECT * FROM users WHERE oidc_issuer = ? AND oidc_subject = ? LIMIT 1');
+        $stmt->execute([$issuer, $subject]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Links (or with nulls unlinks) an account at the single sign-on provider. */
+    public function updateSso(int $id, ?string $issuer, ?string $subject): void
+    {
+        $stmt = Database::pdo()->prepare('UPDATE users SET oidc_issuer = ?, oidc_subject = ? WHERE id = ?');
+        $stmt->execute([$issuer, $subject, $id]);
+    }
 }

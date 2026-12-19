@@ -92,6 +92,16 @@ final class Auth
         return true;
     }
 
+    /**
+     * Logs in a user whose account at the single sign-on provider was verified (AdminSsoController).
+     * The provider is trusted for the second factor, so the two-factor step of this CMS is skipped.
+     */
+    public static function logInWithSso(array $user): void
+    {
+        unset($_SESSION['pending_login']);
+        self::logIn($user);
+    }
+
     public static function cancelPendingLogin(): void
     {
         unset($_SESSION['pending_login']);
@@ -121,7 +131,7 @@ final class Auth
     }
 
     /**
-     * Call after a change to the password or to two-factor authentication: the current session stays
+     * Call after a change to the password, two-factor authentication or single sign-on: the current session stays
      * logged in (with a new ID), other sessions of this user end.
      */
     public static function refreshSession(int $id): void
@@ -233,11 +243,12 @@ final class Auth
     }
 
     /**
-     * Short value derived from the password hash and the two-factor secret, kept in the session. When
-     * either changes, sessions with the old value end (see user()).
+     * Short value derived from the password hash, the two-factor secret and the linked single sign-on
+     * account, kept in the session. When one of them changes, sessions with the old value end (see user()).
      */
     private static function fingerprint(array $user): string
     {
-        return substr(hash('sha256', $user['password_hash'] . "\0" . ($user['totp_secret'] ?? '')), 0, 32);
+        $parts = [$user['password_hash'], $user['totp_secret'] ?? '', $user['oidc_issuer'] ?? '', $user['oidc_subject'] ?? ''];
+        return substr(hash('sha256', implode("\0", $parts)), 0, 32);
     }
 }
