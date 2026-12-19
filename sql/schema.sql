@@ -11,7 +11,12 @@ CREATE TABLE IF NOT EXISTS users (
   totp_secret VARCHAR(64) NULL,
   totp_last_step BIGINT UNSIGNED NULL,
   recovery_codes TEXT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  -- Single sign-on (Oidc): the linked account at the provider; NULL while none is linked.
+  -- Binary collation: provider IDs are case-sensitive.
+  oidc_issuer VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
+  oidc_subject VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_users_oidc (oidc_issuer, oidc_subject)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Failed admin logins, for the rate limit in LoginThrottle. Rows older than a day are deleted.

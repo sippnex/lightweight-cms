@@ -39,6 +39,12 @@ const CONFIG_ENV_MAP = [
     'CMS_SITE_NAME' => 'site_name',
     'CMS_THEME' => 'theme',
     'CMS_DEBUG' => 'debug',
+    'CMS_BASE_URL' => 'base_url',
+    'CMS_OIDC_ENABLED' => 'oidc.enabled',
+    'CMS_OIDC_ISSUER' => 'oidc.issuer',
+    'CMS_OIDC_CLIENT_ID' => 'oidc.client_id',
+    'CMS_OIDC_CLIENT_SECRET' => 'oidc.client_secret',
+    'CMS_OIDC_LABEL' => 'oidc.label',
 ];
 
 /**
@@ -67,7 +73,7 @@ function load_config(string $dir): array
         $hasEnv = true;
         $value = match ($path) {
             'db.port' => (int) $value,
-            'debug' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'debug', 'oidc.enabled' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             default => $value,
         };
         $target = &$config;

@@ -46,7 +46,7 @@ The project has no automated tests yet. Before you call a change done:
    - [ ] `/news`, one `/post/{slug}`, one `/page/{slug}`, `/page/events` (calendar)
    - [ ] an unknown URL returns a 404 page
    - [ ] mobile menu opens and closes (narrow window), and keyboard focus is visible
-   - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out. After auth changes, also test **My account** (wrong current password, password change logs out other sessions) and two-factor authentication (set up, log in with an app code and with a recovery code, turn off)
+   - [ ] admin: `/admin/pages` redirects to the login when logged out. Log in, then create, edit and delete the entity you changed, check the flash messages, then log out. After auth changes, also test **My account** (wrong current password, password change logs out other sessions) and two-factor authentication (set up, log in with an app code and with a recovery code, turn off). For single sign-on, a local test provider helps: `docker run -d --name oidc-mock --network lightweight-cms_default -p 127.0.0.1:8090:8080 -e 'JSON_CONFIG={"interactiveLogin":true}' ghcr.io/navikt/mock-oauth2-server` with issuer `http://oidc-mock:8080/default` (HTTP works only with `debug` on)
    - [ ] UI text: check the admin with the browser language set to German and to English, and the public site with `locale` set to `de` and to `en`
    - [ ] plugins: deactivate and activate `calendar`, add an event, insert a widget into a page with the editor
    - [ ] Quill editor loads, saves formatting and uploads an image
@@ -120,8 +120,9 @@ See [plugins.md](plugins.md). Prefer this to a new home section type or page tem
 - Point the web root at `public/`. Never expose the project root.
 - Apache needs `mod_rewrite`, and `AllowOverride` must allow `.htaccess`. On nginx, route `/themes/(.*)` to `theme-asset.php?path=$1`, `/plugins/(.*)` to `theme-asset.php?area=plugins&path=$1` and everything else to `try_files $uri /index.php`.
 - In production, keep `'debug' => false` (the default), use a strong admin password and serve over HTTPS. Over HTTPS the session cookie is `Secure` and HSTS is sent; behind a proxy that ends TLS, it must send `X-Forwarded-Proto: https`.
-- After an update, run new `sql/migrate-*.sql` files (see [database.md](database.md#existing-migrations)), for example `sql/migrate-login-attempts.sql` for the login rate limit and `sql/migrate-two-factor.sql` for two-factor authentication.
+- After an update, run new `sql/migrate-*.sql` files (see [database.md](database.md#existing-migrations)), for example `sql/migrate-login-attempts.sql` for the login rate limit, `sql/migrate-two-factor.sql` for two-factor authentication and `sql/migrate-sso.sql` for single sign-on.
 - Two-factor codes depend on the time: keep the server clock synchronized (NTP). If an admin lost both the phone and the recovery codes, run `php bin/reset-two-factor.php <email>`.
+- Single sign-on: set `base_url` (especially behind a proxy) and register `{base_url}/admin/login` as the redirect URI at the provider. Keep `oidc.client_secret` out of the repository: `config/config.php` or `CMS_OIDC_CLIENT_SECRET`.
 - The login rate limit counts by `REMOTE_ADDR`. Behind a reverse proxy every visitor has the proxy's address, so failed logins of one person can block logins of everyone for 15 minutes.
 - Keep the `.htaccess` files in the project root and in `public/uploads/`. On nginx, refuse scripts in `/uploads/` yourself, and never serve the project root.
 - `public/uploads/` must be writable by the web server user. Back it up together with the database.

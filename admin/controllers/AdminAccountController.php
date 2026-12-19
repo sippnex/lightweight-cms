@@ -25,6 +25,8 @@ final class AdminAccountController
             'user' => $user,
             'twoFactorEnabled' => TwoFactor::enabled($row),
             'recoveryCodesLeft' => TwoFactor::remainingRecoveryCodes($row),
+            'ssoLabel' => Oidc::enabled() ? Oidc::label() : null,
+            'ssoLinked' => ($row['oidc_subject'] ?? null) !== null,
             'success' => flash('success'),
             'error' => flash('error'),
         ], 'admin/layouts/admin');

@@ -49,7 +49,13 @@ final class SecurityHeaders
         if (headers_sent()) {
             return;
         }
-        header('Content-Security-Policy: ' . self::ADMIN_CSP);
+        $csp = self::ADMIN_CSP;
+        // The single sign-on buttons are forms whose answer redirects to the provider: allow its origin.
+        $sso = Oidc::formActionOrigin();
+        if ($sso !== null) {
+            $csp = str_replace("form-action 'self'", "form-action 'self' " . $sso, $csp);
+        }
+        header('Content-Security-Policy: ' . $csp);
         header('X-Frame-Options: DENY');
         // Admin pages contain unpublished content: never keep them in shared or browser caches.
         header('Cache-Control: no-store');

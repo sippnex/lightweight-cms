@@ -97,4 +97,50 @@ $minLength = Auth::PASSWORD_MIN_LENGTH;
       <?php endforeach; ?>
     <?php endif; ?>
   </section>
+
+  <?php if ($ssoLabel !== null): ?>
+    <section class="admin-card" aria-labelledby="account-sso-heading">
+      <h2 id="account-sso-heading">
+        <?= e(t('sso.title')) ?>
+        <span class="status-badge <?= $ssoLinked ? 'is-on' : 'is-off' ?>"><?= e(t($ssoLinked ? 'sso.status_linked' : 'sso.status_unlinked')) ?></span>
+      </h2>
+      <?php if (!$ssoLinked): ?>
+        <p><?= e(t('sso.intro', ['provider' => $ssoLabel])) ?></p>
+        <form class="form-grid" method="post" action="/admin/account/sso/connect">
+          <?= csrf_field() ?>
+          <input type="text" name="username" value="<?= e($user['email']) ?>" autocomplete="username" hidden />
+          <label>
+            <?= e(t('account.current_password')) ?>
+            <input type="password" name="current_password" required autocomplete="current-password" />
+          </label>
+          <?php if ($twoFactorEnabled): ?>
+            <label>
+              <?= e(t('two_factor.code_or_recovery')) ?>
+              <input type="text" name="code" required autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" />
+            </label>
+          <?php endif; ?>
+          <div class="admin-actions">
+            <button class="btn" type="submit"><?= e(t('sso.connect', ['provider' => $ssoLabel])) ?></button>
+          </div>
+        </form>
+      <?php else: ?>
+        <p><?= e(t('sso.linked_intro', ['provider' => $ssoLabel])) ?></p>
+        <details class="account-details">
+          <summary><?= e(t('sso.disconnect', ['provider' => $ssoLabel])) ?></summary>
+          <form class="form-grid" method="post" action="/admin/account/sso/disconnect">
+            <?= csrf_field() ?>
+            <p class="hint"><?= e(t('sso.disconnect_hint')) ?></p>
+            <input type="text" name="username" value="<?= e($user['email']) ?>" autocomplete="username" hidden />
+            <label>
+              <?= e(t('account.current_password')) ?>
+              <input type="password" name="current_password" required autocomplete="current-password" />
+            </label>
+            <div class="admin-actions">
+              <button class="btn btn-danger" type="submit"><?= e(t('sso.disconnect', ['provider' => $ssoLabel])) ?></button>
+            </div>
+          </form>
+        </details>
+      <?php endif; ?>
+    </section>
+  <?php endif; ?>
 </div>
