@@ -20,7 +20,6 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
 | S8 | Medium | Admin login is protected by a password only: no two-factor authentication (MFA) and no single sign-on (OIDC/SAML). | `Auth`, `AdminAuthController` | Add TOTP with recovery codes, then optionally OpenID Connect (e.g. Microsoft Entra ID). |
-| S9 | Low | Admins cannot change their password in the admin (see F4), so the password policy only applies in `bin/install.php`. | admin | Add an account page that checks `Auth::PASSWORD_MIN_LENGTH`. |
 | S10 | Low | The public forms endpoint has no rate limit. Its only spam protection is a hidden field, so bots can fill the submissions table. | `FormsController::submit` | Limit submissions per IP (like `LoginThrottle`) or add a challenge. |
 | S11 | Low | Behind a reverse proxy, `LoginThrottle` sees the proxy's address for every visitor, so one attacker can trigger the per-IP limit for everyone. | `LoginThrottle::ip()` | Add a config key with trusted proxies and read `X-Forwarded-For` only from them. |
 | S12 | Low | Every visitor of the public site gets a session cookie, even without a form on the page. | `core/bootstrap.php` | Start the session only when it is needed (admin, forms, flash messages). |
@@ -32,7 +31,7 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 |---|------|------|
 | F2 | Media | Post featured images are a free-text path. Add a media picker. Deleting media does not check where it is used. |
 | F3 | Posts | No pagination on `/news`. Posts with a future `published_at` show immediately (no scheduling). Add `published_at <= NOW()` if scheduling is wanted. |
-| F4 | Users | No user management or password change in the admin. |
+| F4 | Users | No UI to add or remove users. Each admin can change their own name, email and password under **My account**. |
 | F5 | i18n | The public site has one language, set by `locale`. Multilingual sites would need translated rows for pages, posts, navigation and home sections, plus a language switch. |
 | F6 | Forms | The `forms` plugin stores submissions but sends no email notification and has no export (CSV). Its only spam protection is a hidden field. Adding entries to a repeated form needs JavaScript. |
 | F7 | Config | `base_url` exists but is unused. Either implement it (subfolder installs) or remove it. |

@@ -100,6 +100,8 @@ Static files under `public/` (for example `/images/…`, `/uploads/…`, or plai
 |--------|------|---------|
 | GET/POST | `/admin/login` | `AdminAuthController::loginForm` / `login` |
 | POST | `/admin/logout` | `AdminAuthController::logout` |
+| GET/POST | `/admin/account` | `AdminAccountController::edit` / `updateProfile` (name and email of the logged-in admin) |
+| POST | `/admin/account/password` | `AdminAccountController::updatePassword` |
 | GET | `/admin` | `AdminDashboardController::index` |
 | GET | `/admin/media` | `AdminMediaController::index` |
 | POST | `/admin/media/upload` | `upload` (HTML redirect, or JSON if `Accept: application/json` or `response=json`) |
@@ -174,7 +176,7 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 | XSS (defence in depth) | The admin sends a strict Content Security Policy (`core/SecurityHeaders.php`): scripts only from the site and jsDelivr, no inline scripts or `on…=""` attributes. Admin behaviour lives in `public/js/admin.js` (for example `data-confirm` on forms). |
 | CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. Every state-changing admin route, including logout, checks it. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. The session cookie is `SameSite=Lax`. |
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
-| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, and when the user is deleted. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
+| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, when the user is deleted, and when the password is changed in another session (the session keeps a fingerprint of the password hash). Changing the email or password on the account page needs the current password, and wrong ones count towards the rate limit. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
 | Sessions | Cookie with `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. `session.use_strict_mode` refuses session IDs the server did not create. |
 | HTTP headers | Every page: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, a basic CSP (`object-src`, `base-uri`, `frame-ancestors`) and HSTS over HTTPS. The admin adds its strict CSP, `X-Frame-Options: DENY` and `Cache-Control: no-store`. |
 | Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB. `public/uploads/.htaccess` refuses scripts and pages in that folder. |

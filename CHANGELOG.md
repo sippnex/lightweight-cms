@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Forms plugin: a **Logic** tab in the form editor with rules "if *condition* then *action*". Conditions can be combined with AND, OR and NOT, also in groups. Actions show or hide, require or make optional, and activate or deactivate fields and inserted forms; the opposite applies automatically while the condition is not met. The browser and the server evaluate the same rules (migration `003-add-rules.sql` adds `forms_definitions.rules_json`).
 - Forms plugin: a **Checkbox group** field type, where visitors can tick several options. Its validation sets the minimum and maximum number of ticked boxes, and rules can check whether a given option, any option or no option is ticked.
 
+- **My account** in the admin (click your name in the top bar): change your name, email and password. Changing the email or password needs the current password. New passwords need at least 12 characters, and a password change logs out your other sessions.
+
 ### Changed
 - **Breaking:** the calendar is now a plugin. Run `sql/migrate-plugins.sql` on existing installs, which is required for the site to work. It keeps existing calendars, but events from `public/js/events.js` must be added again in the admin. Themes that override `layouts/public.php` need two new lines for widget CSS and JS (see `docs/themes.md`), and nginx needs a rule for `/plugins/` (see `docs/development.md`).
 - **Breaking:** public routes are now English: `/news`, `/post/{slug}` and `/page/{slug}`. The old paths redirect permanently. Run `sql/migrate-english-routes.sql` on existing installs to update stored links.

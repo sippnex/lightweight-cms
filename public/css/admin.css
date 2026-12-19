@@ -129,6 +129,30 @@ a {
   vertical-align: top;
 }
 
+/* Name of the logged-in admin in the top bar: opens the account page. */
+.admin-account-link {
+  padding: 0.45rem 0.25rem;
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-account-link:hover,
+.admin-account-link[aria-current="page"] {
+  color: var(--admin-accent);
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.account-grid h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
 .admin-actions {
   display: flex;
   flex-wrap: wrap;
