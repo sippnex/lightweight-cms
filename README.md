@@ -82,7 +82,7 @@ php -S localhost:8080 -t public public/router.php
 ```
 
 - Site: http://localhost:8080/
-- Admin: http://localhost:8080/admin/login (credentials as entered in the installer; without a password, it generates one and shows it once). Change name, email and password later under **My account**.
+- Admin: http://localhost:8080/admin/login (credentials as entered in the installer; without a password, it generates one and shows it once). Change name, email and password later under **My account**, where you can also turn on two-factor authentication with an authenticator app.
 
 > ⚠️ `bin/install.php` **empties all CMS tables** before seeding. Run it only on a fresh database.
 

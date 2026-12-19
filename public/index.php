@@ -17,6 +17,7 @@ if (is_admin_path($path)) {
 
     $admin = new AdminAuthController();
     $account = new AdminAccountController();
+    $twoFactor = new AdminTwoFactorController();
     $dashboard = new AdminDashboardController();
     $pages = new AdminPageController();
     $posts = new AdminPostController();
@@ -36,6 +37,12 @@ if (is_admin_path($path)) {
         $path === '/admin/account' && $method === 'GET' => $account->edit(),
         $path === '/admin/account' && $method === 'POST' => $account->updateProfile(),
         $path === '/admin/account/password' && $method === 'POST' => $account->updatePassword(),
+        $path === '/admin/account/two-factor' && $method === 'GET' => $twoFactor->setup(),
+        $path === '/admin/account/two-factor/start' && $method === 'POST' => $twoFactor->start(),
+        $path === '/admin/account/two-factor/enable' && $method === 'POST' => $twoFactor->enable(),
+        $path === '/admin/account/two-factor/recovery-codes' && $method === 'GET' => $twoFactor->recoveryCodes(),
+        $path === '/admin/account/two-factor/recovery-codes' && $method === 'POST' => $twoFactor->regenerate(),
+        $path === '/admin/account/two-factor/disable' && $method === 'POST' => $twoFactor->disable(),
 
         $path === '/admin/media' && $method === 'GET' => $media->index(),
         $path === '/admin/media/upload' && $method === 'POST' => $media->upload(),
