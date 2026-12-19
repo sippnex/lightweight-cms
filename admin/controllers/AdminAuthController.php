@@ -20,15 +20,27 @@ final class AdminAuthController
         verify_csrf();
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
-        if ($email === '' || $password === '' || !Auth::attempt($email, $password)) {
+        if ($email === '' || $password === '') {
             flash('error', t('login.failed'));
             redirect('/admin/login');
         }
+        $throttle = new LoginThrottle();
+        if (!$throttle->allows($email)) {
+            flash('error', t('login.throttled', ['minutes' => LoginThrottle::WINDOW]));
+            redirect('/admin/login');
+        }
+        if (!Auth::attempt($email, $password)) {
+            $throttle->failed($email);
+            flash('error', t('login.failed'));
+            redirect('/admin/login');
+        }
+        $throttle->succeeded($email);
         redirect('/admin');
     }
 
     public function logout(): void
     {
+        verify_csrf();
         Auth::logout();
         redirect('/admin/login');
     }
