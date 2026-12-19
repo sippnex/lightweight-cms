@@ -117,7 +117,7 @@ Leave **Repeatable** unticked to insert the other form exactly once, for example
 
 **Key fields.** Tick **Key field** for the fields that identify an entry, such as the name. Visitors can collapse the entries of a repeated form, and a collapsed entry shows only its key fields (or its first field, if there are none). The list of submissions in the admin shows the key fields as columns (or the first five fields).
 
-**Validation.** Every field has a **Validation** section with **Required** (the default, which rules under **Logic** can change) and, depending on the type, limits:
+**Required and validation.** Every field has two options side by side: **Required** (rules under **Logic** can change it) and **Key field**. Fields whose type has limits also have a folded **Validation** section, which opens by itself once a limit is set. The limits of a repeatable inserted form sit next to the name of one entry.
 
 | Type | Limits |
 |------|--------|
