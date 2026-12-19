@@ -1,9 +1,18 @@
 /* Forms widget. Uses the colors of the active theme, which can also override every rule. */
 
+.forms {
+  --forms-radius: 0.5rem;
+  --forms-border: var(--color-subtle, #637080);
+  --forms-line: var(--color-surface-strong, #e4ece7);
+  --forms-error: #a12828;
+}
+
+/* One column that never grows wider than its container, so the form fits small screens. */
 .forms form {
   display: grid;
-  gap: 1.1rem;
-  max-width: 640px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  max-width: var(--forms-max-width, 56rem);
 }
 
 /* Wins over the display of every rule below, for example of icon buttons that wait for JavaScript. */
@@ -11,10 +20,22 @@
   display: none !important;
 }
 
+.forms fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.forms legend {
+  padding: 0;
+}
+
 .forms-field {
   display: grid;
   align-content: start;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  min-width: 0;
 }
 
 /* Deactivated by a rule: visible, but cannot be filled in. */
@@ -22,77 +43,132 @@
   opacity: 0.6;
 }
 
-.forms label {
+.forms label,
+.forms .forms-choices legend {
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .forms-required {
   margin-left: 0.15rem;
-  color: #a12828;
-}
-
-.forms-hint {
-  color: var(--color-muted, #5b6775);
-  font-weight: 400;
+  color: var(--forms-error);
 }
 
 .forms-hint {
   margin: 0;
+  color: var(--color-muted, #5b6775);
+  font-weight: 400;
 }
+
+/* Inputs */
 
 .forms input,
 .forms select,
 .forms textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--color-subtle, #637080);
-  border-radius: 0.35rem;
-  background: #fff;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--forms-border);
+  border-radius: var(--forms-radius);
+  background-color: #fff;
   color: var(--color-ink, #1b2430);
   font: inherit;
   font-weight: 400;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+
+.forms textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.forms select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%235b6775' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.1rem;
+}
+
+.forms input:hover,
+.forms select:hover,
+.forms textarea:hover {
+  border-color: var(--color-ink, #1b2430);
+}
+
+/* A colored ring instead of the outline; the transparent outline still shows in Windows high contrast mode. */
+.forms input:focus-visible,
+.forms select:focus-visible,
+.forms textarea:focus-visible {
+  border-color: var(--color-brand, #0f6b4c);
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand, #0f6b4c) 30%, transparent);
+}
+
+.forms input:disabled,
+.forms select:disabled,
+.forms textarea:disabled {
+  background-color: var(--color-surface, #f4f7f5);
+  cursor: not-allowed;
+}
+
+/* Checkboxes: a single one, or a group with a box per option. */
 
 .forms .forms-check {
   display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
+  gap: 0.65rem;
+  align-items: flex-start;
+  font-weight: 400;
+  cursor: pointer;
 }
 
-.forms-check input {
-  width: auto;
-}
-
-/* Checkbox group: looks like one field, with a box per option. */
-.forms .forms-choices {
-  gap: 0.4rem;
+.forms .forms-check input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  margin: 0.15rem 0 0;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  accent-color: var(--color-brand, #0f6b4c);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.forms .forms-check input:focus-visible {
+  outline: 2px solid var(--color-brand, #0f6b4c);
+  outline-offset: 2px;
+}
+
+.forms .forms-choices {
+  display: grid;
+  gap: 0.15rem;
 }
 
 .forms .forms-choices legend {
   margin-bottom: 0.35rem;
-  padding: 0;
-  font-weight: 600;
 }
 
+/* Taller rows, so that each option is easy to tap. */
 .forms .forms-choices .forms-check {
-  font-weight: 400;
+  padding: 0.3rem 0;
 }
+
+/* Buttons */
 
 .forms button {
   justify-self: start;
-  min-height: 44px;
-  padding: 0.6rem 1.4rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.5rem;
   border: 1px solid var(--color-brand, #0f6b4c);
-  border-radius: 0.35rem;
+  border-radius: var(--forms-radius);
   background: var(--color-brand, #0f6b4c);
   color: #fff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .forms button:hover {
@@ -105,22 +181,23 @@
   color: var(--color-brand, #0f6b4c);
 }
 
-.forms fieldset {
+/* Inserted forms: a heading and the fields, without a frame of their own. */
+
+.forms .forms-group {
   display: grid;
   gap: 1rem;
-  min-width: 0;
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--color-surface-strong, #e4ece7);
-  border-radius: 0.5rem;
+  padding-top: 0.5rem;
 }
 
-.forms legend {
-  padding: 0 0.4rem;
+.forms .forms-group > legend {
+  margin-bottom: 0.75rem;
+  color: var(--color-ink, #1b2430);
+  font-size: 1.2rem;
   font-weight: 700;
+  line-height: 1.3;
 }
 
-/* Repeated forms: a table whose rows open into the fields of one entry. */
+/* Repeated forms: one list whose rows open into the fields of one entry. */
 
 .forms-sr {
   position: absolute;
@@ -138,7 +215,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 1.25rem;
-  margin-bottom: -0.5rem;
+  margin: -0.5rem 0 -0.25rem;
 }
 
 .forms .forms-link {
@@ -158,8 +235,9 @@
 }
 
 .forms-table {
-  border: 1px solid var(--color-surface-strong, #e4ece7);
-  border-radius: 0.6rem;
+  overflow: hidden;
+  border: 1px solid var(--forms-line);
+  border-radius: 0.75rem;
   background: #fff;
 }
 
@@ -170,11 +248,11 @@
   grid-template-columns: 2.5rem 1.75rem minmax(0, 1fr) 2.5rem;
   gap: 0.5rem;
   align-items: center;
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.5rem;
 }
 
 .forms-table-head {
-  border-radius: 0.6rem 0.6rem 0 0;
+  border-bottom: 1px solid var(--forms-line);
   background: var(--color-surface, #f4f7f5);
   color: var(--color-muted, #5b6775);
   font-size: 0.75rem;
@@ -198,16 +276,12 @@
   white-space: nowrap;
 }
 
-.forms .forms-entry {
-  display: block;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--color-surface-strong, #e4ece7);
-  border-radius: 0;
+.forms .forms-entry + .forms-entry {
+  border-top: 1px solid var(--forms-line);
 }
 
 .forms-entry-head {
-  min-height: 3rem;
+  min-height: 3.25rem;
   cursor: pointer;
 }
 
@@ -233,9 +307,19 @@
   font-weight: 700;
 }
 
+.forms-entry:not(.is-collapsed) .forms-entry-number {
+  background: var(--color-brand, #0f6b4c);
+  color: #fff;
+}
+
+.forms-entry-cell {
+  font-weight: 600;
+}
+
 .forms-entry-cell [data-forms-cell]:empty::before {
   content: "–";
   color: var(--color-muted, #5b6775);
+  font-weight: 400;
 }
 
 .forms-entry-remove {
@@ -245,19 +329,20 @@
 /* Entries with errors are marked in their row, also when they are collapsed. */
 .forms-entry:has([aria-invalid="true"]) > .forms-entry-head {
   background: #fdf0f0;
-  box-shadow: inset 3px 0 0 #a12828;
+  box-shadow: inset 3px 0 0 var(--forms-error);
 }
 
 .forms-entry:has([aria-invalid="true"]) .forms-entry-number {
-  background: #a12828;
+  background: var(--forms-error);
   color: #fff;
 }
 
 .forms-entry-body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 1rem 1.25rem;
-  padding: 1rem 1rem 1.25rem 3.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.1rem 1.25rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-top: 1px solid var(--forms-line);
 }
 
 .forms-entry-body .forms-field:has(textarea, .forms-check) {
@@ -272,7 +357,7 @@
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 0.45rem;
+  border-radius: var(--forms-radius);
   background: transparent;
   color: var(--color-muted, #5b6775);
 }
@@ -284,7 +369,7 @@
 
 .forms .forms-entry-remove:hover {
   background: #fde8e8;
-  color: #a12828;
+  color: var(--forms-error);
 }
 
 .forms-entry-toggle svg {
@@ -301,10 +386,10 @@
   justify-content: center;
   gap: 0.4rem;
   width: 100%;
-  min-height: 3rem;
+  min-height: 3.25rem;
   border: 0;
-  border-top: 1px dashed var(--color-surface-strong, #e4ece7);
-  border-radius: 0 0 0.6rem 0.6rem;
+  border-top: 1px solid var(--forms-line);
+  border-radius: 0;
   background: #fff;
   color: var(--color-brand, #0f6b4c);
 }
@@ -321,9 +406,16 @@
   outline-offset: -2px;
 }
 
+/* Phones: one column of cells, less padding, and a submit button across the whole width. */
 @media (max-width: 32rem) {
   .forms-table-head {
     display: none;
+  }
+
+  .forms-table-head,
+  .forms-entry-head {
+    gap: 0.35rem;
+    padding: 0.25rem;
   }
 
   .forms-entry-cells {
@@ -335,11 +427,19 @@
   }
 
   .forms-entry-body {
-    padding-left: 1rem;
+    padding: 1rem 0.875rem 1.25rem;
+  }
+
+  .forms button[type="submit"] {
+    justify-self: stretch;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .forms input,
+  .forms select,
+  .forms textarea,
+  .forms button,
   .forms-entry-toggle svg {
     transition: none;
   }
@@ -357,7 +457,7 @@
   gap: 0.4rem;
   align-items: baseline;
   margin: 0;
-  color: #a12828;
+  color: var(--forms-error);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -370,21 +470,22 @@
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 999px;
-  background: #a12828;
+  background: var(--forms-error);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
 }
 
-.forms [aria-invalid="true"] {
-  border-color: #a12828;
-  box-shadow: 0 0 0 1px #a12828;
+.forms [aria-invalid="true"],
+.forms [aria-invalid="true"]:hover {
+  border-color: var(--forms-error);
+  box-shadow: 0 0 0 1px var(--forms-error);
 }
 
 .forms [aria-invalid="true"]:focus-visible {
-  outline: 2px solid #a12828;
-  outline-offset: 2px;
+  border-color: var(--forms-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--forms-error) 30%, transparent);
 }
 
 /* Space for a sticky page header when the script scrolls to the list or to a field. */
@@ -399,8 +500,8 @@
 .forms-summary {
   padding: 1rem 1.25rem;
   border: 1px solid #e8b4b4;
-  border-left: 4px solid #a12828;
-  border-radius: 0.5rem;
+  border-left: 4px solid var(--forms-error);
+  border-radius: var(--forms-radius);
   background: #fdf0f0;
   color: #7f1d1d;
 }
@@ -433,8 +534,10 @@
 }
 
 .forms-success {
-  padding: 0.75rem 1rem;
-  border-radius: 0.35rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #b7e0c8;
+  border-left: 4px solid #0f5132;
+  border-radius: var(--forms-radius);
   background: #e7f6ee;
   color: #0f5132;
 }
