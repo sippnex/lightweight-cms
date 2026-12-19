@@ -38,7 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Neutral default logo, showing page blocks instead of letters. The bundled images have English descriptions.
 
 ### Fixed
-- Admin on phones: the menu wraps onto several lines instead of making the whole page scroll sideways.
+- Admin on phones: the sidebar becomes a bar with a burger menu, which opens below it. The page no longer scrolls sideways.
 - The mobile menu of the public site opens below the header across the whole width, instead of as a small box in the middle of the page.
 - Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.

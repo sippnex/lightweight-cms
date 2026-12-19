@@ -20,8 +20,25 @@ $path = request_path();
   <body class="admin-body">
     <div class="admin-shell">
       <aside class="admin-sidebar">
-        <a class="admin-brand" href="/admin">Lightweight CMS</a>
-        <nav class="admin-nav" aria-label="<?= e(t('layout.nav_label')) ?>">
+        <div class="admin-sidebar-head">
+          <a class="admin-brand" href="/admin">Lightweight CMS</a>
+          <?php // Only on small screens: opens the menu below the bar (js/main.js). ?>
+          <button
+            class="admin-menu-button"
+            type="button"
+            popovertarget="admin-nav"
+            aria-controls="admin-nav"
+            aria-expanded="false"
+            aria-label="<?= e(t('site.menu_open')) ?>"
+            data-close-label="<?= e(t('site.menu_close')) ?>"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+        <?php // A popover on small screens; on wide screens admin.css shows it as part of the sidebar. ?>
+        <nav class="admin-nav" id="admin-nav" popover aria-label="<?= e(t('layout.nav_label')) ?>">
           <a class="<?= $path === '/admin' ? 'is-active' : '' ?>" href="/admin"><?= e(t('dashboard.title')) ?></a>
           <a class="<?= str_starts_with($path, '/admin/home') ? 'is-active' : '' ?>" href="/admin/home"><?= e(t('home.title')) ?></a>
           <a class="<?= str_starts_with($path, '/admin/pages') ? 'is-active' : '' ?>" href="/admin/pages"><?= e(t('pages.title')) ?></a>
@@ -73,6 +90,7 @@ $path = request_path();
       data-save="<?= e(t('editor.save')) ?>"
       defer
     ></script>
+    <script src="/js/main.js" defer></script>
     <?php foreach (Plugins::jsUrls() as $jsUrl): ?>
       <script src="<?= e($jsUrl) ?>" defer></script>
     <?php endforeach; ?>

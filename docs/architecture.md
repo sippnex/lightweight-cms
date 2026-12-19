@@ -184,7 +184,7 @@ All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or
 
 | File | Used by | Purpose |
 |------|---------|---------|
-| `main.js` | all public pages | burger menu (`popover` API), keeps `aria-expanded` in sync |
+| `main.js` | all public pages and the admin | burger menus (`popover` API): every button with `popovertarget` and `data-close-label`. Keeps `aria-expanded` and the button label in sync |
 | `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. "Insert widget" button writes shortcodes. Cooperates with the home section type switcher (`#section-type`). |
 
 Plugins bring their own scripts, for example `plugins/calendar/js/calendar.js`.
