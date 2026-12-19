@@ -115,14 +115,14 @@ The app stops with a clear error if neither `config.php` nor any `CMS_*` variabl
 | `theme` | `CMS_THEME` | Active theme slug (folder in `themes/`, default `default`) |
 | `logo` | | Optional logo URL that overrides the theme's logo |
 | `base_url` | | Reserved, currently unused |
-| `debug` | `CMS_DEBUG` (`true`/`false`) | `true` shows PHP errors. **Set it to `false` in production.** |
+| `debug` | `CMS_DEBUG` (`true`/`false`) | `true` shows PHP errors. Off by default and in `bin/install.php`; Docker turns it on. **Keep it `false` in production.** |
 | `db.host`, `db.port`, `db.name`, `db.user`, `db.pass` | `CMS_DB_HOST`, `CMS_DB_PORT`, `CMS_DB_NAME`, `CMS_DB_USER`, `CMS_DB_PASS` | MySQL connection (`db.charset` defaults to `utf8mb4`) |
 | `session_name` | | Session cookie name |
 | `uploads.max_bytes` | | Upload size limit (PHP's `upload_max_filesize` / `post_max_size` must also allow it) |
 
 ### Production requirements
 
-- PHP 8.2+ with `pdo_mysql`, and MySQL 5.7+ / 8.x
+- PHP 8.2+ with `pdo_mysql` and `dom` (both usually built in), and MySQL 5.7+ / 8.x
 - Apache with `mod_rewrite` (see `public/.htaccess`), or any server that routes unknown paths to `public/index.php` and `/themes/*` and `/plugins/*` to `public/theme-asset.php`
 - Deployment notes: [docs/development.md](docs/development.md#deployment-notes)
 

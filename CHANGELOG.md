@@ -53,6 +53,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The homepage section form now only shows the fields of the selected type.
 
 ### Security
+- Rich text is cleaned by a new HTML sanitizer that builds the HTML again from an allowlist of tags and attributes. The old one let `<a href=javascript:…>` without quotes and unquoted `on…` attributes through.
+- Link and image fields (navigation, homepage sections, post images, plugin URL fields) only accept http(s), mailto, tel, site paths and anchors, not `javascript:` URLs.
+- Failed admin logins are rate limited (5 per IP and email, 20 per IP, 50 per email in 15 minutes). **Run `sql/migrate-login-attempts.sql` on existing installs.** Wrong emails no longer answer faster than wrong passwords.
+- Admin sessions end after 2 hours without activity and when the user is deleted. Logout checks the CSRF token.
+- The session cookie is `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS, and the server refuses session IDs it did not create.
+- Security headers on every page (`nosniff`, `Referrer-Policy`, frame protection, `Permissions-Policy`, a basic Content Security Policy, HSTS over HTTPS). The admin gets a strict Content Security Policy that blocks inline scripts, and pages that are never cached. Its inline scripts moved to `public/js/admin.js`.
+- `debug` is now off by default. `bin/install.php` writes `debug => false`, generates a random admin password instead of `change-me`, and requires at least 12 characters.
+- Theme and plugin assets are served only for known file types, never for hidden files. Scripts in `public/uploads/` are refused, a project root `.htaccess` refuses everything outside `public/` if the document root is wrong, and `bin/` scripts only run on the command line.
 - One central login check now protects every admin route, instead of a separate check in each controller method.
 - Docker ports now listen on `127.0.0.1` only.
 
