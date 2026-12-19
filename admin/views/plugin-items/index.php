@@ -32,7 +32,7 @@ $display = static fn (array $field, mixed $value): string => match ($field['type
             <?php endforeach; ?>
             <td class="admin-actions">
               <a class="btn btn-secondary" href="<?= e($baseUrl) ?>/<?= (int) $item['id'] ?>/edit"><?= e(t('action.edit')) ?></a>
-              <form method="post" action="<?= e($baseUrl) ?>/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('plugins.item_confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+              <form method="post" action="<?= e($baseUrl) ?>/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('plugins.item_confirm_delete')) ?>">
                 <?= csrf_field() ?>
                 <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
               </form>

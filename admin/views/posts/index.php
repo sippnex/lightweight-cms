@@ -19,7 +19,7 @@
           <td><?= e(t('status.' . $post['status'])) ?></td>
           <td class="admin-actions">
             <a class="btn btn-secondary" href="/admin/posts/<?= (int) $post['id'] ?>/edit"><?= e(t('action.edit')) ?></a>
-            <form method="post" action="/admin/posts/<?= (int) $post['id'] ?>/delete" data-confirm="<?= e(t('posts.confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+            <form method="post" action="/admin/posts/<?= (int) $post['id'] ?>/delete" data-confirm="<?= e(t('posts.confirm_delete')) ?>">
               <?= csrf_field() ?>
               <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
             </form>

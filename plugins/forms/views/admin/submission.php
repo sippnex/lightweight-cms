@@ -1,7 +1,7 @@
 <?php $text = FormsSubmissionRepository::text(...); ?>
 <div class="admin-actions" style="margin-bottom: 1rem">
   <a class="btn btn-secondary" href="<?= e($baseUrl) ?>/<?= (int) $submission['form_id'] ?>/submissions"><?= e(t('forms.back')) ?></a>
-  <form method="post" action="<?= e($baseUrl) ?>/submissions/<?= (int) $submission['id'] ?>/delete" data-confirm="<?= e(t($entries ? 'forms.confirm_delete_entries' : 'forms.confirm_delete_submission')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+  <form method="post" action="<?= e($baseUrl) ?>/submissions/<?= (int) $submission['id'] ?>/delete" data-confirm="<?= e(t($entries ? 'forms.confirm_delete_entries' : 'forms.confirm_delete_submission')) ?>">
     <?= csrf_field() ?>
     <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
   </form>

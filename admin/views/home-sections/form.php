@@ -105,21 +105,3 @@ foreach (($settings['items'] ?? []) as $item) {
     </div>
   </form>
 </div>
-<script>
-  (function () {
-    const select = document.getElementById('section-type');
-    const blocks = document.querySelectorAll('[data-type-fields]');
-    function sync() {
-      blocks.forEach((block) => {
-        const active = block.getAttribute('data-type-fields') === select.value;
-        block.hidden = !active;
-        block.querySelectorAll('input, textarea, select').forEach((el) => {
-          el.disabled = !active;
-        });
-      });
-      select.dispatchEvent(new Event('quill-refresh'));
-    }
-    select.addEventListener('change', sync);
-    sync();
-  })();
-</script>
