@@ -17,7 +17,7 @@ return [
     'theme' => 'default', // folder in themes/
     'logo' => null, // optional logo URL override, otherwise theme.json "logo"
     'base_url' => '', // reserved, currently unused
-    'debug' => true, // set to false in production
+    'debug' => false, // true shows PHP errors: only while developing (Docker sets CMS_DEBUG=true)
 
     'db' => [
         'host' => '127.0.0.1',

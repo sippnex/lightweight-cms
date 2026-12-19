@@ -50,7 +50,7 @@ $maxLabel = $maxBytes >= 1048576
                 ><?= e(t('media.copy_url')) ?></button>
               </div>
             </form>
-            <form method="post" action="/admin/media/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('media.confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+            <form method="post" action="/admin/media/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('media.confirm_delete')) ?>">
               <?= csrf_field() ?>
               <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
             </form>
@@ -60,18 +60,3 @@ $maxLabel = $maxBytes >= 1048576
     </div>
   <?php endif; ?>
 </div>
-<script>
-  document.querySelectorAll('[data-copy-url]').forEach((btn) => {
-    const label = btn.textContent;
-    btn.addEventListener('click', async () => {
-      const url = btn.getAttribute('data-copy-url') || '';
-      try {
-        await navigator.clipboard.writeText(url);
-        btn.textContent = btn.dataset.copiedLabel;
-        setTimeout(() => { btn.textContent = label; }, 1200);
-      } catch (e) {
-        prompt(label + ':', url);
-      }
-    });
-  });
-</script>

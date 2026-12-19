@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 final class Theme
 {
+    /** File types that themes and plugins may serve from css/, js/, images/ and fonts/ (see public/theme-mime.php). */
+    public const ASSET_TYPES = ['css', 'js', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'ico', 'woff', 'woff2', 'ttf'];
+
     private static ?array $manifest = null;
     private static ?string $slug = null;
 
@@ -115,7 +118,7 @@ final class Theme
 
     /**
      * Resolve a request under /themes/{slug}/... or /plugins/{slug}/... to a file in that folder.
-     * Blocks PHP/JSON and path traversal.
+     * Serves only the file types in ASSET_TYPES, never hidden files, and blocks path traversal.
      */
     public static function resolvePublicAsset(string $requestPath): ?string
     {
@@ -124,7 +127,8 @@ final class Theme
         }
 
         [, $area, $slug, $folder, $rest] = $m;
-        if (str_contains($rest, '..')) {
+        // No "..", and no hidden files or folders such as .env or .git.
+        if (str_contains($rest, '..') || preg_match('~(^|/)\.~', $rest) === 1) {
             return null;
         }
 
@@ -134,7 +138,7 @@ final class Theme
         }
 
         $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-        if (in_array($ext, ['php', 'json', 'md', 'sql'], true)) {
+        if (!in_array($ext, self::ASSET_TYPES, true)) {
             return null;
         }
 

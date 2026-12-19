@@ -13,6 +13,7 @@ function theme_mime_type(string $file): string
         'jpg', 'jpeg' => 'image/jpeg',
         'webp' => 'image/webp',
         'gif' => 'image/gif',
+        'ico' => 'image/x-icon',
         'woff' => 'font/woff',
         'woff2' => 'font/woff2',
         'ttf' => 'font/ttf',
@@ -23,6 +24,7 @@ function theme_mime_type(string $file): string
 function theme_send_file(string $file): void
 {
     header('Content-Type: ' . theme_mime_type($file));
+    header('X-Content-Type-Options: nosniff');
     header('Content-Length: ' . (string) filesize($file));
     readfile($file);
 }

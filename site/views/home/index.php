@@ -22,7 +22,7 @@ $renderWidgetSection = static function (array $section): void { ?>
   <section class="hero" aria-labelledby="hero-heading-<?= (int) $section['id'] ?>">
     <div class="hero-media">
       <img
-        src="<?= e($settings['image'] ?? '/images/banner-home.svg') ?>"
+        src="<?= e(($settings['image'] ?? '') ?: '/images/banner-home.svg') ?>"
         width="1600"
         height="900"
         alt=""

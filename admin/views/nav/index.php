@@ -23,7 +23,7 @@
           <td><?= e(!empty($item['is_active']) ? t('common.yes') : t('common.no')) ?></td>
           <td class="admin-actions">
             <a class="btn btn-secondary" href="/admin/nav/<?= (int) $item['id'] ?>/edit"><?= e(t('action.edit')) ?></a>
-            <form method="post" action="/admin/nav/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('nav.confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+            <form method="post" action="/admin/nav/<?= (int) $item['id'] ?>/delete" data-confirm="<?= e(t('nav.confirm_delete')) ?>">
               <?= csrf_field() ?>
               <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
             </form>

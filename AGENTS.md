@@ -29,7 +29,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `src/`, `views/`, `migrations/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) collections (entries with generated admin screens), public endpoints, admin pages and their own tables. Examples: `plugins/calendar/`, `plugins/forms/`.
 - UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
-- Admin CSS: `public/css/admin.css`. Shared JS in `public/js/`: `main.js` (burger menus of the public site and the admin).
+- Admin CSS: `public/css/admin.css`. Shared JS in `public/js/`: `main.js` (burger menus of the public site and the admin), `admin.js` (small admin behaviours such as `data-confirm`).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
 - Uploads: files in `public/uploads/YYYY/MM/`, rows in the `media` table.
 - **No npm, no JS framework, no Composer, no WordPress** unless the user explicitly asks for one.
@@ -75,9 +75,12 @@ The project has no automated test suite. Verification is `php bin/lint.php` plus
 ## Security checklist (for every change)
 
 - **Output escaping:** wrap every dynamic value in `e()` in views. The only values echoed raw are HTML fields that were stored through `clean_html()`: `pages.body_html`, `posts.body_html` and the `html` setting of `html` home sections. Rendered widgets (`widget_html`) are raw too, so every widget view must escape its own output.
-- **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `core/helpers.php` with care.
+- **Rich text input:** run any HTML coming from a Quill editor through `clean_html()` before you store it. To allow a new tag or attribute, extend the allowlist in `clean_html_nodes()` in `core/helpers.php` with care.
+- **URLs from input:** pass every link or image URL that ends up in `href` or `src` through `safe_url()` (images: `safe_url($url, true)`).
+- **No inline JavaScript in the admin:** the admin's Content Security Policy (`core/SecurityHeaders.php`) blocks `<script>` blocks and `on…=""` attributes. Put behaviour in `public/js/admin.js` or a plugin's `js/` file. Forms that need a confirmation get `data-confirm="…"`.
 - **SQL:** use prepared statements only. Never interpolate request data into SQL.
 - **Admin actions:** the login check for all `/admin` routes is in one place, at the top of the admin block in `public/index.php`. Never add an admin route outside that block, and never widen the exception for `/admin/login`. Every state-changing action is a POST with `verify_csrf();` and a form containing `<?= csrf_field() ?>`.
+- **Authentication:** keep the login rate limit (`LoginThrottle`) and `Auth::PASSWORD_MIN_LENGTH` for every new way to log in or set a password.
 - **Plugin routes:** `PluginRouter` checks CSRF for every POST, and admin pages are behind the login check. Use `'csrf' => false` only for webhooks that verify the sender themselves.
 - **Routing:** state-changing routes must be POST only. Delete actions use `POST /admin/{entity}/{id}/delete`.
 - **Uploads:** go through `MediaUploader` (MIME sniffing via `getimagesize`, random file names, size limit).

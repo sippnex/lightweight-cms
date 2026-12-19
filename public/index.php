@@ -9,6 +9,7 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 // Admin routes
 if (is_admin_path($path)) {
+    SecurityHeaders::sendAdmin();
     // The login check for the whole admin area. Only the login page is open.
     if ($path !== '/admin/login') {
         Auth::requireLogin();

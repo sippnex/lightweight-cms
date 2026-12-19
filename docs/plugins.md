@@ -220,7 +220,7 @@ redirect('/admin/plugins/my-plugin/list');
 json_response(['ok' => true]);
 ```
 
-The first argument of `render()` is the path below the plugin's `views/` folder. For the markup of admin pages, reuse the classes of `public/css/admin.css` (`admin-card`, `admin-table`, `form-grid`, `btn`). Load extra files with `plugin_assets('my-plugin', css: ['css/admin.css'], js: ['js/admin.js'])` at the top of the view.
+The first argument of `render()` is the path below the plugin's `views/` folder. For the markup of admin pages, reuse the classes of `public/css/admin.css` (`admin-card`, `admin-table`, `form-grid`, `btn`). Load extra files with `plugin_assets('my-plugin', css: ['css/admin.css'], js: ['js/admin.js'])` at the top of the view. The admin's Content Security Policy blocks inline `<script>` and `on…=""` attributes, and scripts from other servers: put behaviour in your `js/` files. For a confirmation before a form is sent, add `data-confirm="…"` to the `<form>`.
 
 ### Database tables
 

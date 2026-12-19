@@ -19,13 +19,12 @@ The admin is single-role and trusted, so most of these need a logged-in admin to
 
 | # | Severity | Issue | Location | Suggested fix |
 |---|----------|-------|----------|---------------|
-| S1 | Medium | `clean_html()` is regex-based. It only strips **quoted** `on*` attributes, so `<p onclick=alert(1)>` (unquoted) on an allowed tag survives. `<a>` and `<img>` are rebuilt safely, but other allowed tags keep their attributes. | `core/helpers.php` | Rebuild every allowed tag without attributes (as `<a>` and `<img>` already are), or switch to a `DOMDocument` allowlist sanitizer. |
-| S2 | Medium | The session cookie has no explicit `HttpOnly`, `SameSite` or `Secure` flags (PHP's default for `httponly` is off). | `core/bootstrap.php` | Call `session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])])` before `session_start()`. |
-| S3 | Medium | Login has no throttling or lockout. | `AdminAuthController::login` | Count failures in the session or a table, then add a delay or lockout. |
-| S4 | Low | URL fields (nav `href`, hero button links, discover links, hero image, post image) accept `javascript:` URLs. | admin controllers | Validate with the same URL allowlist that `clean_html()` uses for `<a href>`. |
-| S5 | Low | Logout is a POST with a CSRF field, but the token is never verified. | `AdminAuthController::logout` | Call `verify_csrf()`. |
-| S6 | Low | No security headers (CSP, `X-Content-Type-Options`, `Referrer-Policy`, frame options). | `public/.htaccess` / bootstrap | Add basic headers (the Dockerfile already enables `mod_headers`). |
-| S7 | Low | A deleted user keeps their active session. | `Auth::check` | Re-check that the user exists, or accept this and document it. |
+| S8 | Medium | Admin login is protected by a password only: no two-factor authentication (MFA) and no single sign-on (OIDC/SAML). | `Auth`, `AdminAuthController` | Add TOTP with recovery codes, then optionally OpenID Connect (e.g. Microsoft Entra ID). |
+| S9 | Low | Admins cannot change their password in the admin (see F4), so the password policy only applies in `bin/install.php`. | admin | Add an account page that checks `Auth::PASSWORD_MIN_LENGTH`. |
+| S10 | Low | The public forms endpoint has no rate limit. Its only spam protection is a hidden field, so bots can fill the submissions table. | `FormsController::submit` | Limit submissions per IP (like `LoginThrottle`) or add a challenge. |
+| S11 | Low | Behind a reverse proxy, `LoginThrottle` sees the proxy's address for every visitor, so one attacker can trigger the per-IP limit for everyone. | `LoginThrottle::ip()` | Add a config key with trusted proxies and read `X-Forwarded-For` only from them. |
+| S12 | Low | Every visitor of the public site gets a session cookie, even without a form on the page. | `core/bootstrap.php` | Start the session only when it is needed (admin, forms, flash messages). |
+| S13 | Low | HTML stored before `clean_html()` was rebuilt is not cleaned again until it is saved once more. | `pages`, `posts`, `home_sections` | Only admins could store it. Re-save the content, or add a one-off script that runs `clean_html()` over stored HTML. |
 
 ## Gaps and feature backlog
 

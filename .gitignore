@@ -2,6 +2,7 @@
 /config/config.php
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/.htaccess
 
 # Local agent / editor settings
 .claude/settings.local.json

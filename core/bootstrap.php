@@ -19,8 +19,21 @@ spl_autoload_register(static function (string $class): void {
 $sessionName = (string) config('session_name', 'lightweight_cms_session');
 session_name($sessionName);
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    // The session cookie: not readable by JavaScript, not sent with requests from other websites,
+    // only over HTTPS when the site uses it. Strict mode refuses session IDs the server did not create.
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
+
+SecurityHeaders::sendBasic();
 
 if (config('debug')) {
     ini_set('display_errors', '1');

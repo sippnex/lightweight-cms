@@ -111,17 +111,17 @@ final class AdminHomeSectionController
                 'brand' => trim((string) ($_POST['brand'] ?? '')),
                 'heading' => trim((string) ($_POST['heading'] ?? '')),
                 'lead' => trim((string) ($_POST['lead'] ?? '')),
-                'image' => trim((string) ($_POST['image'] ?? '')),
+                'image' => safe_url((string) ($_POST['image'] ?? ''), true),
                 'primary_label' => trim((string) ($_POST['primary_label'] ?? '')),
-                'primary_href' => trim((string) ($_POST['primary_href'] ?? '')),
+                'primary_href' => safe_url((string) ($_POST['primary_href'] ?? '')),
                 'secondary_label' => trim((string) ($_POST['secondary_label'] ?? '')),
-                'secondary_href' => trim((string) ($_POST['secondary_href'] ?? '')),
+                'secondary_href' => safe_url((string) ($_POST['secondary_href'] ?? '')),
             ],
             'news' => [
                 'subtitle' => trim((string) ($_POST['subtitle'] ?? '')),
                 'limit' => max(1, (int) ($_POST['limit'] ?? 3)),
                 'more_label' => trim((string) ($_POST['more_label'] ?? '')),
-                'more_href' => trim((string) ($_POST['more_href'] ?? '/news')),
+                'more_href' => safe_url((string) ($_POST['more_href'] ?? '/news')),
             ],
             'widget' => [
                 'widget' => $widgetName,
@@ -163,7 +163,7 @@ final class AdminHomeSectionController
             $items[] = [
                 'title' => $parts[0],
                 'text' => $parts[1],
-                'href' => $parts[2],
+                'href' => safe_url($parts[2]),
             ];
         }
         return $items;

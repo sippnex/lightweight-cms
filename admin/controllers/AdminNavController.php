@@ -86,6 +86,10 @@ final class AdminNavController
             flash('error', t('nav.required'));
             return null;
         }
+        if (safe_url($href) === '') {
+            flash('error', t('error.invalid_url'));
+            return null;
+        }
         return [
             'label' => $label,
             'href' => $href,

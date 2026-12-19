@@ -52,7 +52,7 @@ final class PluginFields
             case 'select':
                 return array_key_exists($text, $field['options']) ? $text : (string) $field['default'];
             case 'url':
-                return preg_match('~^(https?://|mailto:|tel:|/|\./|\.\./|#)~i', $text) === 1 ? $text : '';
+                return safe_url($text);
             case 'date':
                 return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $text, $m) === 1
                     && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $text : '';

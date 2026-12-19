@@ -75,6 +75,7 @@ $path = request_path();
     <?php if (Plugins::widgets()): ?>
       <?php view('admin/partials/widget-dialog', ['widgets' => Plugins::widgets()]); ?>
     <?php endif; ?>
+    <script src="<?= e(asset_url('/js/admin.js')) ?>" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script
       src="<?= e(asset_url('/js/admin-editor.js')) ?>"

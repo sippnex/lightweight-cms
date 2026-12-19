@@ -25,7 +25,7 @@
           <td><?= e(!empty($section['is_active']) ? t('common.yes') : t('common.no')) ?></td>
           <td class="admin-actions">
             <a class="btn btn-secondary" href="/admin/home/<?= (int) $section['id'] ?>/edit"><?= e(t('action.edit')) ?></a>
-            <form method="post" action="/admin/home/<?= (int) $section['id'] ?>/delete" data-confirm="<?= e(t('home.confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+            <form method="post" action="/admin/home/<?= (int) $section['id'] ?>/delete" data-confirm="<?= e(t('home.confirm_delete')) ?>">
               <?= csrf_field() ?>
               <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
             </form>

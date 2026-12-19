@@ -19,7 +19,7 @@
             <td><a href="<?= e($baseUrl) ?>/<?= $form['id'] ?>/submissions"><?= (int) ($counts[$form['id']] ?? 0) ?> <?= e(t('forms.submissions')) ?></a></td>
             <td class="admin-actions">
               <a class="btn btn-secondary" href="<?= e($baseUrl) ?>/<?= $form['id'] ?>/edit"><?= e(t('action.edit')) ?></a>
-              <form method="post" action="<?= e($baseUrl) ?>/<?= $form['id'] ?>/delete" data-confirm="<?= e(t('forms.confirm_delete')) ?>" onsubmit="return confirm(this.dataset.confirm);">
+              <form method="post" action="<?= e($baseUrl) ?>/<?= $form['id'] ?>/delete" data-confirm="<?= e(t('forms.confirm_delete')) ?>">
                 <?= csrf_field() ?>
                 <button class="btn btn-danger" type="submit"><?= e(t('action.delete')) ?></button>
               </form>

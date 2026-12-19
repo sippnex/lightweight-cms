@@ -169,12 +169,17 @@ If `locale` is not listed in `LOCALES`, UI texts are English. `t()` reads the st
 |---------|-----------|
 | SQL injection | PDO prepared statements, `ATTR_EMULATE_PREPARES = false`. The only interpolation is the `(int)`-cast `LIMIT` in `PostRepository::published`. |
 | XSS (plain fields) | `e()` on output (`htmlspecialchars`, `ENT_QUOTES`) |
-| XSS (rich text) | `clean_html()` on input: tag allowlist, `on*` attributes stripped, `<a href>` limited to http(s)/mailto/relative/anchor, `<img src>` limited to `/uploads/`, `/images/` or http(s), and `alt` kept. All other attributes are dropped. |
-| CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. |
+| XSS (rich text) | `clean_html()` on input parses the HTML with `DOMDocument` and builds it again from an allowlist: only listed tags survive, each with only its listed attributes (`a[href]`, `img[src, alt]`, `li[data-list]`). Script-like tags are dropped with their content. URLs go through `safe_url()`. |
+| XSS (URL fields) | `safe_url()` allows http(s), mailto, tel, site paths and anchors (images: http(s) and site paths). Used for navigation links, home section links and images, post images and plugin `url` fields. |
+| XSS (defence in depth) | The admin sends a strict Content Security Policy (`core/SecurityHeaders.php`): scripts only from the site and jsDelivr, no inline scripts or `on…=""` attributes. Admin behaviour lives in `public/js/admin.js` (for example `data-confirm` on forms). |
+| CSRF | Per-session token (`csrf_field()`), checked with `hash_equals` in `verify_csrf()`. Responds 403 on mismatch. Every state-changing admin route, including logout, checks it. `PluginRouter` calls it for every POST route of a plugin, except public ones declared with `'csrf' => false`. The session cookie is `SameSite=Lax`. |
 | Admin access | One login check in `public/index.php` covers every admin route except `/admin/login` |
-| Authentication | `password_hash`/`password_verify`, `session_regenerate_id(true)` on login. A single user role: every user is an admin. |
-| Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB |
-| Theme and plugin assets | Slug and folder whitelist via regex, `..` rejected, `.php/.json/.md/.sql` blocked |
+| Authentication | `password_hash`/`password_verify` (rehashed when PHP's default gets stronger), `session_regenerate_id(true)` on login. Unknown emails take as long as wrong passwords. Failed logins are rate limited per IP and email, per IP, and per email (`LoginThrottle`, table `login_attempts`). Sessions end after 2 hours without a request, and when the user is deleted. A single user role: every user is an admin. Passwords need at least `Auth::PASSWORD_MIN_LENGTH` (12) characters. |
+| Sessions | Cookie with `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. `session.use_strict_mode` refuses session IDs the server did not create. |
+| HTTP headers | Every page: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, a basic CSP (`object-src`, `base-uri`, `frame-ancestors`) and HSTS over HTTPS. The admin adds its strict CSP, `X-Frame-Options: DENY` and `Cache-Control: no-store`. |
+| Uploads | `is_uploaded_file`, size limit, MIME from `getimagesize` (JPEG/PNG/WebP/GIF only), random hex file name, original name kept only in the DB. `public/uploads/.htaccess` refuses scripts and pages in that folder. |
+| Theme and plugin assets | Slug and folder whitelist via regex, `..` and hidden files rejected, only the file types in `Theme::ASSET_TYPES` are served, with `nosniff` |
+| Wrong document root | The project root `.htaccess` refuses everything outside `public/` if the document root points at the project folder by mistake. Scripts in `bin/` exit unless run on the command line. |
 | Plugins | Trusted code: installed by copying files on the server, never uploaded in the admin. The core handles login, CSRF, validation by field type and SQL for collections, and login and CSRF for admin pages of plugins. Widget views escape their own output. Shortcodes only run active widgets, with the declared settings. SQL files in `migrations/` run automatically once the plugin is active. |
 | Secrets | `config/config.php` is git-ignored |
 
@@ -187,6 +192,7 @@ All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or
 | File | Used by | Purpose |
 |------|---------|---------|
 | `main.js` | all public pages and the admin | burger menus (`popover` API): every button with `popovertarget` and `data-close-label`. Keeps `aria-expanded` and the button label in sync |
+| `admin.js` | admin layout | confirmation for forms with `data-confirm`, the type switch of the home section form, copying media URLs. Replaces inline scripts, which the admin CSP blocks |
 | `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. "Insert widget" button writes shortcodes. Cooperates with the home section type switcher (`#section-type`). |
 
 Plugins bring their own scripts, for example `plugins/calendar/js/calendar.js`.

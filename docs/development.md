@@ -119,5 +119,8 @@ See [plugins.md](plugins.md). Prefer this to a new home section type or page tem
 
 - Point the web root at `public/`. Never expose the project root.
 - Apache needs `mod_rewrite`, and `AllowOverride` must allow `.htaccess`. On nginx, route `/themes/(.*)` to `theme-asset.php?path=$1`, `/plugins/(.*)` to `theme-asset.php?area=plugins&path=$1` and everything else to `try_files $uri /index.php`.
-- In production, set `'debug' => false`, use a strong admin password and serve over HTTPS.
+- In production, keep `'debug' => false` (the default), use a strong admin password and serve over HTTPS. Over HTTPS the session cookie is `Secure` and HSTS is sent; behind a proxy that ends TLS, it must send `X-Forwarded-Proto: https`.
+- After an update, run new `sql/migrate-*.sql` files (see [database.md](database.md#existing-migrations)), for example `sql/migrate-login-attempts.sql` for the login rate limit.
+- The login rate limit counts by `REMOTE_ADDR`. Behind a reverse proxy every visitor has the proxy's address, so failed logins of one person can block logins of everyone for 15 minutes.
+- Keep the `.htaccess` files in the project root and in `public/uploads/`. On nginx, refuse scripts in `/uploads/` yourself, and never serve the project root.
 - `public/uploads/` must be writable by the web server user. Back it up together with the database.

@@ -1,0 +1,10 @@
+# Uploads are images only (MediaUploader checks them). As a second line of defence, never serve
+# scripts or pages from this folder, even if such a file got here some other way.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (?i)\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|shtml|html?|xhtml|svgz?|js|mjs)$ - [F,L]
+</IfModule>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+</IfModule>
