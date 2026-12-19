@@ -31,7 +31,8 @@ a {
 
 .admin-shell {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  /* minmax(0, …): wide content (menu, tables) cannot make the page wider than the screen. */
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -53,9 +54,25 @@ a {
   display: block;
 }
 
-.admin-nav {
+/* On wide screens the menu is part of the sidebar. It is a popover only on small screens (see below),
+   so undo the browser's popover styles here. */
+.admin-nav,
+.admin-nav[popover] {
+  position: static;
   display: grid;
   gap: 0.35rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.admin-menu-button {
+  display: none;
 }
 
 .admin-nav a {
@@ -377,15 +394,104 @@ a {
 
 @media (max-width: 800px) {
   .admin-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The sidebar becomes a bar at the top with the burger button. */
   .admin-sidebar {
-    padding-bottom: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 0.5rem 0 1rem;
   }
 
-  .admin-nav {
-    grid-auto-flow: column;
-    overflow-x: auto;
+  .admin-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.5rem;
+  }
+
+  .admin-brand {
+    margin: 0;
+  }
+
+  .admin-menu-button {
+    display: grid;
+    gap: 5px;
+    align-content: center;
+    justify-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    cursor: pointer;
+  }
+
+  .admin-menu-button span {
+    display: block;
+    width: 1.4rem;
+    height: 2px;
+    border-radius: 1px;
+    background: #f4f7f5;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  /* The three lines turn into an X while the menu is open. */
+  .admin-menu-button[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .admin-menu-button[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .admin-menu-button[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .admin-menu-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .admin-menu-button:focus-visible {
+    outline: 2px solid #f4f7f5;
+    outline-offset: -2px;
+  }
+
+  /* The menu opens below the bar, across the whole width. */
+  .admin-nav[popover] {
+    position: fixed;
+    inset: 3.5rem 0 auto;
+    max-height: calc(100dvh - 3.5rem);
+    padding: 0.5rem 1rem 1rem;
+    overflow-y: auto;
+    background: #102418;
+    color: #f4f7f5;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .admin-nav[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  .admin-nav a {
+    padding: 0.75rem;
+  }
+
+  .admin-main {
+    padding: 1rem;
+  }
+
+  .admin-topbar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-menu-button span {
+    transition: none;
   }
 }

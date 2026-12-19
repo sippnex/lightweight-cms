@@ -76,6 +76,8 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
 
 The admin layout reads `$title`, `$success` and `$error` (flash messages).
 
+Both layouts link local CSS and JS files (core, theme and plugin files) through `asset_url()` in `core/helpers.php`, which appends the file's modification time (`/css/admin.css?v=…`). Browsers then load a changed file again after an update instead of an old copy from their cache. Use it for any new `<link>` or `<script>` with a local file.
+
 ## Routes
 
 ### Public
@@ -184,7 +186,7 @@ All scripts are vanilla, wrapped in IIFEs and loaded with `defer`. No modules or
 
 | File | Used by | Purpose |
 |------|---------|---------|
-| `main.js` | all public pages | burger menu (`popover` API), keeps `aria-expanded` in sync |
+| `main.js` | all public pages and the admin | burger menus (`popover` API): every button with `popovertarget` and `data-close-label`. Keeps `aria-expanded` and the button label in sync |
 | `admin-editor.js` | admin layout | turns `<textarea data-quill>` into a Quill editor that syncs HTML back to the textarea. Image button uploads to `/admin/media/upload`. "Insert widget" button writes shortcodes. Cooperates with the home section type switcher (`#section-type`). |
 
 Plugins bring their own scripts, for example `plugins/calendar/js/calendar.js`.

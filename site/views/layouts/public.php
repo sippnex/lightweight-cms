@@ -31,10 +31,10 @@ $logoAlt = Theme::logoAlt();
       <?php endforeach; ?>
     <?php endif; ?>
     <?php foreach (Plugins::cssUrls() as $cssUrl): ?>
-      <link rel="stylesheet" href="<?= e($cssUrl) ?>" />
+      <link rel="stylesheet" href="<?= e(asset_url($cssUrl)) ?>" />
     <?php endforeach; ?>
     <?php foreach (Theme::cssUrls() as $cssUrl): ?>
-      <link rel="stylesheet" href="<?= e($cssUrl) ?>" />
+      <link rel="stylesheet" href="<?= e(asset_url($cssUrl)) ?>" />
     <?php endforeach; ?>
   </head>
   <body>
@@ -106,7 +106,7 @@ $logoAlt = Theme::logoAlt();
     </footer>
 
     <?php foreach ($scripts as $src): ?>
-      <script src="<?= e($src) ?>" defer></script>
+      <script src="<?= e(asset_url($src)) ?>" defer></script>
     <?php endforeach; ?>
   </body>
 </html>

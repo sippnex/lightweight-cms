@@ -106,6 +106,19 @@ function json_response(array $data, int $status = 200): never
     exit;
 }
 
+/**
+ * URL of a local CSS or JS file with its modification time (?v=…). Browsers then load the file again after
+ * an update instead of using an old copy from their cache. Other URLs (for example a CDN) stay as they are.
+ */
+function asset_url(string $url): string
+{
+    if (!str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '?')) {
+        return $url;
+    }
+    $file = Theme::resolvePublicAsset($url) ?? dirname(__DIR__) . '/public' . $url;
+    return is_file($file) ? $url . '?v=' . filemtime($file) : $url;
+}
+
 function is_post(): bool
 {
     return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';

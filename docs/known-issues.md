@@ -11,7 +11,6 @@ Severity: **High** means broken or a security risk, **Medium** means wrong behav
 | B2 | Medium | `/favicon.ico` is referenced but does not exist (404 on every page). | `site/views/layouts/public.php` | Add `public/favicon.ico`, or make the favicon a `theme.json` key. |
 | B3 | Medium | With several `news` sections, all of them show the same posts, limited by the *last* section's `limit`. | `HomeController::index`, `home/index.php` | Load posts per section, or document that only one news section is supported. |
 | B5 | Low | `Theme::logoAlt()` never falls back to `site_name`, because the manifest defaults always contain `logo_alt => 'Logo'`. | `core/Theme.php` | Drop `logo_alt` from the defaults, or fall back explicitly. |
-| B8 | Low | The mobile menu opens as a small box in the middle of the page instead of below its button. | `#burger-menu-navigation` in `themes/default/css/styles.css` | Position the popover below the header (`inset`, `margin`). |
 | B9 | Low | The heading dropdown in the Quill toolbar has no accessible name. | `public/js/admin-editor.js` | Set a translated `aria-label` on `.ql-picker-label`. |
 
 ## Security hardening

@@ -137,12 +137,36 @@ button:focus-visible {
   background: var(--color-ink);
 }
 
+/* A popover: the browser centers it on the page, so place it below the header, across the whole width. */
 #burger-menu-navigation {
+  position: fixed;
+  inset: var(--header-height) 0 auto;
   flex-direction: column;
   align-items: stretch;
-  padding: 1rem;
-  border: 1px solid #d7e0da;
+  gap: 0;
+  width: auto;
+  height: auto;
+  max-height: calc(100dvh - var(--header-height));
+  margin: 0;
+  padding: 0.5rem var(--content-pad) 1rem;
+  overflow-y: auto;
+  border: 0;
+  border-bottom: 1px solid #d7e0da;
   background: #fff;
+  box-shadow: 0 12px 24px rgba(27, 36, 48, 0.12);
+}
+
+#burger-menu-navigation a {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--color-surface-strong);
+}
+
+#burger-menu-navigation a:last-child {
+  border-bottom: 0;
+}
+
+#burger-menu-navigation a[aria-current="page"] {
+  color: var(--color-brand);
 }
 
 /* "display: flex" above would keep the closed popover visible. */

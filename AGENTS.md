@@ -29,7 +29,7 @@ Lightweight CMS is a plain **PHP 8.2+ / MySQL** CMS for small homepages (associa
 - Plugins: `plugins/{slug}/` (`plugin.json`, `plugin.php`, `src/`, `views/`, `migrations/`, `css/`, `js/`, `lang/`), loaded by `core/Plugins.php` once activated in the admin. They provide widgets (homepage sections, or `[widget name]` in rich text) collections (entries with generated admin screens), public endpoints, admin pages and their own tables. Examples: `plugins/calendar/`, `plugins/forms/`.
 - UI strings (admin and public): `core/lang/de.php` and `core/lang/en.php`, read with `t('key')`. The admin follows the browser language, the public site uses the `locale` config key (`current_locale()` in `core/helpers.php`).
 - MySQL schema in `sql/schema.sql`, demo content in `sql/seed.sql`.
-- Admin CSS: `public/css/admin.css`. Shared public JS in `public/js/`: `main.js` (burger menu).
+- Admin CSS: `public/css/admin.css`. Shared JS in `public/js/`: `main.js` (burger menus of the public site and the admin).
 - Admin rich text: Quill 2 via CDN plus `public/js/admin-editor.js`, which enhances every `<textarea data-quill>`. The Quill image button posts to `/admin/media/upload`.
 - Uploads: files in `public/uploads/YYYY/MM/`, rows in the `media` table.
 - **No npm, no JS framework, no Composer, no WordPress** unless the user explicitly asks for one.
