@@ -206,53 +206,108 @@ function site_name(): string
 }
 
 /**
- * Allowlist sanitize for Quill HTML (pages, posts, home HTML sections).
+ * A URL that is safe in href or src: http(s), mailto and tel links, paths of this site and anchors.
+ * Returns '' for anything else, for example "javascript:…" or "data:…". With $image, only paths of this
+ * site and http(s) are allowed.
+ */
+function safe_url(string $url, bool $image = false): string
+{
+    $url = trim($url);
+    // Browsers drop tabs and line breaks inside a URL, so refuse control characters altogether.
+    if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url) === 1) {
+        return '';
+    }
+    $pattern = $image
+        ? '~^(https?://|/(?![/\\\\])|\./|\.\./)~i'
+        : '~^(https?://|mailto:|tel:|/|\./|\.\./|#)~i';
+    return preg_match($pattern, $url) === 1 ? $url : '';
+}
+
+/** Whether the request came over HTTPS, also behind a proxy that ends TLS (X-Forwarded-Proto). */
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
+/**
+ * Allowlist sanitizer for the HTML of the Quill editor (pages, posts, home HTML sections).
+ * Parses the HTML and builds it again: only the tags below survive, each with only its listed
+ * attributes. Other tags are dropped but keep their text; script-like tags are dropped with their content.
+ * Text keeps its quotes, so that widget shortcodes such as [widget calendar limit="3"] still work.
  */
 function clean_html(string $html): string
 {
-    $allowed = '<p><br><strong><b><em><i><u><s><h1><h2><h3><h4><ul><ol><li><a><img><blockquote><pre><code><span>';
-    $clean = strip_tags($html, $allowed);
-    $clean = preg_replace('/\son\w+\s*=\s*("|\').*?\1/iu', '', $clean) ?? $clean;
-    $clean = preg_replace_callback(
-        '/<a\s+[^>]*href\s*=\s*(["\'])(.*?)\1[^>]*>/i',
-        static function (array $m): string {
-            $url = trim(html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($url === '' || preg_match('/^\s*javascript:/i', $url)) {
-                return '<a>';
-            }
-            if (!preg_match('#^(https?://|mailto:|/|\./|\.\./|#)#i', $url)) {
-                return '<a>';
-            }
-            return '<a href="' . e($url) . '">';
-        },
-        $clean
-    ) ?? $clean;
+    if (trim($html) === '') {
+        return '';
+    }
+    $doc = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    // The XML declaration makes libxml read the input as UTF-8.
+    $doc->loadHTML('<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_NONET | LIBXML_NOBLANKS);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    $body = $doc->getElementsByTagName('body')->item(0);
+    return $body === null ? '' : trim(clean_html_nodes($body));
+}
 
-    $clean = preg_replace_callback(
-        '/<img\s+[^>]*>/i',
-        static function (array $m): string {
-            $tag = $m[0];
-            if (!preg_match('/\ssrc\s*=\s*(["\'])(.*?)\1/i', $tag, $src)) {
-                return '';
+/** @internal Helper of clean_html(): the cleaned HTML of the children of $parent. */
+function clean_html_nodes(DOMNode $parent): string
+{
+    // Tag => allowed attributes. Quill 2 marks the kind of list with data-list on <li>.
+    static $allowed = [
+        'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
+        'h1' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'ul' => [], 'ol' => [], 'li' => ['data-list'],
+        'a' => ['href'], 'img' => ['src', 'alt'], 'blockquote' => [], 'pre' => [], 'code' => [], 'span' => [],
+    ];
+    // Dropped together with everything inside.
+    static $dropped = [
+        'script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'template', 'noscript',
+        'svg', 'math', 'textarea', 'select', 'option', 'button', 'title', 'head', 'meta', 'link', 'base', 'form',
+    ];
+    $out = '';
+    foreach ($parent->childNodes as $node) {
+        if ($node instanceof DOMText) {
+            $out .= htmlspecialchars($node->nodeValue ?? '', ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            continue;
+        }
+        if (!$node instanceof DOMElement) {
+            continue; // comments, processing instructions
+        }
+        $tag = strtolower($node->nodeName);
+        if (in_array($tag, $dropped, true)) {
+            continue;
+        }
+        if (!isset($allowed[$tag])) {
+            $out .= clean_html_nodes($node);
+            continue;
+        }
+        $attributes = '';
+        foreach ($allowed[$tag] as $name) {
+            if (!$node->hasAttribute($name)) {
+                continue;
             }
-            $url = trim(html_entity_decode($src[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($url === '' || preg_match('/^\s*javascript:/i', $url)) {
-                return '';
+            $value = $node->getAttribute($name);
+            $value = match ($name) {
+                'href' => safe_url($value),
+                'src' => safe_url($value, true),
+                'data-list' => in_array($value, ['bullet', 'ordered'], true) ? $value : '',
+                default => $value,
+            };
+            if ($value !== '' || $name === 'alt') {
+                $attributes .= ' ' . $name . '="' . e($value) . '"';
             }
-            // Local uploads/images or absolute http(s) only.
-            if (!preg_match('#^(/uploads/|/images/|https?://)#i', $url)) {
-                return '';
-            }
-            $alt = '';
-            if (preg_match('/\salt\s*=\s*(["\'])(.*?)\1/i', $tag, $altMatch)) {
-                $alt = html_entity_decode($altMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            }
-            return '<img src="' . e($url) . '" alt="' . e($alt) . '">';
-        },
-        $clean
-    ) ?? $clean;
-
-    return trim($clean);
+        }
+        if ($tag === 'img' && !str_contains($attributes, ' src=')) {
+            continue;
+        }
+        if ($tag === 'br' || $tag === 'img') {
+            $out .= '<' . $tag . $attributes . '>';
+            continue;
+        }
+        $out .= '<' . $tag . $attributes . '>' . clean_html_nodes($node) . '</' . $tag . '>';
+    }
+    return $out;
 }
 
 /**

@@ -41,9 +41,11 @@ return [
     'login.password' => 'Passwort',
     'login.submit' => 'Anmelden',
     'login.required' => 'Bitte melden Sie sich an.',
+    'login.throttled' => 'Zu viele fehlgeschlagene Anmeldungen. Bitte warten Sie :minutes Minuten und versuchen Sie es dann erneut.',
     'login.failed' => 'E-Mail oder Passwort ist falsch.',
     'error.csrf' => 'Ungültiges CSRF-Token. Bitte Formular erneut absenden.',
     'error.not_found' => 'Admin-Seite nicht gefunden.',
+    'error.invalid_url' => 'Dieser Link ist nicht erlaubt. Verwenden Sie eine Adresse, die mit https://, http://, mailto:, tel:, / oder # beginnt.',
     'error.title_required' => 'Titel ist erforderlich.',
     'error.slug_taken' => 'Slug ist bereits vergeben.',
 

@@ -42,8 +42,10 @@ return [
     'login.submit' => 'Log in',
     'login.required' => 'Please log in.',
     'login.failed' => 'Incorrect email or password.',
+    'login.throttled' => 'Too many failed logins. Please wait :minutes minutes and try again.',
     'error.csrf' => 'Invalid CSRF token. Please submit the form again.',
     'error.not_found' => 'Admin page not found.',
+    'error.invalid_url' => 'The link is not allowed. Use an address starting with https://, http://, mailto:, tel:, / or #.',
     'error.title_required' => 'A title is required.',
     'error.slug_taken' => 'This slug is already in use.',
 

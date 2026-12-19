@@ -112,7 +112,7 @@ final class AdminPostController
             'slug' => $slug,
             'teaser' => trim((string) ($_POST['teaser'] ?? '')),
             'body_html' => clean_html((string) ($_POST['body_html'] ?? '')),
-            'image_path' => trim((string) ($_POST['image_path'] ?? '')) ?: null,
+            'image_path' => safe_url((string) ($_POST['image_path'] ?? ''), true) ?: null,
             'image_alt' => trim((string) ($_POST['image_alt'] ?? '')) ?: null,
             'status' => $status,
             'published_at' => $publishedAt,
