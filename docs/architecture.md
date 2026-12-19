@@ -76,6 +76,8 @@ docker/                  # php/cms.ini (PHP dev settings), mysql/03-dev-admin.sq
 
 The admin layout reads `$title`, `$success` and `$error` (flash messages).
 
+Both layouts link local CSS and JS files (core, theme and plugin files) through `asset_url()` in `core/helpers.php`, which appends the file's modification time (`/css/admin.css?v=…`). Browsers then load a changed file again after an update instead of an old copy from their cache. Use it for any new `<link>` or `<script>` with a local file.
+
 ## Routes
 
 ### Public

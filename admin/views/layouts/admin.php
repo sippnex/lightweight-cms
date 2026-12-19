@@ -12,9 +12,9 @@ $path = request_path();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
-    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="<?= e(asset_url('/css/admin.css')) ?>" />
     <?php foreach (Plugins::cssUrls() as $cssUrl): ?>
-      <link rel="stylesheet" href="<?= e($cssUrl) ?>" />
+      <link rel="stylesheet" href="<?= e(asset_url($cssUrl)) ?>" />
     <?php endforeach; ?>
   </head>
   <body class="admin-body">
@@ -77,7 +77,7 @@ $path = request_path();
     <?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script
-      src="/js/admin-editor.js"
+      src="<?= e(asset_url('/js/admin-editor.js')) ?>"
       data-placeholder="<?= e(t('editor.placeholder')) ?>"
       data-upload-failed="<?= e(t('upload.failed')) ?>"
       data-normal="<?= e(t('editor.normal')) ?>"
@@ -90,9 +90,9 @@ $path = request_path();
       data-save="<?= e(t('editor.save')) ?>"
       defer
     ></script>
-    <script src="/js/main.js" defer></script>
+    <script src="<?= e(asset_url('/js/main.js')) ?>" defer></script>
     <?php foreach (Plugins::jsUrls() as $jsUrl): ?>
-      <script src="<?= e($jsUrl) ?>" defer></script>
+      <script src="<?= e(asset_url($jsUrl)) ?>" defer></script>
     <?php endforeach; ?>
   </body>
 </html>

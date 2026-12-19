@@ -39,6 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - Admin on phones: the sidebar becomes a bar with a burger menu, which opens below it. The page no longer scrolls sideways.
+- After an update, browsers load the new CSS and JS files instead of old copies from their cache: local files are linked with their modification time (`asset_url()`).
 - The mobile menu of the public site opens below the header across the whole width, instead of as a small box in the middle of the page.
 - Special characters in `sql/seed.sql` are no longer garbled when Docker imports it.
 - `docker compose up` now works out of the box, with no hand-written `config/config.php` and no manual admin creation.
