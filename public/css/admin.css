@@ -417,8 +417,10 @@ a {
 }
 
 @media (max-width: 800px) {
+  /* The bar keeps its height on short pages; the content gets the rest of the screen. */
   .admin-shell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   /* The sidebar becomes a bar at the top with the burger button. */
